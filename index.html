@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Sistema Agro · Los Médanos</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a12);--ink:light-dark(#16241a,#eaf2ea);--soft:light-dark(#56665a,#a9baac);--line:light-dark(#d8e0d8,#2c3d30);--field:light-dark(#f2f6f0,#18271c);--green:#1f5a2a;--ti:light-dark(#8a6100,#e3b341);--bar:light-dark(#2c7437,#62b56c);--sun:#f6b91f;--cost:light-dark(#b0451f,#e98a66)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a12);--ink:light-dark(#16241a,#eaf2ea);--soft:light-dark(#56665a,#a9baac);--line:light-dark(#d8e0d8,#2c3d30);--field:light-dark(#f2f6f0,#18271c);--green:#1f5a2a;--ti:light-dark(#7d6428,#cbb06c);--bar:light-dark(#2c7437,#62b56c);--sun:#f6b91f;--cost:light-dark(#b0451f,#e98a66)}
 :root[data-tema=claro]{color-scheme:light}:root[data-tema=oscuro]{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
@@ -91,9 +91,9 @@ form.fc fieldset{min-width:0}form.fc label.ck.ej,form.fc fieldset label.ck{flex:
 @media(max-width:999px){}.mk{display:flex;align-items:center;gap:16px}.mk b{display:block;font-size:22px;line-height:1.15;white-space:nowrap}.mk small{display:block;font-size:13px;margin-top:2px}.mk img{display:block;height:56px;width:auto;flex:none}@media(max-width:480px){.mk{gap:10px}.mk b{font-size:18px}.mk img{height:38px}}
 @media(min-width:1000px){}
 /* menú */
-h1,h2{color:var(--ti)}
+h1,h2{color:var(--ti);font-weight:600}
 #nav{color-scheme:dark;background:#17271c;color:var(--ink);padding:12px 12px 28px}#nav button{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:8px;background:none;text-align:left}#nav button:hover{background:#223a29}#nav svg{width:21px;height:21px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav small{margin-left:auto;font-size:13px;font-weight:400;color:var(--soft)}
-#nav .n1{min-height:46px;padding:0 12px;font-size:16.5px;font-weight:700;color:#e3b341}#nav .n1.ini{color:var(--ink)}#nav .n1 .fle{width:16px;height:16px;margin-left:auto}#nav .n1[aria-expanded=true] .fle{transform:rotate(90deg)}
+#nav .n1{min-height:46px;padding:0 12px;font-size:16.5px;font-weight:600;color:#cbb06c}#nav .n1.ini{color:var(--ink)}#nav .n1 .fle{width:16px;height:16px;margin-left:auto}#nav .n1[aria-expanded=true] .fle{transform:rotate(90deg)}
 #nav .h2{margin:2px 0 12px 22px;padding-left:12px;border-left:2px solid var(--line)}#nav .n2{min-height:40px;padding:0 12px;font-size:15.5px;font-weight:500}#nav .n2[aria-expanded=true]{font-weight:700}#nav .h3{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid var(--line)}#nav .n3{min-height:36px;padding:4px 10px;font-size:15px;color:var(--soft)}
 #nav [aria-current=page]{background:#2c7437!important;color:#fff!important;font-weight:600}#nav [aria-current=page] small{color:#fff}
 .mig{color:var(--soft);font-size:14px;align-self:center}#bc{display:none}#vb{flex-wrap:wrap}
@@ -181,7 +181,7 @@ async function cargar(cual) {
   if (!emp.length || !camps.length) throw new Err('Este usuario todavía no tiene acceso a ninguna empresa.');
   const h = hoy(), suyas = camps.filter(x => x.empresa_id === emp[0].id), agr = suyas.filter(x => x.tipo === 'agricola'), act = agr.find(x => x.inicio <= h && x.fin >= h) || agr[0] || suyas[0] || camps[0], c = suyas.find(x => x.id === cual) || act;
   const vieja = c.id !== act.id && !(c.tipo === 'ganadera' && c.inicio <= h && c.fin >= h);
-  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 55' + (vieja ? ' · esta campaña no es la actual' : ''); $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); $('#cs').hidden = false; $('header').classList.toggle('otra', vieja); if (D.gan) { if (vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
+  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 56' + (vieja ? ' · esta campaña no es la actual' : ''); $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); $('#cs').hidden = false; $('header').classList.toggle('otra', vieja); if (D.gan) { if (vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
   await refrescar();
 }
 // al cargar labores alcanza con traer sus precios; los costos por lote se recalculan al abrir Costos
