@@ -149,6 +149,7 @@ let renovando;
 async function api(ruta, o = {}) {
   if (o.method && o.method !== 'GET' && solo() && !/^(dolar|rpc\/(mis_permisos|sociedad_para))/.test(ruta)) throw new Err('En esta parte solo podés mirar.');
   if (!ses) throw new Err('Hay que entrar de nuevo.');
+  if (Date.now() > ses.v) { try { const o = JSON.parse(mem.get('ses') || 'null'); if (o && o.r !== ses.r) ses = o } catch {} }
   if (Date.now() > ses.v) { renovando ??= entrar('refresh_token', { refresh_token:ses.r }).finally(() => renovando = null); try { await renovando } catch (e) { if (/conectar/.test(e.message)) throw e; salir(); throw new Err('La sesión venció. Entrá de nuevo.') } }
   const { r, j } = await pedir('/rest/v1/' + ruta, { ...o, headers:{ apikey:clave, Authorization:'Bearer ' + ses.a, 'Content-Type':'application/json', ...o.headers } });
   if (r.status === 401) { salir(); throw new Err('La sesión venció. Entrá de nuevo.') }
@@ -188,7 +189,7 @@ async function cargar(cual) {
   if (!emp.length || !camps.length) throw new Err('Este usuario todavía no tiene acceso a ninguna empresa.');
   const h = hoy(), suyas = camps.filter(x => x.empresa_id === emp[0].id), agr = suyas.filter(x => x.tipo === 'agricola'), act = agr.find(x => x.inicio <= h && x.fin >= h) || agr[0] || suyas[0] || camps[0], c = suyas.find(x => x.id === cual) || act;
   const vieja = c.id !== act.id && !(c.tipo === 'ganadera' && c.inicio <= h && c.fin >= h);
-  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 64' + (vieja ? ' · esta campaña no es la actual' : ''); $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); $('#cs').hidden = false; $('header').classList.toggle('otra', vieja); if (D.gan) { if (vista === 'inicio' || vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
+  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 65' + (vieja ? ' · esta campaña no es la actual' : ''); $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); $('#cs').hidden = false; $('header').classList.toggle('otra', vieja); if (D.gan) { if (vista === 'inicio' || vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
   D.per = await api('rpc/mis_permisos', { method:'POST', body:JSON.stringify({ p_empresa:D.emp.id }) }).catch(x => { if (noEsta(x)) return null; throw x }); if (D.per && !D.per.duena && !D.per.p) throw new Err('Este usuario no tiene acceso a la empresa.'); $('#copia').hidden = !!D.per && !D.per.duena;
   await refrescar();
 }
@@ -279,7 +280,7 @@ let abS = null, abG = null;
 function dibNav() {
   const g = grupoDe(vista), foco = document.activeElement?.closest?.('#nav button')?.dataset, cur = v => v === vista ? 'aria-current="page"' : '', no = v => D.gan && ['inicio','sociedad','g_res'].includes(v) || (SUB[v] ? !subDe(v).length : !veV(v));
   const n2 = ([k, t]) => { if (no(k)) return ''; const hs = subDe(k), ab = abG === k; return hs.length ? `<button class="n2" data-g="${k}" aria-expanded="${ab}">${t}</button>${ab ? `<div class="h3">${hs.map(([v, h]) => `<button class="n3" data-v="${v}" ${cur(v)}>${h}</button>`).join('')}</div>` : ''}` : `<button class="n2" data-v="${k}" ${cur(k)}>${t}${DES[k] ? '<small>Pronto</small>' : ''}</button>` };
-  $('#nav').innerHTML = (no('inicio') ? '' : `<button class="n1 ini" data-v="inicio" ${cur('inicio')}>${dibu('inicio')}Inicio</button>`) + MENU.map(([k, t, hs]) => { const ab = abS === k; if (hs ? hs.every(x => no(x[0])) : no(k)) return ''; return hs ? `<button class="n1" data-s="${k}" aria-expanded="${ab}">${dibu(k)}${t}${dibu('fl', 'fle')}</button>${ab ? `<div class="h2">${hs.map(n2).join('')}</div>` : ''}` : `<button class="n1" data-v="${k}" ${cur(k)}>${dibu(k)}${t}<small>Pronto</small></button>` }).join('');
+  $('#nav').innerHTML = (no('inicio') ? '' : `<button class="n1 ini" data-v="inicio" ${cur('inicio')}>${dibu('inicio')}Inicio</button>`) + MENU.map(([k, t, hs]) => { const ab = abS === k; if (hs ? hs.every(x => no(x[0])) : no(k)) return ''; return hs ? `<button class="n1" data-s="${k}" aria-expanded="${ab}">${dibu(k)}${t}${dibu('fl', 'fle')}</button>${ab ? `<div class="h2">${hs.map(n2).join('')}</div>` : ''}` : `<button class="n1" data-v="${k}" ${cur(k)}>${dibu(k)}${t}${DES[k] ? '<small>Pronto</small>' : ''}</button>` }).join('');
   if (foco) { const [a, x] = Object.entries(foco)[0] || []; a && $(`#nav [data-${a}="${x}"]`)?.focus({ preventScroll:true }) }
   const s = MENU.find(x => x[0] === secDe(vista)), cam = s ? [s[1], s[2].find(x => x[0] === g)[1], (SUB[g] || []).find(x => x[0] === vista)?.[1]].filter(Boolean) : [];
   document.querySelectorAll('.mig').forEach(e => e.textContent = cam.join(' › ') || (e.closest('#bc') ? vista === 'inicio' ? 'Inicio' : DES[vista]?.[0] || '' : ''));
@@ -289,7 +290,6 @@ $('#bm').onclick = () => { const si = !document.body.classList.contains('ver'); 
 PC.addEventListener('change', () => { if (D) verMenu(false) });
 // lo que todavía no está hecho
 const DES = { d_mon:['Monitoreo de cultivos','Las recorridas de los lotes, con plagas, malezas y enfermedades, y el aviso de los lotes que hace mucho que no se recorren.','Por ahora sigue en la aplicación de monitoreo.'],
-  d_gan:['Ganadería','Cría, recría, terminación, hacienda por lote, alimentación y veterinaria, compras, ventas y margen ganadero.','Por ahora sigue en la aplicación de ganadería. Las pasturas y verdeos ya se llevan acá, eligiendo la campaña Ganadera arriba.'],
   d_maq:['Maquinaria','Los tractores y equipos propios como una actividad aparte: tarifa interna por hectárea, gasoil, reparaciones, sueldo del maquinista y amortización.','Las reparaciones de la enrolladora se cargan por ahora en Cosecha, Rollos.'],
   d_est:['Estructura','Los gastos del campo que no son puntualmente de ganadería ni de agricultura: mantenimiento de alambrados, poda, reparación de mejoras, mantenimiento de la casa.',''],
   d_adm:['Administración','Sueldos, gastos generales, impuestos, pagos y el resultado de toda la empresa, sumando todas las actividades.',''],
@@ -567,7 +567,7 @@ function dibCierre() {
 
 /* ---------- usuarios y permisos ---------- */
 const PARTES = [['Agricultura',[['plan','Planificación y recetas','Qué se siembra, recetas, qué falta hacer y qué comprar para cumplirlo'],['ot','Órdenes de trabajo','Armar, emitir, verificar y terminar. No muestran precios'],['stock','Stock y depósitos','Recibir, entregar y contar la mercadería'],['compras','Compras de insumos','Cotizaciones, órdenes de compra y facturas de insumos'],['fact','Facturas de contratistas y pagos','Con los cheques'],['cam','Camiones y silos','Con los kilos de cada socio y a quién le toca el próximo'],['contr','Contratos y liquidaciones','Ventas de grano, con precios'],['rollos','Rollos hechos','Lote, hectáreas y cantidad'],['rollosg','Rollos: gastos y salidas','Cuánto costaron y a dónde fueron'],['costos','Costos','Lo gastado por lote'],['res','Inicio y resultados','Márgenes, rentabilidad y rindes esperados'],['mon','Monitoreo','',1]]],
- ['Las demás actividades',[['gan','Ganadería','',1],['maq','Maquinaria','',1],['est','Estructura','',1],['adm','Administración','',1],['otr','Otros','',1]]],
+ ['Las demás actividades',[['gan','Ganadería','Hacienda, insumos y veterinaria, ventas y márgenes'],['maq','Maquinaria','',1],['est','Estructura','',1],['adm','Administración','',1],['otr','Otros','',1]]],
  ['Acciones comunes',[['prec','Precios','De insumos, de labores y la tabla del cosechero'],['soc','Socios','El trato, lo que puso cada uno y los porcentajes'],['conf','Campos, lotes y campañas',''],['list','Contratistas, acopios y proveedores','']]]];
 const ESPEC = [['fin','Finalizar y reabrir campañas','Al finalizar, los costos quedan fijos']];
 const US = { L:null, i:null, mas:false };
@@ -1223,7 +1223,7 @@ function formularios(base, texto, datos, hist, nombre, volver) {
 }
 // las actividades solo se abren o se cierran; en la computadora, al abrir una opción se entra a la última pantalla usada
 $('#nav').onclick = e => { const { s, g, v } = e.target.closest('button')?.dataset || {}; if (s) { abS = abS === s ? null : s; return dibNav() } if (g && (abG === g || !PC.matches)) { abG = abG === g ? null : g; return dibNav() } if (g || v) irA(g || v) };
-const irV = async v => { if (SUB[v]) v = subDe(v).some(x => x[0] === ULT[v]) ? ULT[v] : subDe(v)[0][0]; vista = v; F.ot = null; F.ver = 'faltan'; F.q = ''; F.nuevo = null;
+const irV = async v => { if (v === 'd_gan') { location.href = 'ganaderia/'; return } if (SUB[v]) v = subDe(v).some(x => x[0] === ULT[v]) ? ULT[v] : subDe(v)[0][0]; vista = v; F.ot = null; F.ver = 'faltan'; F.q = ''; F.nuevo = null;
   if (['costos', 'sociedad', 'camiones', 'plan', 'facturas', 'compras'].includes(v) && D.viejo) { m.innerHTML = '<p class="s">Recalculando los costos…</p>'; try { await refrescar() } catch (x) { m.innerHTML = `<div class="msg e">${esc(x.message)}</div>`; return } if (vista !== v) return }
   pintar(); scrollTo(0, 0) };
 // todo formulario que se despliega lleva «Cancelar»: vuelve a lo que estaba guardado y se cierra
@@ -1292,7 +1292,7 @@ const avisosR = (ls = R.L) => { const c = uniq(ls.filter(l => !l.kg || !l.pr).ma
   if (R.trato.length) o.push(`<b>Falta completar el trato:</b> ${esc(R.trato.join(', '))}. Mientras tanto, esos lotes se muestran enteros. <button class="q" data-ir="sociedad">Ir a Socios</button>`);
   if (R.doble.length) o.push(`<b>${R.doble.length === 1 ? 'Un lote figura' : `${R.doble.length} lotes figuran`} con dos cultivos en las mismas hectáreas.</b> Conté solo el que ya tiene labores: ${R.doble.map(d => `${esc(d.si[0].campo)}, ${esc(d.si[0].lote)}, con ${esc(d.si.map(l => l.cultivo).join(' y '))}`).join('; ')}.`);
   return o.length ? `<div class="msg oj">${o.map(x => `<p>${x}</p>`).join('')}</div>` : '' };
-const irA = v => { if (SUB[v] ? !subDe(v).length : PV[v] && !veV(v)) return aviso1('Tu usuario no ve esa parte.'); if (!dejar()) return; sucio = false; irV(v) };
+const irA = v => { if (v === 'd_gan' && !location.protocol.startsWith('http')) return aviso1('Ganadería se abre entrando por internet, no desde el archivo.'); if (SUB[v] ? !subDe(v).length : PV[v] && !veV(v)) return aviso1('Tu usuario no ve esa parte.'); if (!dejar()) return; sucio = false; irV(v) };
 const NOMV = { inicio:'Inicio', margenes:'Márgenes', rentab:'Rentabilidad', alquilar:'Producir o alquilar', comparar:'Comparar lotes', prevision:'Precios y rindes esperados', buscar:'Buscar costos', gastos:'Seguro y otros gastos' };
 async function resultados(v) {
   m.innerHTML = '<p class="s">Haciendo las cuentas…</p>'; const pedida = D.camp.id;
