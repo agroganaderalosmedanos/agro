@@ -435,7 +435,7 @@ function buildShell() {
           </div>
         </div>
         <div class="farm-sub" style="font-size:10.5px;color:rgba(255,255,255,0.45);margin-bottom:10px">Ganadería</div>
-        <a href="../" class="btn-inicio-sidebar">← Sistema Agro</a>
+        <a href="../" class="btn-inicio-sidebar">← Inicio</a>
         <br><button class="btn-logout-sidebar" onclick="loginClear()">⎋ Cerrar sesión</button>
       </div>
       <div class="sidebar-nav">${navHtml}</div>
