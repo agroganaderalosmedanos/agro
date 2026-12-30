@@ -76,21 +76,9 @@ function buildDashboard() {
   const rodeosCria = rodeos.filter(r => normAct_(r.actividad)==='cria');
 
   // ── Header con pestañas ─────────────────────────────────────────────
-  const criaTabs = [
-    { k: 'dashboard',            icon: '◈',  label: 'Dashboard' },
-    { k: 'dashboard_costos',     icon: '🌿', label: 'Alimentación y Veterinaria' },
-    { k: 'indices_reproduccion', icon: '📈', label: 'Índices de Reproducción' },
-    { k: 'estado_vientres', icon: '🐮', label: 'Estado de Vientres' },
-    { k: 'servicios',            icon: '⚭',  label: 'Servicios' },
-    { k: 'tactos',               icon: '◔',  label: 'Tactos' },
-    { k: 'abortos',              icon: '⊘',  label: 'Abortos' },
-    { k: 'pariciones',           icon: '✦',  label: 'Pariciones' },
-    { k: 'destetes',             icon: '⊞',  label: 'Destetes' },
-  ];
   let h = `<div class="page-header">
     <div class="page-title">Cría</div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-      ${criaTabs.map(t => `<button class="radio-pill${S.page===t.k?' selected':''}" onclick="goto('${t.k}')">${t.icon} ${t.label}</button>`).join('')}
       <button onclick="S.criaMoneda=S.criaMoneda==='USD'?'ARS':'USD';render()"
         style="margin-left:auto;padding:6px 14px;border-radius:20px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:var(--blue);color:#fff;display:flex;align-items:center;gap:6px">
         💵 ${(S.criaMoneda||'ARS')==='USD'?'Ver en ARS':'Ver en U$S'}
@@ -1356,9 +1344,7 @@ function buildCostosInsumos301_(p) {
   const pill = (val, lbl, key) => `<button class="radio-pill${val === key ? ' selected' : ''}" onclick="${lbl}">`;
   let h = `<div class="panel">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <div style="display:flex;gap:6px">
-        ${['Alimentación', 'Veterinaria'].map(t => `<button class="radio-pill${tipo === t ? ' selected' : ''}" onclick="S._ciTipo='${t}';S._ciAbiertos={};render()">${t === 'Alimentación' ? '🌿' : '💉'} ${t}</button>`).join('')}
-      </div>
+      <div class="panel-title" style="margin:0">${tipo}</div>
       <div style="display:flex;align-items:center;gap:6px;margin-left:12px">
         <label style="font-size:13px;font-weight:600">Actividad:</label>
         <select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)" onchange="ciIrActividad320_(this.value)">

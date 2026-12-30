@@ -13,7 +13,7 @@
   /* menú lateral */
   .sidebar { width: 84vw; max-width: 330px; left: -340px; height: 100dvh; z-index: 60; }
   .sidebar-brand { padding: 14px 16px 10px; }
-  .sidebar .nav-section-btn { font-size: 14px; min-height: 46px; }
+  .sidebar .nav-section-btn { font-size: 16.5px; min-height: 46px; }
   .sidebar .nav-item { font-size: 16px !important; min-height: 44px; }
   .btn-logout-sidebar { font-size: 14px; padding: 8px 0; color: #cfc9bd; }
   .sidebar.open ~ #gan-fondo { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 55; }

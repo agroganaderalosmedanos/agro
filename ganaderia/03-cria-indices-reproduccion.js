@@ -449,22 +449,8 @@ function buildIndicesReproduccion() {
   }
 
   const campos     = (S.catalogs && S.catalogs.campos) || [];
-  const criaTabs2 = [
-    { k: 'dashboard',            icon: '◈',  label: 'Dashboard' },
-    { k: 'dashboard_costos',     icon: '🌿', label: 'Alimentación y Veterinaria' },
-    { k: 'indices_reproduccion', icon: '📈', label: 'Índices de Reproducción' },
-    { k: 'estado_vientres', icon: '🐮', label: 'Estado de Vientres' },
-    { k: 'servicios',            icon: '⚭',  label: 'Servicios' },
-    { k: 'tactos',               icon: '◔',  label: 'Tactos' },
-    { k: 'abortos',              icon: '⊘',  label: 'Abortos' },
-    { k: 'pariciones',           icon: '✦',  label: 'Pariciones' },
-    { k: 'destetes',             icon: '⊞',  label: 'Destetes' },
-  ];
   let h = `<div class="page-header">
     <div class="page-title">Cría</div>
-    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-      ${criaTabs2.map(t => `<button class="radio-pill${S.page===t.k?' selected':''}" onclick="goto('${t.k}')">${t.icon} ${t.label}</button>`).join('')}
-    </div>
     <div style="margin-top:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
       <div style="display:flex;align-items:center;gap:8px">
         <label style="font-size:13px;font-weight:600;white-space:nowrap">Campaña:</label>

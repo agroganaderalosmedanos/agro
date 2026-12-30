@@ -13,22 +13,7 @@ function inicioSemana_(fechaStr) {
 }
 
 function buildCurvaNacimientos() {
-  const _criaTabs = [
-    { k: 'dashboard', icon: '◈', label: 'Dashboard' },
-    { k: 'dashboard_costos', icon: '🌿', label: 'Alimentación y Veterinaria' },
-    { k: 'indices_reproduccion', icon: '📈', label: 'Índices de Reproducción' },
-    { k: 'estado_vientres', icon: '🐮', label: 'Estado de Vientres' },
-    { k: 'compras_hacienda', icon: '🛒', label: 'Compras de hacienda' },
-    { k: 'servicios', icon: '⚭', label: 'Servicios' },
-    { k: 'tactos', icon: '◔', label: 'Tactos' },
-    { k: 'abortos', icon: '⊘', label: 'Abortos' },
-    { k: 'pariciones', icon: '✦', label: 'Pariciones' },
-    { k: 'curva_nacimientos', icon: '📈', label: 'Curva de Nacimientos' },
-    { k: 'mortandad_analisis', icon: '☠', label: 'Análisis de Mortandad' },
-    { k: 'destetes', icon: '⊞', label: 'Destetes' },
-  ];
-  const _criaTabsHtml = `<div class="page-header"><div class="page-title">Cría</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${_criaTabs.map(t=>`<button class="radio-pill${S.page===t.k?' selected':''}" onclick="goto('${t.k}')">${t.icon} ${t.label}</button>`).join('')}</div></div>`;
-  let h = _criaTabsHtml;
+  let h = `<div class="page-header"><div class="page-title">Cría</div></div>`;
 
   const campos = (S.catalogs && S.catalogs.campos) || [];
   const rodeosAll = (S.catalogs && S.catalogs.rodeos) || [];
@@ -271,22 +256,7 @@ function buildCurvaNacimientos() {
 // por el mismo patrón de nombre "Terneros (<rodeo madre>)" que usa el resto
 // del sistema (ver calcularVacasReproductivas_ / exportarAuditoriaReproductivaExcel_).
 function buildMortandadAnalisis() {
-  const _criaTabs = [
-    { k: 'dashboard', icon: '◈', label: 'Dashboard' },
-    { k: 'dashboard_costos', icon: '🌿', label: 'Alimentación y Veterinaria' },
-    { k: 'indices_reproduccion', icon: '📈', label: 'Índices de Reproducción' },
-    { k: 'estado_vientres', icon: '🐮', label: 'Estado de Vientres' },
-    { k: 'compras_hacienda', icon: '🛒', label: 'Compras de hacienda' },
-    { k: 'servicios', icon: '⚭', label: 'Servicios' },
-    { k: 'tactos', icon: '◔', label: 'Tactos' },
-    { k: 'abortos', icon: '⊘', label: 'Abortos' },
-    { k: 'pariciones', icon: '✦', label: 'Pariciones' },
-    { k: 'curva_nacimientos', icon: '📈', label: 'Curva de Nacimientos' },
-    { k: 'mortandad_analisis', icon: '☠', label: 'Análisis de Mortandad' },
-    { k: 'destetes', icon: '⊞', label: 'Destetes' },
-  ];
-  const _criaTabsHtml = `<div class="page-header"><div class="page-title">Cría</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${_criaTabs.map(t=>`<button class="radio-pill${S.page===t.k?' selected':''}" onclick="goto('${t.k}')">${t.icon} ${t.label}</button>`).join('')}</div></div>`;
-  let h = _criaTabsHtml;
+  let h = `<div class="page-header"><div class="page-title">Cría</div></div>`;
 
   if (!S.cache.pariciones || !S.cache.mortandad || !S.cache.abortos || !S.cache.movimientos || !S.cache.campanas) {
     return h + '<div class="loader"><div class="spinner"></div>Cargando pariciones, mortandad, abortos, movimientos y campañas…</div>';

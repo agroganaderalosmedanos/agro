@@ -256,3 +256,34 @@ details.dash-det:not([open]){padding-bottom:12px}
 .ventas-compacta table.dt td:first-child { white-space: nowrap; }
 .ventas-compacta table.dt td.col-actions-sticky { white-space: nowrap; padding: 6px 6px; }
 .ventas-compacta table.dt .pill { font-size: 10px; padding: 1px 6px; }
+
+/* ===== versión 6: menú y colores de Sistema Agro ===== */
+:root {
+  --bg: #fff; --bg2: #f2f6f0; --bg3: #e3ebe1;
+  --text: #16241a; --text2: #56665a; --text3: #6f7f73;
+  --border: #d8e0d8; --border2: #bccabd;
+  --green: #1f5a2a; --green-dark: #17271c; --green-bg: #e6f0e6; --green-text: #1f5a2a;
+  --sidebar-bg: #17271c; --ti: #7d6428;
+}
+.topbar h1, .page-title, .panel-title { color: var(--ti); }
+@media screen {
+  .sidebar { width: 272px; color: #eaf2ea; font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+  .sidebar-brand { padding: 16px 18px 12px; border-bottom: 1px solid #2c3d30; }
+  .marca { display: flex; align-items: center; gap: 12px; } .marca img { width: 42px; }
+  .marca b { display: block; font-size: 18px; line-height: 1.2; color: #fff; } .marca small { font-size: 14px; color: #a9baac; }
+  .btn-inicio-sidebar { display: block; margin-top: 12px; padding: 8px 12px; text-align: center; font-size: 14px; font-weight: 500; background: none; border: 1px solid #56665a; border-radius: 8px; color: #eaf2ea; }
+  .btn-inicio-sidebar:hover { background: #223a29; }
+  .btn-logout-sidebar { font-size: 13px; color: #a9baac; padding: 4px 0; }
+  .sidebar-nav { padding: 10px 12px 28px; color-scheme: dark; }
+  .sidebar-nav svg { width: 21px; height: 21px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .sidebar .nav-section-btn { min-height: 46px; margin: 0; padding: 4px 10px; gap: 12px; border: 0; border-radius: 8px; font-size: 16.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: none; color: #cbb06c; font-family: inherit; }
+  .sidebar .nav-section-btn:hover, .sidebar .nav-item:hover { background: #223a29; }
+  .sidebar-nav svg.fle { width: 16px; height: 16px; margin-left: auto; } .nav-section-btn[aria-expanded=true] .fle { transform: rotate(90deg); }
+  .nav-sub { margin: 2px 0 12px 20px; padding-left: 10px; border-left: 2px solid #2c3d30; }
+  .sidebar .nav-item { min-height: 38px; padding: 4px 12px; margin: 0; font-size: 15.5px; font-weight: 500; line-height: 1.25; color: #eaf2ea; font-family: inherit; }
+  .sidebar .nav-gru { justify-content: space-between; } .nav-gru[aria-expanded=true] { font-weight: 700; } .nav-gru[aria-expanded=true] .fle { transform: rotate(90deg); } .nav-sub .nav-sub { margin: 0 0 8px 12px; }
+  .sidebar .nav-item.active { background: #2c7437; color: #fff; font-weight: 600; }
+  .sidebar button:focus-visible, .sidebar a:focus-visible { outline: 3px solid #f6b91f; outline-offset: -2px; }
+  .sidebar-footer { border-top-color: #2c3d30; color: #a9baac; }
+}
+@media screen and (max-width: 860px) { .sidebar { width: 84vw; max-width: 330px; left: -340px; } .sidebar .nav-item { min-height: 44px; } }

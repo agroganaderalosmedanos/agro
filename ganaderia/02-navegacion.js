@@ -1,58 +1,85 @@
 
 const NAV = [
-  { section: 'Cría', icon: 'ti-cow', defaultPage: 'dashboard', items: [
-    { k: 'dashboard',            icon: 'ti-chart-bar',   label: 'Dashboard' },
-    { k: 'dashboard_costos',     icon: 'ti-leaf',        label: 'Alimentación y Veterinaria' },
-    { k: 'cesiones_cria',        icon: 'ti-arrow-right', label: 'Cesiones' },
-    { k: 'indices_reproduccion', icon: 'ti-activity',    label: 'Índices de reproducción' },
-    { k: 'costo_iatf',           icon: 'ti-needle',      label: 'Costo IATF' },
-    { k: 'estado_vientres',       icon: 'ti-heartbeat',   label: 'Estado de Vientres' },
-    { k: 'servicios',            icon: 'ti-heart',       label: 'Servicios' },
-    { k: 'tactos',               icon: 'ti-stethoscope', label: 'Tactos' },
-    { k: 'abortos',              icon: 'ti-ban',         label: 'Abortos' },
-    { k: 'pariciones',           icon: 'ti-baby',        label: 'Pariciones' },
-    { k: 'curva_nacimientos',    icon: 'ti-chart-line',  label: 'Curva de Nacimientos' },
-    { k: 'mortandad_analisis',   icon: 'ti-skull',       label: 'Análisis de Mortandad' },
-    { k: 'destetes',             icon: 'ti-checklist',   label: 'Destetes' },
+  { section: 'Cría', items: [
+    { k: 'dashboard',            label: 'Dashboard' },
+    { label: 'Alimentación y veterinaria', hijos: [
+      { k: 'dashboard_costos', set: ['_ciTipo', 'Alimentación'], label: 'Alimentación' },
+      { k: 'dashboard_costos', set: ['_ciTipo', 'Veterinaria'],  label: 'Veterinaria' },
+    ]},
+    { k: 'cesiones_cria',        label: 'Cesiones a Recría' },
+    { k: 'indices_reproduccion', label: 'Índices de reproducción' },
+    { k: 'costo_iatf',           label: 'Costo IATF' },
+    { k: 'estado_vientres',       label: 'Estado de Vientres' },
+    { k: 'servicios',            label: 'Servicios' },
+    { k: 'tactos',               label: 'Tactos' },
+    { k: 'abortos',              label: 'Abortos' },
+    { k: 'pariciones',           label: 'Pariciones' },
+    { k: 'curva_nacimientos',    label: 'Curva de Nacimientos' },
+    { k: 'mortandad_analisis',   label: 'Análisis de Mortandad' },
+    { k: 'destetes',             label: 'Destetes' },
   ]},
-  { section: 'Recría', icon: 'ti-arrow-up-circle', defaultPage: 'recria_dashboard', items: [
-    { k: 'recria_dashboard', icon: 'ti-chart-bar',  label: 'Dashboard' },
-    { k: 'recria_dashboard_costos', icon: 'ti-coin', label: 'Costos' },
-    { k: 'cesiones_recria',  icon: 'ti-arrow-right', label: 'Cesiones' },
+  { section: 'Recría', items: [
+    { k: 'recria_dashboard', label: 'Dashboard' },
+    { label: 'Costos', hijos: [
+      { k: 'recria_dashboard_costos', set: ['_ciTipo', 'Alimentación'], label: 'Alimentación' },
+      { k: 'recria_dashboard_costos', set: ['_ciTipo', 'Veterinaria'],  label: 'Veterinaria' },
+    ]},
+    { k: 'cesiones_cria',   label: 'Cesiones de Cría' },
+    { k: 'cesiones_recria', label: 'Cesiones a Terminación' },
   ]},
-  { section: 'Terminación', icon: 'ti-meat', defaultPage: 'engorde', items: [
-    { k: 'engorde',              icon: 'ti-chart-bar',      label: 'Dashboard' },
-    { k: 'engorde_pesadas',      icon: 'ti-scale',          label: 'Pesadas' },
-    { k: 'engorde_costos',       icon: 'ti-coin',           label: 'Costos' },
-    { k: 'engorde_comparacion',  icon: 'ti-arrows-diff',    label: 'Comparación' },
-    { k: 'engorde_proyeccion',   icon: 'ti-calendar-event', label: 'Proyección de salidas' },
-    { k: 'engorde_cierre',       icon: 'ti-telescope',      label: 'Proyección de costos' },
-    { k: 'engorde_historial',    icon: 'ti-history',        label: 'Historial de lotes' },
+  { section: 'Terminación', items: [
+    { k: 'engorde',              label: 'Dashboard' },
+    { k: 'engorde_pesadas',      label: 'Pesadas' },
+    { label: 'Costos', hijos: [
+      { k: 'engorde_costos', set: ['_ciTipo', 'Alimentación'], label: 'Alimentación' },
+      { k: 'engorde_costos', set: ['_ciTipo', 'Veterinaria'],  label: 'Veterinaria' },
+    ]},
+    { k: 'engorde_comparacion',  label: 'Comparación' },
+    { k: 'engorde_proyeccion',   label: 'Proyección de salidas' },
+    { k: 'engorde_cierre',       label: 'Proyección de costos' },
+    { k: 'engorde_historial',    label: 'Historial de lotes' },
   ]},
-  { section: 'Margen Bruto Ganadero', icon: 'ti-report-analytics', defaultPage: 'margenbruto', items: [
-    { k: 'margenbruto', icon: 'ti-chart-pie', label: 'Margen Bruto' },
-    { k: 'ia',          icon: 'ti-sparkles',  label: 'Análisis IA' },
+  // v6 -- menú por tema, como en Agricultura. "set" abre la pantalla en esa solapa
+  { section: 'Hacienda', items: [
+    { k: 'stock_hacienda',       label: 'Stock' },
+    { k: 'movimientos',          label: 'Movimientos' },
+    { k: 'pesadas',              label: 'Pesadas' },
+    { k: 'mortandad',            label: 'Mortandad' },
+    { k: 'compras_hacienda',     label: 'Compras' },
+    { k: 'ventas',               label: 'Ventas' },
   ]},
-  { section: 'Acciones Comunes', icon: 'ti-folders', defaultPage: 'stock_hacienda', items: [
-    { k: 'stock_hacienda',       icon: 'ti-list',            label: 'Stock de Hacienda' },
-    { k: 'movimientos',          icon: 'ti-transfer',        label: 'Movimientos de Hacienda' },
-    { k: 'compras_hacienda',     icon: 'ti-shopping-cart',   label: 'Compras de Hacienda' },
-    { k: 'ventas',               icon: 'ti-cash',            label: 'Ventas de Hacienda' },
-    { k: 'insumos',              icon: 'ti-leaf',            label: 'Insumos y Veterinaria' },
-    { k: 'insumos_precios',      icon: 'ti-calendar-dollar', label: 'Insumos — Precios del mes' },
-    { k: 'superficie_actividad', icon: 'ti-map-2',           label: 'Hectáreas por actividad y EV' },
-    { k: 'pesadas',              icon: 'ti-scale',           label: 'Pesadas' },
-    { k: 'sueldos',              icon: 'ti-user-dollar',     label: 'Sueldos' },
-    { k: 'mortandad',            icon: 'ti-skull',           label: 'Mortandad' },
-    { k: 'cotizacion',           icon: 'ti-currency-dollar', label: 'Cotización U$S' },
-    { k: 'precios_valorizacion', icon: 'ti-tag',             label: 'Hacienda — Precios del mes' },
-    { k: 'importar_fielddata',   icon: 'ti-file-import',     label: 'Importar Fielddata' },
-    { k: 'importar_facturas',    icon: 'ti-file-invoice',    label: 'Importar facturas veterinaria' },
+  { section: 'Alimentación y veterinaria', items: [
+    { k: 'insumos', set: ['_insTab', 'cargar'],   label: 'Cargar insumos' },
+    { k: 'insumos', set: ['_insTab', 'stock'],    label: 'Stock de insumos' },
+    { k: 'insumos', set: ['_insTab', 'recuento'], label: 'Recuento físico' },
+    { k: 'superficie_actividad', label: 'Hectáreas por actividad y EV' },
   ]},
-  { section: 'Configuración', icon: 'ti-settings', defaultPage: 'config', items: [
-    { k: 'config',   icon: 'ti-adjustments', label: 'Datos y respaldo' },
-    { k: 'abm',      icon: 'ti-database',    label: 'ABM' },
-    { k: 'campanas', icon: 'ti-calendar',    label: 'Campañas' },
+  { section: 'Precios', items: [
+    { k: 'insumos_precios',      label: 'Insumos' },
+    { k: 'precios_valorizacion', label: 'Hacienda' },
+    { k: 'cotizacion',           label: 'Dólar' },
+  ]},
+  { section: 'Resultados', items: [
+    { k: 'margenbruto', set: ['mbTab', 'reporte'],    label: 'Reporte al directorio' },
+    { k: 'margenbruto', set: ['mbTab', 'resultado'],  label: 'Margen bruto' },
+    { k: 'margenbruto', set: ['mbTab', 'costos'],     label: 'Costos' },
+    { k: 'margenbruto', set: ['mbTab', 'productivo'], label: 'Resultados productivos' },
+    { k: 'margenbruto', set: ['mbTab', 'control'],    label: 'Control' },
+    { k: 'ia',          label: 'Análisis IA' },
+  ]},
+  { section: 'Importar', items: [
+    { k: 'importar_fielddata',   label: 'Fielddata' },
+    { k: 'importar_facturas',    label: 'Facturas de veterinaria' },
+  ]},
+  { section: 'Configuración', items: [
+    { k: 'abm', set: ['abmTab', 'campos'],      label: 'Campos' },
+    { k: 'abm', set: ['abmTab', 'rodeos'],      label: 'Rodeos' },
+    { k: 'abm', set: ['abmTab', 'corrales'],    label: 'Corrales' },
+    { k: 'abm', set: ['abmTab', 'productos'],   label: 'Productos' },
+    { k: 'abm', set: ['abmTab', 'compradores'], label: 'Compradores' },
+    { k: 'campanas', label: 'Campañas' },
+    { k: 'sueldos',  label: 'Sueldos' },
+    { k: 'config',   label: 'Datos y respaldo' },
   ]},
 ];
 
@@ -383,62 +410,78 @@ function render() {
 // Exponer funciones clave en window para que los onclick inline puedan acceder
 setTimeout(() => { window.goto = goto; window.render = render; }, 0);
 
-function buildShell() {
-  // Determinar sección activa
-  const activeSection = NAV.find(sec => sec.items.some(it => it.k === S.page));
-  // Secciones expandidas: la activa + las que el usuario haya expandido manualmente
-  if (!S._expandedSections) S._expandedSections = {};
-  if (!S.hasOwnProperty('_manuallyClosed')) S._manuallyClosed = null;
-  // Auto-expandir la sección activa solo si ninguna está abierta Y el usuario no la cerró
-  const anyOpen = Object.values(S._expandedSections).some(Boolean);
-  if (activeSection && !anyOpen && S._manuallyClosed !== activeSection.defaultPage) {
-    S._expandedSections = { [activeSection.defaultPage]: true };
+const NAV_DIB = {
+  'Cría': '<path d="M7 8C4 8 3 6 3 4c2 0 3 1 5 2h8c2-1 3-2 5-2 0 2-1 4-4 4l-1 7c0 3-1 5-4 5s-4-2-4-5zM10 16h4M10 11v.1M14 11v.1"/>',
+  'Recría': '<path d="M4 18l5-6 4 3 7-9M15 6h5v5"/>',
+  'Terminación': '<path d="M5 21V6l2-3 2 3v15zM15 21V6l2-3 2 3v15zM2 10h3M9 10h6M19 10h3M2 16h3M9 16h6M19 16h3"/>',
+  'Hacienda': '<path d="M9 6h11M9 12h11M9 18h11M4 6v.1M4 12v.1M4 18v.1"/>',
+  'Alimentación y veterinaria': '<path d="M12 21V10M12 13C6 13 4 9 4 5c5 0 8 3 8 8zM12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/>',
+  'Precios': '<path d="M12 3v18M16 7c-1-1-2-2-4-2-3 0-4 2-4 3 0 5 9 2 9 7 0 2-2 4-5 4-2 0-4-1-5-3"/>',
+  'Resultados': '<path d="M4 20h16M7 20v-7M12 20V5M17 20v-11"/>',
+  'Importar': '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  'Configuración': '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
+};
+const navDib_ = (d, c) => `<svg class="${c || ''}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const navHojas_ = sec => sec.items.flatMap(it => it.hijos || [it]);
+// En las pantallas con solapas, el ítem activo es el de la solapa que se está viendo
+function navActivo_(it) {
+  if (it.k !== S.page) return false;
+  if (!it.set) return true;
+  const primero = NAV.flatMap(navHojas_).find(x => x.k === it.k);
+  return (S[it.set[0]] || primero.set[1]) === it.set[1];
+}
+function navHtml_() {
+  // Una sección abierta por vez. Al cambiar de pantalla se abre la suya
+  if (S._navPag !== S.page) {
+    S._navPag = S.page;
+    const act = NAV.find(sec => navHojas_(sec).some(it => it.k === S.page));
+    if (act) S._navSec = act.section;
+    const gru = act && act.items.find(it => it.hijos && it.hijos.some(x => x.k === S.page));
+    S._navGru = gru ? act.section + '|' + gru.label : null;
   }
+  const hoja = it => { const on = navActivo_(it); return `<button class="nav-item${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''} data-nav="${it.k}"${it.set ? ` data-navset="${it.set.join('|')}"` : ''}>${it.label}</button>`; };
+  const fle = navDib_('<path d="m9 5 7 7-7 7"/>', 'fle');
+  return NAV.map(sec => {
+    const ab = S._navSec === sec.section;
+    return `<button class="nav-section-btn" data-navsec="${sec.section}" aria-expanded="${ab}">${navDib_(NAV_DIB[sec.section])}<span>${sec.section}</span>${fle}</button>${ab ? `<div class="nav-sub">${sec.items.map(it => {
+      if (!it.hijos) return hoja(it);
+      const g = sec.section + '|' + it.label, ag = S._navGru === g;
+      return `<button class="nav-item nav-gru" data-navgru="${g}" aria-expanded="${ag}"><span>${it.label}</span>${fle}</button>${ag ? `<div class="nav-sub">${it.hijos.map(hoja).join('')}</div>` : ''}`;
+    }).join('')}</div>` : ''}`;
+  }).join('');
+}
+function navEventos_() {
+  const nav = document.querySelector('.sidebar-nav');
+  if (!nav) return;
+  // Abrir una sección o un ítem con subítems solo despliega: no cambia de pantalla ni borra lo que se esté cargando
+  const abre = (dato, prop) => nav.querySelectorAll(`[data-${dato}]`).forEach(b => b.onclick = () => {
+    const v = b.dataset[dato];
+    S[prop] = S[prop] === v ? null : v;
+    nav.innerHTML = navHtml_(); navEventos_();
+    const n = [...nav.querySelectorAll(`[data-${dato}]`)].find(x => x.dataset[dato] === v);
+    if (n) n.focus({ preventScroll: true });
+  });
+  abre('navsec', '_navSec'); abre('navgru', '_navGru');
+  nav.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+    if (b.dataset.navset) { const [p, v] = b.dataset.navset.split('|'); S[p] = v; if (p === '_ciTipo') S._ciAbiertos = {}; }
+    S._navPag = b.dataset.nav; // queda abierta la sección desde donde se entró (Cesiones de Cría está en dos)
+    goto(b.dataset.nav).then(() => {
+      const active = document.querySelector('.nav-item.active');
+      if (active) active.scrollIntoView({ block: 'nearest' });
+    });
+  });
+}
 
-  const navHtml = NAV.map(sec => {
-    const isActive   = sec === activeSection;
-    const isExpanded = !!S._expandedSections[sec.defaultPage];
-    return `
-    <button class="nav-section-btn${isActive ? ' active-sec' : ''}"
-      onclick="
-        const wasOpen = !!(window.S._expandedSections || {})['${sec.defaultPage}'];
-        window.S._expandedSections = {};
-        if (wasOpen) {
-          window.S._manuallyClosed = '${sec.defaultPage}';
-          render();
-        } else {
-          window.S._manuallyClosed = null;
-          window.S._expandedSections['${sec.defaultPage}'] = true;
-          goto('${sec.defaultPage}');
-        }
-      ">
-      <span style="font-size:15px">${{'Cría':'🐄','Recría':'🌱','Terminación':'🏭','Margen Bruto Ganadero':'📊','Acciones Comunes':'📁','Configuración':'⚙️'}[sec.section]||''}</span>
-      <span>${sec.section}</span>
-      <i class="ti ${isExpanded ? 'ti-chevron-down' : 'ti-chevron-right'}" style="margin-left:auto;font-size:12px;opacity:.6" aria-hidden="true"></i>
-    </button>
-    ${isExpanded ? sec.items.map(it => `
-      <button class="nav-item ${S.page === it.k ? 'active' : ''}" data-nav="${it.k}" style="padding-left:32px;font-size:12.5px;color:rgba(255,255,255,.75)">
-        <i class="ti ${it.icon} nav-icon" style="font-size:13px;opacity:.7" aria-hidden="true"></i>${it.label}
-      </button>
-    `).join('') : ''}
-  `;}).join('');
-
+function buildShell() {
   return `
   <div class="app-shell">
     <div class="sidebar ${S.sidebarOpen ? 'open' : ''}">
       <div class="sidebar-brand">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
-          <img src="https://agroganaderalosmedanos.github.io/isologo.png" style="width:42px;">
-          <div>
-            <div style="font-size:9.5px;font-weight:600;color:rgba(255,255,255,0.5);letter-spacing:.10em;text-transform:uppercase">Agroganadera</div>
-            <div style="font-family:var(--serif);font-size:15px;font-weight:700;color:#fff;line-height:1.15">Los Médanos</div>
-          </div>
-        </div>
-        <div class="farm-sub" style="font-size:10.5px;color:rgba(255,255,255,0.45);margin-bottom:10px">Ganadería</div>
-        <a href="../" class="btn-inicio-sidebar">← Inicio</a>
-        <br><button class="btn-logout-sidebar" onclick="loginClear()">⎋ Cerrar sesión</button>
+        <div class="marca"><img src="https://agroganaderalosmedanos.github.io/isologo.png" alt=""><div><b>Sistema Agro</b><small>Ganadería</small></div></div>
+        <a href="../" class="btn-inicio-sidebar">← Volver a Sistema Agro</a>
+        <button class="btn-logout-sidebar" onclick="loginClear()">Cerrar sesión</button>
       </div>
-      <div class="sidebar-nav">${navHtml}</div>
+      <nav class="sidebar-nav" aria-label="Ganadería">${navHtml_()}</nav>
       <div class="sidebar-footer">
         <span class="sync-dot ${S.syncStatus === 'busy' ? 'busy' : S.syncStatus === 'bad' ? 'bad' : 'ok'}" id="sync-dot"></span>
         ${S.syncStatus === 'bad' ? 'Sin conexión' : 'Conectado'}
@@ -549,13 +592,7 @@ function buildSetup() { return ''; }
 function attachSetupEvents() {}
 
 function attachShellEvents() {
-  document.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
-    // Scroll active nav item into view after navigation
-    goto(b.dataset.nav).then(() => {
-      const active = document.querySelector('.nav-item.active');
-      if (active) active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-  });
+  navEventos_();
   const menuBtn = document.getElementById('btn-menu');
   if (menuBtn) menuBtn.onclick = () => { S.sidebarOpen = !S.sidebarOpen; render(); };
   attachPageEvents(S.page);

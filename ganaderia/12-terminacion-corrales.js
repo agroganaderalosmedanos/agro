@@ -893,20 +893,9 @@ function buildEngorde() {
   const moneda = S.engordeMoneda || 'ARS';
   const fm = p => egFmon_(p, moneda);
 
-  // Tabs de navegación
-  const tabs = [
-    { k: 'engorde', label: '📊 Dashboard' },
-    { k: 'engorde_costos', label: '💲 Costos' },
-    { k: 'engorde_comparacion', label: '⚖ Comparación' },
-    { k: 'engorde_proyeccion', label: '📅 Proyección de Salidas' },
-    { k: 'engorde_cierre', label: '🔮 Proyección de Costos' },
-    { k: 'engorde_historial', label: '📋 Historial' },
-  ];
-
   let h = `<div class="page-header">
     <div class="page-title">Resultado Económico Terminación</div>
     <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
-      ${tabs.map(t => `<button class="radio-pill${page===t.k?' selected':''}" onclick="goto('${t.k}')">${t.label}</button>`).join('')}
       <button onclick="S.engordeMoneda=S.engordeMoneda==='USD'?'ARS':'USD';render()"
         style="margin-left:auto;padding:6px 14px;border-radius:20px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:var(--blue);color:#fff;display:flex;align-items:center;gap:6px">
         💵 ${moneda==='USD'?'Ver en ARS':'Ver en U$S'}

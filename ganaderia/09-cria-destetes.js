@@ -1,20 +1,5 @@
 
-function buildDestetes() {  const _criaTabs = [
-    { k: 'dashboard', icon: '◈', label: 'Dashboard' },
-    { k: 'dashboard_costos', icon: '🌿', label: 'Alimentación y Veterinaria' },
-    { k: 'indices_reproduccion', icon: '📈', label: 'Índices de Reproducción' },
-    { k: 'estado_vientres', icon: '🐮', label: 'Estado de Vientres' },
-    { k: 'compras_hacienda', icon: '🛒', label: 'Compras de hacienda' },
-    { k: 'servicios', icon: '⚭', label: 'Servicios' },
-    { k: 'tactos', icon: '◔', label: 'Tactos' },
-    { k: 'abortos', icon: '⊘', label: 'Abortos' },
-    { k: 'pariciones', icon: '✦', label: 'Pariciones' },
-    { k: 'curva_nacimientos', icon: '📈', label: 'Curva de Nacimientos' },
-    { k: 'mortandad_analisis', icon: '☠', label: 'Análisis de Mortandad' },
-    { k: 'destetes', icon: '⊞', label: 'Destetes' },
-  ];
-  const _criaTabsHtml = `<div class="page-header"><div class="page-title">Cría</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">${_criaTabs.map(t=>`<button class="radio-pill${S.page===t.k?' selected':''}" onclick="goto('${t.k}')">${t.icon} ${t.label}</button>`).join('')}</div></div>`;
-  let h = _criaTabsHtml;
+function buildDestetes() {  let h = `<div class="page-header"><div class="page-title">Cría</div></div>`;
   const items = S.cache.destetes || [];
   const campos = (S.catalogs && S.catalogs.campos) || [];
   const rodeosAptos = rodeosConPrenadasPorCampo(campos[0]?.campo_id);
