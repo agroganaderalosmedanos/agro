@@ -43,27 +43,29 @@ function mgHallar_(texto, rodeos) {
 // SENASA está pasando de la caravana ND a la electrónica 032, y por un tiempo conviven:
 // un animal se reconoce por la electrónica o, si se la cambiaron, por la visual completa
 const mgVis_ = l => { const v = String(l || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return /^[A-Z]{2}\d{3}[A-Z]\d{3}$/.test(v) ? v : ''; };
-const mgUlt_ = (u, i, l) => { const a = i && u[i], b = mgVis_(l) && u[mgVis_(l)]; return a && b ? (b.orden > a.orden ? b : a) : a || b || null; };
+const mgUlt_ = (u, i, l) => { const R = carRaiz_(); return [i, mgVis_(l), R(i), R(mgVis_(l))].map(k => k && u[k]).filter(Boolean).sort((a, b) => a.orden < b.orden ? 1 : -1)[0] || null; }; // n12 -- también por los cambios anotados
 // Última pasada por la manga de cada animal, hasta una fecha
-function mgUltimas_(fecha) {
+function mgUltimas_(fecha, antesDe) { // antesDe: solo las planillas anteriores a esa
+  const R = carRaiz_(), tope = antesDe ? String(antesDe.fecha) + ('00000000' + antesDe.manga_id).slice(-8) : '~';
   const f = {}; (S.cache.manga || []).forEach(m => { f[String(m.manga_id)] = m; });
   const u = {}; (S.cache.manga_animales || []).forEach(a => {
     const m = f[String(a.manga_id)]; if (!m || String(m.fecha) > String(fecha)) return;
-    const o = String(m.fecha) + ('00000000' + m.manga_id).slice(-8), y = { orden: o, fecha: String(m.fecha), peso: Number(a.peso) || 0, rodeo: String(a.rodeo_id || ''), tipo: m.tipo };
-    [a.caravana, mgVis_(a.visual)].filter(Boolean).forEach(k => { if (!u[k] || o >= u[k].orden) u[k] = y; });
+    const o = String(m.fecha) + ('00000000' + m.manga_id).slice(-8), y = { orden: o, id: a.lectura_id, l: a.visual || '', i: a.caravana || '', gdm: a.gdm === '' || a.gdm == null ? null : Number(a.gdm), fecha: String(m.fecha), peso: Number(a.peso) || 0, rodeo: String(a.rodeo_id || ''), tipo: m.tipo };
+    if (o >= tope) return;
+    [a.caravana, mgVis_(a.visual), R(a.caravana), R(mgVis_(a.visual))].filter(Boolean).forEach(k => { if (!u[k] || o >= u[k].orden) u[k] = y; });
   }); return u;
 }
 function mgLeer_(texto, nombre) {
   const L = texto.replace(/^\uFEFF/, '').split(/\r?\n/).filter(x => x.trim());
   const sep = (L[0] || '').includes(';') ? ';' : (L[0] || '').includes('\t') ? '\t' : ',', cel = x => x.split(sep).map(c => c.replace(/^"|"$/g, '').trim());
   const H = cel(L[0] || '').map(mgNor_), c = (...a) => H.findIndex(h => a.includes(h));
-  const I = c('ide', 'eid'), P = c('peso', 'weight', 'peso kg'), V = c('lid', 'vid'), X = c('sexo', 'sex'), O = c('origen', 'rodeo', 'rodeo de origen', 'rodeo origen'), G = c('gdm'), D = c('fecha', 'date');
+  const I = c('ide', 'eid'), P = c('peso', 'weight', 'peso kg'), V = c('lid', 'vid'), X = c('sexo', 'sex'), O = c('origen', 'rodeo', 'rodeo de origen', 'rodeo origen'), G = c('gdm'), PA = c('peso ant'), DI = c('dias'), D = c('fecha', 'date');
   if (I < 0 || P < 0) throw new Error('No reconozco esta planilla: falta la columna IDE o la columna Peso.');
   const g = (r, k) => k < 0 ? '' : r[k] || '', fechas = {};
   const filas = L.slice(1).map(x => {
     const r = cel(x), s = g(r, X).toLowerCase(), f = mgFecha_(g(r, D)); if (f) fechas[f] = (fechas[f] || 0) + 1;
     let ide = g(r, I); const roto = /e\+/i.test(ide); if (roto) ide = '';
-    return { l: g(r, V), i: mgCaravana_(ide), p: mgNum_(g(r, P)), s: /^m/.test(s) ? 'Macho' : /^(h|f)/.test(s) ? 'Hembra' : '', o: g(r, O), g: g(r, G) ? mgNum_(g(r, G)) : null, roto };
+    return { l: g(r, V), i: mgCaravana_(ide), p: mgNum_(g(r, P)), s: /^m/.test(s) ? 'Macho' : /^(h|f)/.test(s) ? 'Hembra' : '', o: g(r, O), g: g(r, G) ? mgNum_(g(r, G)) : null, pa0: mgNum_(g(r, PA)), di0: mgNum_(g(r, DI)), roto };
   });
   if (!filas.length) throw new Error('La planilla no tiene animales.');
   if (filas.filter(r => r.roto).length > 2) throw new Error('Las caravanas vienen como 9,82E+14: la planilla se abrió y guardó en Excel, y se perdieron los números. Subí la original, tal como sale de la balanza.');
@@ -83,7 +85,7 @@ const mgCat_ = r => { const c = String(r.categoria || '').trim().toLowerCase() |
 const mgDeCampo_ = E => mgRodeos_(E).filter(r => String(r.campo_id) === String(E.campo));
 // Al elegir la planilla, o al cambiar de destete a pesada: propone rodeo y cortes
 function mgProponer_(E) {
-  Object.assign(E, { uno: '', sug: '', dice: '', rep: null, resto: {}, conf: false, precio: {}, corte: 0, cor: {}, q: '', ver: false });
+  Object.assign(E, { uno: '', sug: '', dice: '', rep: null, resto: {}, conf: false, precio: {}, corte: 0, cor: {}, min: 0, camb: {}, q: '', ver: false });
   const R = mgRodeos_(E), u = [...new Set(E.filas.map(r => r.o).filter(Boolean))], a = u.length === 1 ? mgHallar_(u[0], R) : '', b = mgHallar_(E.nombre, R);
   E.uno = E.sug = a || b;
   E.dice = a ? 'Lo dice la columna Origen.' : b ? 'Lo dice el nombre de la planilla.' : u.length === 1 ? 'La planilla dice «' + u[0] + '», y no hay un rodeo con ese nombre.' : 'La planilla no lo dice.';
@@ -104,7 +106,7 @@ function mgCalcular_(E) {
     r.e = []; r.w = ''; if (!r.toc) r.av = false; if (r.no) { r.av = true; return; }
     if (!r.p) r.e.push('sin peso'); else if (!r.pok && (r.p < E.med * .5 || r.p > E.med * 1.6)) r.e.push('peso raro: ' + fn(r.p, 1) + ' kg');
     if (de && !r.s) r.e.push('sin sexo');
-    const a = mgUlt_(ult, r.i, r.l), ks = [r.i, mgVis_(r.l)].filter(Boolean);
+    const a = mgUlt_(ult, r.i, r.l), ks = [...new Set([r.i, mgVis_(r.l), carRaiz_()(r.i), carRaiz_()(mgVis_(r.l))].filter(Boolean))];
     if (ks.some(k => vis.has(k))) r.e.push('caravana repetida'); ks.forEach(k => vis.set(k, r));
     if (de && a && a.tipo === 'Destete') r.e.push('ya se destetó el ' + fd(a.fecha));
     if (r.i) {
@@ -112,6 +114,7 @@ function mgCalcular_(E) {
     } else if (mgVis_(r.l)) r.w = 'sin electrónica: se identifica por la visual';
     else r.w = 'sin caravana: cuenta como cabeza, pero queda sin identificar';
     const dias = a && a.peso ? Math.round((new Date(E.fecha) - new Date(a.fecha)) / 864e5) : 0;
+    r.u = a; r.pa = dias > 0 ? a.peso : r.pa0 || null; r.di = dias > 0 ? dias : r.di0 || null;
     r.gd = dias > 0 ? Math.round((r.p - a.peso) / dias * 100) / 100 : r.g;
     if (r.e.length || r.w) r.av = true;
   });
@@ -146,22 +149,42 @@ function mgCalcular_(E) {
   } else {
     const r = E.uno && fdHacRodeo_(E.uno); C.rod = r || null; if (!r) no('Falta elegir el rodeo que se pesó.');
     C.hay = r ? Number(st[String(r.rodeo_id)]) || 0 : 0; C.resto = r ? C.hay - C.ok.length : 0; C.kg = mgProm_(C.ok);
+    const man = r ? mgManual_(E, f) : { l: [], usa: null }; C.mans = man.l; C.man = man.usa;
+    if (C.man) C.resto = Math.min(C.resto, 0);
     if (C.resto > 0) {
       const auto = C.ok.length >= C.hay * .9 ? mgR1_(C.kg) : 0; C.kgResto = mgNum_(E.resto.pes) || auto;
       if (!C.kgResto) no('Falta el peso estimado de los ' + fn(C.resto) + ' que no se pesaron.');
     }
     C.kgRod = C.resto > 0 ? mgR1_((C.kg * C.ok.length + C.kgResto * C.resto) / C.hay) : mgR1_(C.kg); C.cab = C.resto > 0 ? C.hay : C.ok.length;
     if (r) {
+      // n12 -- los que estaban en la pasada anterior y no aparecieron, y los que aparecen por primera vez
+      const ids = new Set(C.ok.map(x => x.u && x.u.id).filter(Boolean)), vistos = {}; Object.values(ult).forEach(u => { if (u.rodeo === String(r.rodeo_id)) vistos[u.id] = u; });
+      C.hist = Object.keys(vistos).length; C.faltan = C.hist ? Object.values(vistos).filter(u => !ids.has(u.id)) : [];
+      C.nuevas = C.hist ? C.ok.filter(x => !x.u && (x.i || mgVis_(x.l))) : [];
+      C.usadas = {}; C.nuevas.forEach(x => { const k = x.i || mgVis_(x.l), v = E.camb[k]; if (v) (C.usadas[v] = C.usadas[v] || []).push(k); });
+      if (Object.values(C.usadas).some(l => l.length > 1)) no('Elegiste la misma caravana anterior para dos animales.');
+      C.camb = C.nuevas.map(x => { const k = x.i || mgVis_(x.l), u = C.faltan.find(y => String(y.id) === String(E.camb[k])); return u ? { anterior: u.i || mgVis_(u.l), nueva: k, u, x } : null; }).filter(x => x && x.anterior);
+      C.camb.forEach(c => { const dd = Math.round((new Date(f) - new Date(c.u.fecha)) / 864e5); if (dd > 0 && c.u.peso) { c.x.pa = c.u.peso; c.x.di = dd; c.x.gd = Math.round((c.x.p - c.u.peso) / dd * 100) / 100; c.x.u = c.u; } const mal = carControl_(c.anterior, c.nueva); if (mal) no(mal); });
       if (C.resto < 0) C.conf.push('Se pesaron ' + fn(C.ok.length) + ' y ' + r.nombre + ' tiene ' + fn(C.hay) + ' cabezas.');
       const otros = {}; C.ok.forEach(a => { const u = mgUlt_(ult, a.i, a.l); if (u && u.rodeo && u.rodeo !== String(r.rodeo_id)) (otros[u.rodeo] = otros[u.rodeo] || []).push(a.l || a.i); }); C.otros = otros;
       Object.keys(otros).forEach(id => { if (otros[id].length > C.ok.length / 2) C.conf.push('La mayoría de estas caravanas figura en ' + rodeoNombre(id) + '.'); });
-      if ((S.cache.pesadas || []).some(p => String(p.rodeo_id) === String(r.rodeo_id) && String(p.fecha) === f)) C.conf.push('Ya hay una pesada de ' + r.nombre + ' el ' + fd(f) + '.');
+      if (!C.man && (S.cache.pesadas || []).some(p => String(p.rodeo_id) === String(r.rodeo_id) && String(p.fecha) === f)) C.conf.push('Ya hay una pesada de ' + r.nombre + ' el ' + fd(f) + '.');
     }
   }
   if (!mgJun_(E) && E.sug && E.uno && E.sug !== E.uno) C.conf.unshift('La planilla dice ' + rodeoNombre(E.sug) + ' y elegiste ' + rodeoNombre(E.uno) + '.');
   if (camp && campanaCerrada_(camp.campana_id)) C.conf.push('La campaña ' + camp.nombre + ' está cerrada: esto no cambia su cierre.');
   if (C.conf.length && !E.conf) no('Falta confirmar los avisos.');
   return C;
+}
+
+// n12 -- la pesada que ya se cargó a mano (mismo rodeo, hasta 5 días de diferencia): la planilla le suma las caravanas y no la repite
+const mgRegs_ = m => { try { return JSON.parse(m.registros || '[]') || []; } catch (e) { return []; } };
+function mgManual_(E, f) {
+  const de = new Set((S.cache.manga || []).flatMap(m => mgRegs_(m).filter(r => r[0] === 'pesadas').map(r => String(r[1]))));
+  const dif = p => Math.abs(new Date(p.fecha) - new Date(f)) / 864e5;
+  const l = f ? (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(E.uno) && dif(p) <= 5 && !de.has(String(p.pesada_id))).sort((a, b) => dif(a) - dif(b) || b.pesada_id - a.pesada_id) : [];
+  const el = E.man && E.man.k === E.uno + '|' + f ? E.man.v : undefined;
+  return { l, usa: el === 'otra' ? null : l.find(p => String(p.pesada_id) === String(el)) || l.find(p => !/estimad/i.test(p.observacion || '')) || null };
 }
 
 function mgCuerpo_(E, C) {
@@ -212,13 +235,21 @@ function mgCuerpo_(E, C) {
       + C.sx.filter(x => x.a.length).map(x => `<li>${mgPl_(x.a.length, x.k === 'm' ? 'macho' : 'hembra')} a <b>${x.d ? mgEsc_(mgNombre_(x.d)) : '…'}</b>, con ${fn(x.kg, 1)} kg de promedio y a $${fn(x.precio)} el kilo.</li>`).join('');
   } else {
     // Pesada común
-    const g = C.ok.filter(r => r.gd !== null && r.gd !== undefined), ba = g.filter(r => r.gd < .3).sort((a, b) => a.gd - b.gd), si = C.ok.filter(r => r.p >= E.corte);
+    const g = C.ok.filter(r => r.gd !== null && r.gd !== undefined), si = C.ok.filter(r => r.p >= E.corte);
     h += `<div class="panel"><div class="panel-title">Resultado de la pesada</div><div class="mg-k"><div>Cabezas pesadas<b>${fn(C.ok.length)}</b>${C.rod ? 'de ' + fn(C.hay) + ' que tiene el rodeo' : ''}</div><div>Peso promedio<b>${fn(C.kg, 1)} kg</b>${C.ok.length ? 'de ' + fn(Math.min(...C.ok.map(r => r.p))) + ' a ' + fn(Math.max(...C.ok.map(r => r.p))) + ' kg' : ''}</div><div>Ganancia por día<b>${g.length ? fn(g.reduce((t, r) => t + r.gd, 0) / g.length, 2) + ' kg' : '—'}</b>${g.length ? 'desde la pesada anterior' : 'sin pesada anterior'}</div></div>${nota}
+      ${C.mans.length ? `<div class="fg" style="max-width:560px"><label>Esta pesada, ¿ya la habías cargado a mano?</label><select id="mg-man">${C.mans.map(p => `<option value="${p.pesada_id}"${p === C.man ? ' selected' : ''}>Sí, es la del ${fd(p.fecha)}: ${fn(p.cantidad)} cabezas a ${fn(p.peso_prom_kg, 1)} kg${/estimad/i.test(p.observacion || '') ? ' (estimado)' : ''}</option>`).join('')}<option value="otra"${C.man ? '' : ' selected'}>No, es otra pesada</option></select></div><p class="helper-text">${C.man ? 'La que cargaste a mano queda igual y no se repite. La planilla le suma el peso de cada caravana.' : 'Se va a grabar una pesada nueva del rodeo.'}</p>${C.man && Math.abs(Number(C.man.peso_prom_kg) - C.kg) > C.kg * .03 ? `<p class="mg-mal">La cargada a mano dice ${fn(C.man.peso_prom_kg, 1)} kg de promedio y la planilla, ${fn(C.kg, 1)} kg. Fijate que sea la misma.</p>` : ''}` : ''}
       ${C.resto > 0 ? `<div class="fgrid"><div class="fg" style="min-width:300px"><label>Peso estimado de los ${fn(C.resto)} que no se pesaron</label><input type="number" min="0" id="mg-rp" value="${mgEsc_(E.resto.pes || (C.kgResto || ''))}" placeholder="kg"></div></div><p class="helper-text">Con eso, el rodeo entero queda en ${C.kgResto ? fn(C.kgRod, 1) + ' kg' : '…'} de promedio.</p>` : ''}</div>`;
-    if (C.ok.length) h += `<div class="panel"><div class="panel-title">Cuántos llegan a un peso</div>${barras(C.ok, q => [[q.filter(r => r.p < E.corte).length, 'var(--border2)'], [q.filter(r => r.p >= E.corte).length, 'var(--green)']])}<div class="fgrid" style="align-items:end"><div class="fg"><label>Desde (kg)</label><input type="number" step="10" id="mg-corte" value="${E.corte}"></div><p style="flex:1 1 260px"><b>${mgPl_(si.length, 'animal').replace('animals', 'animales')}</b> con ${fn(E.corte)} kg o más${si.length ? ', de ' + fn(mgProm_(si), 1) + ' kg de promedio' : ''}. Con menos, ${fn(C.ok.length - si.length)}.</p></div>
-      ${ba.length ? `<p><b>Ganan menos de 0,3 kg por día:</b> ${ba.map(r => mgEsc_(r.l || r.i) + ' (' + fn(r.gd, 2) + ')').join(', ')}. Puede ser un peso mal tomado o un animal con problemas.</p>` : ''}</div>`;
+    if (C.ok.length) h += `<div class="panel"><div class="panel-title">Para analizar</div>${carAnalisisHtml_(carAnalizar_(C.ok, E.min, r => r.u ? r.u.gdm : null), true)}</div>`;
+    if (C.hist && (C.faltan.length || C.nuevas.length)) {
+      const cam = GAN.tiene('cambios_caravana'), fal = C.faltan.slice().sort((a, b) => (a.l || a.i).localeCompare(b.l || b.i));
+      h += `<div class="panel"><div class="panel-title">Caravanas que no coinciden con la pasada anterior</div>
+        ${C.nuevas.length ? `<p><b>${C.nuevas.length === 1 ? '1 aparece' : fn(C.nuevas.length) + ' aparecen'} por primera vez.</b>${cam && C.faltan.length ? ' Si a alguno le cambiaron la caravana, elegí cuál tenía antes y conserva su historia.' : ''}</p>${cam && C.faltan.length ? `<div class="tw" style="max-height:320px;overflow:auto"><table class="dt"><thead><tr><th>Caravana nueva</th><th class="tc">Peso</th><th>¿Tenía otra antes?</th></tr></thead><tbody>${C.nuevas.map(x => { const k = x.i || mgVis_(x.l); return `<tr><td><strong>${mgEsc_(x.l || x.i)}</strong></td><td class="tc">${fn(x.p, 1)}</td><td><select id="mg-cc${mgEsc_(k)}" data-cc="${mgEsc_(k)}"><option value="">No, es un animal nuevo en el rodeo</option>${fal.map(u => `<option value="${u.id}"${String(E.camb[k]) === String(u.id) ? ' selected' : ''}>${mgEsc_(u.l || u.i)}, ${fn(u.peso, 1)} kg el ${fd(u.fecha)}</option>`).join('')}</select></td></tr>`; }).join('')}</tbody></table></div>` : `<p>${C.nuevas.slice(0, 20).map(x => mgEsc_(x.l || x.i)).join(', ')}${C.nuevas.length > 20 ? ' y ' + (C.nuevas.length - 20) + ' más' : ''}.</p>`}` : ''}
+        ${C.faltan.length ? `<p><b>${C.faltan.length === 1 ? '1 estaba y no apareció' : fn(C.faltan.length) + ' estaban y no aparecieron'}:</b> ${fal.slice(0, 40).map(u => mgEsc_(u.l || u.i)).join(', ')}${fal.length > 40 ? ' y ' + (fal.length - 40) + ' más' : ''}. Pueden haberse vendido, muerto, pasado a otro rodeo, no haberse pesado o haber perdido la caravana.</p>` : ''}</div>`;
+    }
+    if (C.ok.length) h += `<div class="panel"><div class="panel-title">Cuántos llegan a un peso</div>${barras(C.ok, q => [[q.filter(r => r.p < E.corte).length, 'var(--border2)'], [q.filter(r => r.p >= E.corte).length, 'var(--green)']])}<div class="fgrid" style="align-items:end"><div class="fg"><label>Desde (kg)</label><input type="number" step="10" id="mg-corte" value="${E.corte}"></div><p style="flex:1 1 260px"><b>${mgPl_(si.length, 'animal').replace('animals', 'animales')}</b> con ${fn(E.corte)} kg o más${si.length ? ', de ' + fn(mgProm_(si), 1) + ' kg de promedio' : ''}. Con menos, ${fn(C.ok.length - si.length)}.</p></div></div>`;
     const ot = Object.keys(C.otros || {}); if (ot.length) h += `<div class="panel"><div class="panel-title">Animales que figuraban en otro rodeo</div>${ot.map(id => `<p><b>${mgEsc_(rodeoNombre(id))}</b>, ${fn(C.otros[id].length)}: ${C.otros[id].slice(0, 12).map(mgEsc_).join(', ')}${C.otros[id].length > 12 ? ' y ' + (C.otros[id].length - 12) + ' más' : ''}.</p>`).join('')}<p class="helper-text">Al importar, esas caravanas pasan a este rodeo. El stock no cambia: si de verdad se cruzaron, cargá el traslado en Movimientos.</p></div>`;
-    li = `<li>Pesada de <b>${C.rod ? mgEsc_(mgNombre_(C.rod)) : '…'}</b>${E.fecha ? ', del ' + fd(E.fecha) : ''}: ${fn(C.cab)} cabezas a ${C.resto > 0 && !C.kgResto ? '…' : fn(C.kgRod, 1)} kg de promedio${C.resto > 0 ? ` (${fn(C.ok.length)} pesadas y ${fn(C.resto)} estimadas)` : ''}.</li>`;
+    li = C.man ? `<li>La pesada de <b>${mgEsc_(mgNombre_(C.rod))}</b> del ${fd(C.man.fecha)} ya está cargada a mano: queda como está.</li>` : `<li>Pesada de <b>${C.rod ? mgEsc_(mgNombre_(C.rod)) : '…'}</b>${E.fecha ? ', del ' + fd(E.fecha) : ''}: ${fn(C.cab)} cabezas a ${C.resto > 0 && !C.kgResto ? '…' : fn(C.kgRod, 1)} kg de promedio${C.resto > 0 ? ` (${fn(C.ok.length)} pesadas y ${fn(C.resto)} estimadas)` : ''}.</li>`;
+    li += `${(C.camb || []).map(c => `<li>Cambio de caravana: ${mgEsc_(c.u.l || c.anterior)} pasa a ser <b>${mgEsc_(c.nueva)}</b>.</li>`).join('')}`;
   }
   const sc = C.ok.filter(r => !r.i && !mgVis_(r.l)).length;
   li += `<li>El peso de ${fn(C.ok.length - sc)} caravanas${sc ? '; ' + fn(sc) + ' sin identificar' : ''}.</li>`;
@@ -234,7 +265,13 @@ function mgLista_(E, C) {
 }
 function mgHistorial_() {
   const l = (S.cache.manga || []).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.manga_id - a.manga_id);
-  return `<div class="panel"><div class="panel-title">Planillas importadas</div>${!l.length ? '<p class="helper-text">Todavía no hay ninguna.</p>' : `<div class="tw"><table class="dt"><thead><tr><th>Fecha</th><th>Pasada</th><th>Rodeo</th><th>Planilla</th><th class="tc">Animales</th><th class="tc">Peso prom.</th><th></th></tr></thead><tbody>${l.map(m => `<tr><td>${fd(m.fecha)}</td><td>${mgEsc_(m.tipo)}</td><td>${m.rodeo_id ? mgEsc_(rodeoNombre(m.rodeo_id)) : 'Todos, ' + mgEsc_(campoNombre(m.campo_id))}</td><td>${mgEsc_(m.archivo)}</td><td class="tc">${fn(m.cantidad)}</td><td class="tc">${fn(m.peso_prom_kg, 1)} kg</td><td><button class="btn btn-secondary btn-sm" data-des="${m.manga_id}">Deshacer</button></td></tr>`).join('')}</tbody></table></div>`}</div>`;
+  return `<div class="panel"><div class="panel-title">Planillas importadas</div>${!l.length ? '<p class="helper-text">Todavía no hay ninguna.</p>' : `<div class="tw"><table class="dt"><thead><tr><th>Fecha</th><th>Pasada</th><th>Rodeo</th><th>Planilla</th><th class="tc">Animales</th><th class="tc">Peso prom.</th><th></th></tr></thead><tbody>${l.map(m => `<tr><td>${fd(m.fecha)}</td><td>${mgEsc_(m.tipo)}</td><td>${m.rodeo_id ? mgEsc_(rodeoNombre(m.rodeo_id)) : 'Todos, ' + mgEsc_(campoNombre(m.campo_id))}</td><td>${mgEsc_(m.archivo)}</td><td class="tc">${fn(m.cantidad)}</td><td class="tc">${fn(m.peso_prom_kg, 1)} kg</td><td style="white-space:nowrap">${m.tipo === 'Pesada' ? `<button class="btn btn-secondary btn-sm" data-ver="${m.manga_id}">Analizar</button> ` : ''}<button class="btn btn-secondary btn-sm" data-des="${m.manga_id}">Deshacer</button></td></tr>`).join('')}</tbody></table></div>`}</div>${mgVer_()}`;
+}
+// n12 -- el análisis de una pesada ya importada
+function mgVer_() {
+  const m = (S.cache.manga || []).find(x => String(x.manga_id) === String(S._mgVer)); if (!m) return '';
+  const u = mgUltimas_(m.fecha, m), f = (S.cache.manga_animales || []).filter(a => String(a.manga_id) === String(m.manga_id)).map(a => ({ l: a.visual, i: a.caravana, p: Number(a.peso) || 0, gd: a.gdm === '' || a.gdm == null ? null : Number(a.gdm), pa: Number(a.peso_ant) || null, di: Number(a.dias) || null }));
+  return `<div class="panel" id="mg-ver-p"><div class="panel-title">Análisis de ${mgEsc_(rodeoNombre(m.rodeo_id))}, ${fd(m.fecha)}</div>${carAnalisisHtml_(carAnalizar_(f, 0, r => { const x = mgUlt_(u, r.i, r.l); return x ? x.gdm : null; }), false)}<button class="btn btn-secondary btn-sm" data-ver="">Cerrar</button></div>`;
 }
 function buildManga() {
   const E = mgEstado_();
@@ -257,17 +294,19 @@ async function mgGrabar_(E) {
   const C = mgCalcular_(E); if (C.falta || C.traba) { mgPintar_(); return; }
   const de = mgDest_(E), arch = 'Planilla ' + E.nombre, rodD = r => (r.s === 'Macho' ? C.sx[0] : C.sx[1]).d.rodeo_id;
   const body = { tipo: E.pas, fecha: E.fecha, campana_id: C.camp.campana_id, campo_id: mgJun_(E) ? E.campo : fdHacCampoDeRodeo_(E.uno), rodeo_id: mgJun_(E) ? '' : E.uno, archivo: E.nombre, huella: E.huella, peso_prom_kg: mgR1_(mgProm_(C.ok)), cortes: de ? JSON.stringify(E.cor) : '', observacion: '', destetes: [], pesadas: [],
-    animales: C.ok.map(r => ({ caravana: r.i, visual: r.l, sexo: r.s, peso: r.p, gdm: de ? null : r.gd, parte: de ? MG_PARTES_[mgCl_(E, r)] : '', rodeo_id: de ? rodD(r) : E.uno, rodeo_origen_id: de && !mgJun_(E) ? E.uno : '' })) };
+    animales: C.ok.map(r => ({ caravana: r.i, visual: r.l, sexo: r.s, peso: r.p, gdm: de ? null : r.gd, peso_ant: de ? '' : r.pa, dias: de ? '' : r.di, parte: de ? MG_PARTES_[mgCl_(E, r)] : '', rodeo_id: de ? rodD(r) : E.uno, rodeo_origen_id: de && !mgJun_(E) ? E.uno : '' })) };
   if (de) C.lin.filter(l => l.tot > 0).forEach(l => {
     C.sx.forEach(x => { const n = x.k === 'm' ? l.m : l.h; if (n) body.destetes.push({ rodeo_id: l.r.rodeo_id, machos: x.k === 'm' ? n : 0, hembras: x.k === 'h' ? n : 0, peso_prom_kg: x.kg, precio_kg: x.precio, rodeo_terneros_id: l.t.rodeo_id, campo_origen_id: l.t.campo_id, rodeo_destino_id: x.d.rodeo_id, campo_destino_id: x.d.campo_id, observacion: arch + (mgJun_(E) ? ' — rodeo estimado' : '') }); });
     if (l.queda > 0) body.pesadas.push({ rodeo_id: l.t.rodeo_id, campo_id: l.t.campo_id, cantidad: l.queda, peso_prom_kg: mgNum_(E.resto[l.r.rodeo_id]), observacion: 'Estimado: quedaron al pie después del destete' });
   });
+  else if (C.man) { body.a_mano = true; body.observacion = 'Pesada cargada a mano el ' + fd(C.man.fecha) + ' [pid:' + C.man.pesada_id + ']'; }
   else body.pesadas.push({ rodeo_id: E.uno, campo_id: C.rod.campo_id, cantidad: C.cab, peso_prom_kg: C.kgRod, observacion: arch + (C.resto > 0 ? ' — ' + C.ok.length + ' pesadas a ' + fn(C.kg, 1) + ' kg y ' + C.resto + ' estimadas a ' + fn(C.kgResto, 1) + ' kg' : '') });
+  if (!de) body.cambios = (C.camb || []).map(c => ({ anterior: c.anterior, nueva: c.nueva, motivo: 'Cambio visto en la pesada' }));
   await apiCall('importarManga', { body });
 }
 async function mgRefrescar_() {
-  ['destetes', 'movimientos', 'pesadas', 'manga', 'manga_animales'].forEach(invalidateCache);
-  await Promise.all(['destetes', 'movimientos', 'pesadas', 'manga', 'manga_animales'].map(e => loadEntity(e, true)));
+  ['destetes', 'movimientos', 'pesadas', 'manga', 'manga_animales', 'cambios_caravana'].forEach(invalidateCache);
+  await Promise.all(['destetes', 'movimientos', 'pesadas', 'manga', 'manga_animales', 'cambios_caravana'].map(e => loadEntity(e, true)));
   S.stock = null; await loadStock(); S.dashboard = null; S.margenBruto = null; S._resultCria = null; S._resultRecria = null; S._resultEng = null; S.resumenRecria = null;
 }
 function attachMangaEvents() {
@@ -289,7 +328,8 @@ function attachMangaEvents() {
     else if (d.r) E.rep = E._C.lin.map((l, k) => Math.max(0, Math.round(+document.getElementById('mg-rep' + k).value || 0)));
     else if (d.q) E.resto[d.q] = t.value; else if (d.pr) E.precio[d.pr] = t.value;
     else if (t.id === 'mg-conf') E.conf = t.checked;
-    else if (t.id === 'mg-rp') E.resto.pes = t.value; else if (t.id === 'mg-corte') E.corte = +t.value || 0;
+    else if (t.id === 'mg-man') { E.man = { k: E.uno + '|' + E.fecha, v: t.value }; E.conf = false; }
+    else if (t.id === 'mg-rp') E.resto.pes = t.value; else if (t.id === 'mg-min') E.min = mgNum_(t.value); else if (d.cc) E.camb[d.cc] = t.value; else if (t.id === 'mg-corte') E.corte = +t.value || 0;
     else if (t.id === 'mg-fecha') { E.fecha = t.value; E.rep = null; E.conf = false; } else if (t.id === 'mg-campo' || t.id === 'mg-cat') {
       if (t.id === 'mg-cat') E.cat = t.value; else { E.campo = t.value; E.cat = ''; E.rep = null; }
       const u = E.uno && fdHacRodeo_(E.uno); if (u && (String(u.campo_id) !== String(E.campo) || (E.cat && mgCat_(u) !== E.cat))) { E.uno = ''; E.resto = {}; E.dice = ''; }
@@ -305,13 +345,14 @@ function attachMangaEvents() {
     if (id === 'mg-ver') { E.ver = !E.ver; mgPintar_(); } else if (id === 'mg-rre') { E.rep = null; mgPintar_(); }
     else if (id === 'mg-ok') {
       e.target.disabled = true; e.target.textContent = 'Grabando…';
-      try { await mgGrabar_(E); const p = E.pas; S._manga = { pas: p, modo: E.modo, filas: null, dm: E.dm, dh: E.dh, du: E.du, dos: E.dos }; toast('✓ Planilla importada', 'ok'); await mgRefrescar_(); render(); }
+      try { await mgGrabar_(E); const p = E.pas; S._manga = { pas: p, modo: E.modo, filas: null, dm: E.dm, dh: E.dh, du: E.du, dos: E.dos }; toast('✓ Planilla importada', 'ok'); await mgRefrescar_(); S._mgVer = p === 'Pesada' ? Math.max(...S.cache.manga.map(m => Number(m.manga_id))) : ''; render(); }
       catch (err) { toast(err.message, 'err'); mgPintar_(); }
     }
   };
+  document.querySelectorAll('[data-ver]').forEach(b => { b.onclick = () => { S._mgVer = b.dataset.ver; render(); const p = document.getElementById('mg-ver-p'); if (p) p.scrollIntoView({ block: 'start' }); }; });
   document.querySelectorAll('[data-des]').forEach(b => { b.onclick = async () => {
     const m = (S.cache.manga || []).find(x => String(x.manga_id) === b.dataset.des); if (!m) return;
-    if (!confirm('¿Deshacer la importación de «' + m.archivo + '»?\n\nSe borran ' + (m.tipo === 'Destete' ? 'el destete, su pase a Recría y el peso estimado de los que quedaron al pie' : 'la pesada') + ', y el peso de los ' + m.cantidad + ' animales.')) return;
+    if (!confirm('¿Deshacer la importación de «' + m.archivo + '»?\n\nSe borran ' + (m.tipo === 'Destete' ? 'el destete, su pase a Recría y el peso estimado de los que quedaron al pie' : /\[pid:/.test(m.observacion || '') ? 'solo los pesos por caravana; la pesada que cargaste a mano queda' : 'la pesada') + (/\[pid:/.test(m.observacion || '') ? '.' : ', y el peso de los ' + m.cantidad + ' animales.'))) return;
     b.disabled = true;
     try { await apiCall('deshacerManga', { body: { manga_id: m.manga_id } }); toast('Importación deshecha', 'ok'); await mgRefrescar_(); render(); } catch (err) { toast(err.message, 'err'); b.disabled = false; }
   }; });

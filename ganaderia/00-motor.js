@@ -493,8 +493,13 @@ const ENTITIES = {
   },
   manga_animales: {
     sheet: 'Manga Animales',
-    cols: ['lectura_id', 'manga_id', 'caravana', 'visual', 'sexo', 'peso', 'gdm', 'parte', 'rodeo_id', 'rodeo_origen_id'],
+    cols: ['lectura_id', 'manga_id', 'caravana', 'visual', 'sexo', 'peso', 'gdm', 'parte', 'rodeo_id', 'rodeo_origen_id', 'peso_ant', 'dias'],
     idCol: 'lectura_id',
+  },
+  cambios_caravana: { // n12
+    sheet: 'Cambios Caravana',
+    cols: ['cambio_id', 'fecha', 'anterior', 'nueva', 'rodeo_id', 'motivo', 'observacion'],
+    idCol: 'cambio_id',
   },
   rodeo_productos: {
     sheet: 'Rodeo_Productos',
@@ -1248,7 +1253,7 @@ function deleteEntity(ss, entityName, id, usuario) {
   // n11 -- lo que vino de una planilla de la balanza se borra entero, no de a partes
   if (!_deshaciendoManga_) {
     if (entityName === 'manga' || entityName === 'manga_animales') throw new Error('Para borrar una planilla usá «Deshacer», en Importar, Planilla de la balanza.');
-    if (entityName === 'destetes' || entityName === 'movimientos' || entityName === 'pesadas') {
+    if (entityName === 'destetes' || entityName === 'movimientos' || entityName === 'pesadas' || entityName === 'cambios_caravana') {
       const mg = sheetToObjects_(ss, 'Manga', ENTITIES.manga.cols).find(m => mangaRegistros_(m).some(r => r[0] === entityName && String(r[1]) === String(id)));
       if (mg) throw new Error('Este registro vino de la planilla «' + mg.archivo + '». Para borrarlo, deshacé la importación en Importar, Planilla de la balanza.');
     }
@@ -2334,12 +2339,13 @@ function importarManga_(ss, body, usuario) {
       observaciones: '[deid:' + deid + '] Traslado por destete — ' + total + ' terneros (' + (Number(d.machos) || 0) + ' machos, ' + (Number(d.hembras) || 0) + ' hembras) — Balanza' });
   });
   (b.pesadas || []).forEach(p => crear('pesadas', { fecha: b.fecha, rodeo_id: p.rodeo_id, campo_id: p.campo_id, cantidad: p.cantidad, peso_prom_kg: p.peso_prom_kg, observacion: p.observacion }));
-  if (!regs.length) throw new Error('La planilla no tiene nada para grabar.');
+  (b.cambios || []).forEach(c => crear('cambios_caravana', { fecha: b.fecha, anterior: c.anterior, nueva: c.nueva, rodeo_id: b.rodeo_id, motivo: c.motivo, observacion: 'Planilla ' + b.archivo }));
+  if (!regs.length && !b.a_mano) throw new Error('La planilla no tiene nada para grabar.');
   const an = b.animales || [];
   const id = createEntity(ss, 'manga', { fecha: b.fecha, tipo: b.tipo, campo_id: b.campo_id, rodeo_id: b.rodeo_id, archivo: b.archivo, huella: b.huella, cantidad: an.length, peso_prom_kg: b.peso_prom_kg, registros: JSON.stringify(regs), cortes: b.cortes, observacion: b.observacion, campana_id: campana_id }, usuario).id;
   const h = ss.getSheetByName('Manga Animales'), n = h.getLastRow();
   let ult = n >= 2 ? h.getRange(2, 1, n - 1, 1).getValues().reduce((a, r) => Math.max(a, Number(r[0]) || 0), 0) : 0;
-  an.forEach(a => h.appendRow([++ult, id, a.caravana || '', a.visual || '', a.sexo || '', a.peso, a.gdm === null || a.gdm === undefined ? '' : a.gdm, a.parte || '', a.rodeo_id, a.rodeo_origen_id || '']));
+  an.forEach(a => h.appendRow([++ult, id, a.caravana || '', a.visual || '', a.sexo || '', a.peso, a.gdm === null || a.gdm === undefined ? '' : a.gdm, a.parte || '', a.rodeo_id, a.rodeo_origen_id || '', a.peso_ant || '', a.dias || '']));
   invalidarCacheHoja_('Manga Animales');
   return { id: id, registros: regs };
 }

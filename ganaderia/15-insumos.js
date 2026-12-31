@@ -1175,11 +1175,12 @@ function ip330Datos_() {
   return { p, pid, camp, camps, filas, esKg, recs };
 }
 function buildInsumosPrecios330_() {
+  if ((S._ipVista || 'cuadro') === 'cuadro') return buildPreciosCuadro_(); // n12
   const prods = ((S.catalogs && S.catalogs.productos) || []).filter(p => p.activo === true || String(p.activo).toUpperCase() === 'TRUE')
     .slice().sort((a, b) => (String(a.categoria) + a.nombre).localeCompare(String(b.categoria) + b.nombre));
   if (!S._ipProd && prods.length) { const mz = prods.find(p => /ma[ií]z/i.test(p.nombre)); S._ipProd = (mz || prods[0]).producto_id; }
   const D = ip330Datos_();
-  let h = `<div class="panel"><div class="panel-title">📅 Insumos — Precios del mes</div>
+  let h = `<div class="panel"><div class="panel-title">Precios de un producto</div>${ipqPestanas_()}
     <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Elegí el producto y la campaña: ves el precio guardado de cada mes, cuánto se consumió y cuánto costó. Cargá o corregí el precio de cada mes acá mismo. El costo de cada consumo usa el último precio cargado <strong>antes o en</strong> su fecha.</div>
     <div class="fgrid">
       <div class="fg" style="min-width:240px"><label>Producto</label><select onchange="S._ipProd=this.value;render()">${(() => { let o = '', cat = null; prods.forEach(p => { if (p.categoria !== cat) { if (cat !== null) o += '</optgroup>'; cat = p.categoria; o += `<optgroup label="${cat || 'Sin categoría'}">`; } o += `<option value="${p.producto_id}" ${String(p.producto_id) === String(S._ipProd) ? 'selected' : ''}>${p.nombre} (${p.unidad || 'unidad'})</option>`; }); return o + (cat !== null ? '</optgroup>' : ''); })()}</select></div>
