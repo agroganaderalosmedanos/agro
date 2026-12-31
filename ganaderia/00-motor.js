@@ -470,7 +470,7 @@ const ENTITIES = {
   },
   precios_valorizacion: {
     sheet: 'Precios Valorización',
-    cols: ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab'],
+    cols: ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab', 'novillo_liviano'],
     idCol: 'precio_id',
   },
   precios_internos: {
@@ -1383,7 +1383,7 @@ function getCatalogs(ss) {
   if (batched) {
     const resultadoBatched = Object.assign(batched, {
       tipo_cambio: sheetToObjects_(ss, 'Tipo Cambio', ['tc_id', 'fecha', 'valor', 'fuente']),
-      precios_valorizacion: sheetToObjects_(ss, 'Precios Valorización', ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab']),
+      precios_valorizacion: sheetToObjects_(ss, 'Precios Valorización', ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab', 'novillo_liviano']),
     });
     try {
       CacheService.getScriptCache().put(CATALOGS_CACHE_KEY_, JSON.stringify(resultadoBatched), CATALOGS_CACHE_TTL_SEC_);
@@ -1405,7 +1405,7 @@ function getCatalogs(ss) {
   const productos = sheetToObjects_(ss, 'Productos', ['producto_id', 'nombre', 'categoria', 'unidad', 'activo', 'por_campo', 'materia_seca_pct', 'produccion_propia']); // v41
   const sueldos_dist = sheetToObjects_(ss, 'Sueldos Distribución', ['dist_id', 'campo_id', 'cria', 'recria', 'engorde', 'estructura']);
   const tipo_cambio = sheetToObjects_(ss, 'Tipo Cambio', ['tc_id', 'fecha', 'valor', 'fuente']);
-  const precios_valorizacion = sheetToObjects_(ss, 'Precios Valorización', ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab']);
+  const precios_valorizacion = sheetToObjects_(ss, 'Precios Valorización', ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab', 'novillo_liviano']);
   const rodeo_productos = sheetToObjects_(ss, 'Rodeo_Productos', ['rp_id', 'rodeo_id', 'producto_id', 'activo', 'fecha_baja']);
   const resultadoCatalogs = { rodeos, campos, compradores, productos, sueldos_dist, precios_valorizacion, tipo_cambio, rodeo_productos };
   try {
@@ -1967,7 +1967,7 @@ function getMargenBrutoCria(ss, params) {
   // precio. "Precios Internos" queda descartada para este ítem.
   const destetes = sheetToObjects_(ss, 'Destetes', ['destete_id', 'fecha', 'rodeo_id', 'machos', 'hembras', 'total', 'peso_prom_kg', 'observacion']).filter(d => enRango(d.fecha));
   const movsParaCesionCria = sheetToObjects_(ss, 'Movimientos', MOVIMIENTOS_COLS);
-  const preciosValorizacionCria = sheetToObjects_(ss, 'Precios Valorización', ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab']);
+  const preciosValorizacionCria = sheetToObjects_(ss, 'Precios Valorización', ['precio_id', 'fecha', 'vaca', 'toro', 'torito', 'ternero', 'ternera', 'vaquillona', 'vaquillona_venta', 'novillito', 'novillo', 'vaca_venta', 'ternero_cab', 'ternera_cab', 'vaquillona_cab', 'vaquillona_venta_cab', 'novillito_cab', 'novillo_cab', 'vaca_venta_cab', 'novillo_liviano']);
   const tipoCambioCria = sheetToObjects_(ss, 'Tipo Cambio', ['tc_id', 'fecha', 'valor', 'fuente']);
   let ingresoCesionArs = 0, ingresoCesionUsd = 0;
   const destetesSinPrecio = [];

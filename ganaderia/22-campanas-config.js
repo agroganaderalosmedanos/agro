@@ -33,6 +33,8 @@ function preciosValGet_(fecha) {
     novillito_cab:         Number(row.novillito_cab)         || 0,
     novillo_cab:           Number(row.novillo_cab)           || 0,
     vaca_venta_cab:        Number(row.vaca_venta_cab)        || 0,
+    // n8 -- si no hay precios cargados para esa fecha (se usan los más nuevos), no vale el del liviano
+    novillo_liviano:       fecha && String(row.fecha).slice(0,7) > String(fecha).slice(0,7) ? 0 : (Number(row.novillo_liviano) || 0),
     _fecha: row.fecha,
   };
 }
@@ -754,6 +756,13 @@ function attachABMCorralesEvents_() {
 const CATS_POR_CABEZA_ = ['vaca', 'toro', 'torito', 'vaquillona venta madre'];
 const CATS_POR_KG_     = ['vaca venta', 'ternero', 'ternera', 'vaquillona', 'vaquillona venta', 'novillito', 'novillo'];
 
+// n8 -- NOVILLO LIVIANO (Crist, 30/12/2026): hasta 450 kg se vende a otro precio que el
+// terminado. La categoría sigue siendo "novillo"; el precio lo decide el peso. En los
+// meses sin precio de liviano cargado, vale el de novillo, como siempre.
+const KG_NOVILLO_LIVIANO_ = 450;
+function esNovilloLiviano_(p, kg) { return Number(kg) > 0 && Number(kg) <= KG_NOVILLO_LIVIANO_ && Number(p && p.novillo_liviano) > 0; }
+function precioNovilloKg_(p, kg) { return esNovilloLiviano_(p, kg) ? Number(p.novillo_liviano) : (Number(p && p.novillo) || 0); }
+
 // Devuelve el valor de un rodeo dado su stock y última pesada
 function valorizarRodeo_(rodeo, stock, pesadaProm) {
   const p = preciosValGet_();
@@ -775,7 +784,7 @@ function valorizarRodeo_(rodeo, stock, pesadaProm) {
                     : cat === 'vaquillona'       ? (p.vaquillona       || 0)
                     : cat === 'vaquillona venta' ? (p.vaquillona_venta || 0)
                     : cat === 'novillito'        ? (p.novillito        || 0)
-                    : cat === 'novillo'          ? (p.novillo          || 0)
+                    : cat === 'novillo'          ? precioNovilloKg_(p, kg)
                     : cat === 'vaca venta'       ? (p.vaca_venta       || 0)
                     : 0;
   if (kg && precioPorKg) return cant * kg * precioPorKg;
@@ -860,7 +869,7 @@ function buildPreciosValPage() {
         <th class="tr">🐄 Vaq. Cría ($/cab)</th>
         <th class="tr">Ternero</th><th class="tr">Ternera</th>
         <th class="tr">Vaq. Recría ($/kg)</th><th class="tr">Vaq. venta</th>
-        <th class="tr">Novillito</th><th class="tr">Novillo</th><th class="tr">Vaca venta</th>
+        <th class="tr">Novillito</th><th class="tr">Novillo liviano</th><th class="tr">Novillo</th><th class="tr">Vaca venta</th>
         <th></th>
       </tr></thead><tbody>`;
     lista.forEach((p, i) => {
@@ -876,6 +885,7 @@ function buildPreciosValPage() {
         <td class="tr">${p.vaquillona ? '$ '+fn(p.vaquillona) : '—'}</td>
         <td class="tr">${p.vaquillona_venta ? '$ '+fn(p.vaquillona_venta) : '—'}</td>
         <td class="tr">${p.novillito ? '$ '+fn(p.novillito) : '—'}</td>
+        <td class="tr">${p.novillo_liviano ? '$ '+fn(p.novillo_liviano) : '—'}</td>
         <td class="tr">${p.novillo ? '$ '+fn(p.novillo) : '—'}</td>
         <td class="tr">${p.vaca_venta ? '$ '+fn(p.vaca_venta) : '—'}</td>
         <td style="display:flex;gap:4px">
@@ -925,7 +935,8 @@ function buildPreciosValPanel_() {
           ['ternera',          'pv-ternera',          '🐮 Ternera hembra'],
           ['vaquillona_venta', 'pv-vaquillona-venta', '🐄 Vaquillona venta'],
           ['novillito',        'pv-novillito',        '🐂 Novillito'],
-          ['novillo',          'pv-novillo',          '🥩 Novillo'],
+          ['novillo_liviano',  'pv-novillo-liviano',  '🐂 Novillo liviano, hasta ' + KG_NOVILLO_LIVIANO_ + ' kg'],
+          ['novillo',          'pv-novillo',          '🥩 Novillo terminado'],
           ['vaca_venta',       'pv-vaca-venta',       '🐄 Vaca venta'],
         ].map(([key,idKg,label])=>`
           <div class="fg"><label>${label} ($/kg)</label><input type="number" id="${idKg}" value="${p[key]||''}" placeholder="Ej: 3200" min="0" step="10"></div>
@@ -965,7 +976,7 @@ function attachPreciosValEvents() {
       vaca: g('pv-vaca'), toro: g('pv-toro'), torito: g('pv-torito'),
       ternero: g('pv-ternero'), ternera: g('pv-ternera'),
       vaquillona: g('pv-vaquillona'), vaquillona_venta: g('pv-vaquillona-venta'),
-      novillito: g('pv-novillito'), novillo: g('pv-novillo'), vaca_venta: g('pv-vaca-venta'),
+      novillito: g('pv-novillito'), novillo: g('pv-novillo'), novillo_liviano: g('pv-novillo-liviano'), vaca_venta: g('pv-vaca-venta'),
       vaquillona_cab: g('pv-vaquillona-cab'),
       ternero_cab: gOculto('ternero_cab'), ternera_cab: gOculto('ternera_cab'),
       vaquillona_venta_cab: gOculto('vaquillona_venta_cab'),
@@ -1006,6 +1017,7 @@ function attachPreciosValEvents() {
     set('pv-vaquillona-venta', p.vaquillona_venta);
     set('pv-novillito',        p.novillito);
     set('pv-novillo',          p.novillo);
+    set('pv-novillo-liviano',  p.novillo_liviano);
     set('pv-vaca-venta',           p.vaca_venta);
     set('pv-ternero-cab',          p.ternero_cab);
     set('pv-ternera-cab',          p.ternera_cab);

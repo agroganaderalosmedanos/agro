@@ -154,9 +154,11 @@ function valorizarRodeoAFecha_(rodeo, stock, fecha, fechaPrecio, sinValorCierre)
   }
   let pesoP = ultimaPesadaACorte_(rodeo.rodeo_id, fecha);
   if (!pesoP) pesoP = pesoIngresoRodeoAFecha_(rodeo.rodeo_id, fecha).peso;
+  // n8 -- Tenencia (sinValorCierre): si al inicio no había precio de liviano, se compara novillo contra novillo
+  const pNov = sinValorCierre && !preciosValGet_(fecha).novillo_liviano ? (p.novillo||0) : precioNovilloKg_(p, pesoP);
   const precioPorKg = cat === 'ternero' ? (p.ternero||0) : cat === 'ternera' ? (p.ternera||0)
     : cat === 'vaquillona' ? (p.vaquillona||0) : cat === 'vaquillona venta' ? (p.vaquillona_venta||0)
-    : cat === 'novillito' ? (p.novillito||0) : cat === 'novillo' ? (p.novillo||0)
+    : cat === 'novillito' ? (p.novillito||0) : cat === 'novillo' ? pNov
     : cat === 'vaca venta' ? (p.vaca_venta||0) : 0;
   if (pesoP && precioPorKg) return cant * pesoP * precioPorKg;
   // Sin pesada propia NI peso de ingreso: preferible mostrar $0 (salta a la
@@ -417,9 +419,10 @@ function metodoValorizacionAFecha_(rodeo, fecha, fechaPrecio) {
   // oculto: si falta el dato, se prefiere mostrar $0 antes que un número que
   // no se puede auditar desde la pantalla de Precios.
   if (!precioPorKg) return cat === 'vaquillona' ? 'por cabeza (falta $/kg de Recría)' : '⚠ SIN PRECIO ($/kg no cargado)';
-  if (kgPropio) return 'por kg (pesada propia)';
+  const liv = kg => cat === 'novillo' && esNovilloLiviano_(p, kg) ? ' · precio de novillo liviano' : ''; // n8
+  if (kgPropio) return 'por kg (pesada propia)' + liv(kgPropio);
   const ingreso = pesoIngresoRodeoAFecha_(rodeo.rodeo_id, fecha);
-  if (ingreso.peso) return '⚠ por kg (peso de ingreso ' + fd(ingreso.fecha) + ' — sin pesada propia, no refleja engorde)';
+  if (ingreso.peso) return '⚠ por kg' + liv(ingreso.peso) + ' (peso de ingreso ' + fd(ingreso.fecha) + ' — sin pesada propia, no refleja engorde)';
   return cat === 'vaquillona' ? 'por cabeza (sin pesada ni peso de ingreso)' : '⚠ SIN PRECIO (sin pesada ni peso de ingreso)';
 }
 
