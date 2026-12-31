@@ -156,10 +156,8 @@ function valorizarRodeoAFecha_(rodeo, stock, fecha, fechaPrecio, sinValorCierre)
   if (!pesoP) pesoP = pesoIngresoRodeoAFecha_(rodeo.rodeo_id, fecha).peso;
   // n8 -- Tenencia (sinValorCierre): si al inicio no había precio de liviano, se compara novillo contra novillo
   const pNov = sinValorCierre && !preciosValGet_(fecha).novillo_liviano ? (p.novillo||0) : precioNovilloKg_(p, pesoP);
-  const precioPorKg = cat === 'ternero' ? (p.ternero||0) : cat === 'ternera' ? (p.ternera||0)
-    : cat === 'vaquillona' ? (p.vaquillona||0) : cat === 'vaquillona venta' ? (p.vaquillona_venta||0)
-    : cat === 'novillito' ? (p.novillito||0) : cat === 'novillo' ? pNov
-    : cat === 'vaca venta' ? (p.vaca_venta||0) : 0;
+  // n10 -- por tramo de peso; en la tenencia, solo si al inicio también había tramos
+  const precioPorKg = cat === 'novillo' ? pNov : precioKgCat_(sinValorCierre && !preciosValGet_(fecha).tramos ? Object.assign({}, p, { tramos: null }) : p, cat, pesoP);
   if (pesoP && precioPorKg) return cant * pesoP * precioPorKg;
   // Sin pesada propia NI peso de ingreso: preferible mostrar $0 (salta a la
   // vista que falta un dato) antes que un precio "por cabeza" escondido, sin
@@ -410,16 +408,13 @@ function metodoValorizacionAFecha_(rodeo, fecha, fechaPrecio) {
   const cat = (rodeo.categoria || '').toLowerCase().trim();
   if (esPorCabezaSegunActividad_(cat, rodeo)) return 'por cabeza';
   const kgPropio = ultimaPesadaACorte_(rodeo.rodeo_id, fecha);
-  const precioPorKg = cat === 'ternero' ? p.ternero : cat === 'ternera' ? p.ternera
-    : cat === 'vaquillona' ? p.vaquillona : cat === 'vaquillona venta' ? p.vaquillona_venta
-    : cat === 'novillito' ? p.novillito : cat === 'novillo' ? p.novillo
-    : cat === 'vaca venta' ? p.vaca_venta : 0;
+  const precioPorKg = precioKgCat_(p, cat, kgPropio || pesoIngresoRodeoAFecha_(rodeo.rodeo_id, fecha).peso); // n10
   // "vaquillona" es la única categoría de este grupo con un respaldo visible
   // (vaquillona_cab, campo de Cría) — el resto ya no tiene ningún respaldo
   // oculto: si falta el dato, se prefiere mostrar $0 antes que un número que
   // no se puede auditar desde la pantalla de Precios.
   if (!precioPorKg) return cat === 'vaquillona' ? 'por cabeza (falta $/kg de Recría)' : '⚠ SIN PRECIO ($/kg no cargado)';
-  const liv = kg => cat === 'novillo' && esNovilloLiviano_(p, kg) ? ' · precio de novillo liviano' : ''; // n8
+  const liv = kg => { const t = tramoDe_(p, cat, kg); return t ? ' · precio de ' + t.nombre + ' kg' : cat === 'novillo' && esNovilloLiviano_(p, kg) ? ' · precio de novillo liviano' : ''; }; // n8, n10
   if (kgPropio) return 'por kg (pesada propia)' + liv(kgPropio);
   const ingreso = pesoIngresoRodeoAFecha_(rodeo.rodeo_id, fecha);
   if (ingreso.peso) return '⚠ por kg' + liv(ingreso.peso) + ' (peso de ingreso ' + fd(ingreso.fecha) + ' — sin pesada propia, no refleja engorde)';

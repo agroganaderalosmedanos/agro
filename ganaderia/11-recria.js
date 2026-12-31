@@ -1287,7 +1287,7 @@ function buildCesionesCria() {
       const p = preciosValGet_(m.fecha);
       const cat = (or?.categoria||'ternero').toLowerCase();
       const mapaKg = {ternero:'ternero',ternera:'ternera',vaquillona:'vaquillona','vaquillona venta':'vaquillona_venta',novillito:'novillito',novillo:'novillo'};
-      const sugerido = p[mapaKg[cat]]||0;
+      const sugerido = precioKgCat_(p, cat, m.peso_prom_kg)||p[mapaKg[cat]]||0; // n10
       h += `<tr>
         <td>${fd(m.fecha)}</td>
         <td>${or?.nombre||'—'}</td>
@@ -1480,8 +1480,7 @@ function attachCesionesCriaEvents() {
     const cat = document.getElementById('ces-c-cat')?.value || '';
     const fecha = document.getElementById('ces-c-fecha')?.value;
     const p = preciosValGet_(fecha);
-    const mapaKg = { ternero: 'ternero', ternera: 'ternera' };
-    const valor = p[mapaKg[cat]] || 0;
+    const valor = precioKgCat_(p, cat, document.getElementById('ces-c-peso')?.value) || 0; // n10 -- según el peso, si está puesto
     if (!valor) { toast('No hay precio por kg cargado para "' + cat + '" en Precios de Valorización para esa fecha.', 'err'); return; }
     document.getElementById('ces-c-precio').value = valor;
     toast('Precio cargado desde Valorización de Stock — revisalo antes de guardar', 'ok');
@@ -1643,7 +1642,7 @@ function buildCesionesRecria() {
       const p = preciosValGet_(m.fecha);
       const cat = (or?.categoria||'novillo').toLowerCase();
       const mapaKg = {ternero:'ternero',ternera:'ternera',vaquillona:'vaquillona','vaquillona venta':'vaquillona_venta',novillito:'novillito',novillo:'novillo','vaca venta':'vaca_venta'};
-      const precioSugerido = Number(m.precio_kg)||p[mapaKg[cat]]||0;
+      const precioSugerido = Number(m.precio_kg)||precioKgCat_(p, cat, m.peso_prom_kg)||p[mapaKg[cat]]||0; // n10
       h += `<tr>
         <td>${fd(m.fecha)}</td>
         <td>${or?.nombre||'—'}</td>
@@ -1740,7 +1739,7 @@ function attachCesionesRecriaEvents() {
     const cat = (rodeoOrigen.categoria || '').toLowerCase().trim();
     const p = preciosValGet_(fecha);
     const mapaKg = { ternero:'ternero', ternera:'ternera', vaquillona:'vaquillona', 'vaquillona venta':'vaquillona_venta', novillito:'novillito', novillo:'novillo', 'vaca venta':'vaca_venta' };
-    const valor = p[mapaKg[cat]] || 0;
+    const valor = precioKgCat_(p, cat, document.getElementById('ces-r-peso')?.value) || p[mapaKg[cat]] || 0; // n10
     if (!valor) { toast('No hay precio por kg cargado para "' + (rodeoOrigen.categoria||'—') + '" en Precios de Valorización para esa fecha.', 'err'); return; }
     document.getElementById('ces-r-precio').value = valor;
     toast('Precio cargado desde Valorización de Stock — revisalo antes de guardar', 'ok');

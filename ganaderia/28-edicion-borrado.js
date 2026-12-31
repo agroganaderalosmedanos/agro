@@ -303,7 +303,7 @@ function openEditModal(entity, idCol, id) {
       if (item.tipo === 'Saldo inicial') {
         // Saldo inicial → priorizar $/cabeza
         const valorCab = p[mapaCab[cat]] || 0;
-        const valorKg  = p[mapaKg[cat]]  || 0;
+        const valorKg  = precioKgCat_(p, cat, document.getElementById('edit-peso_prom_kg')?.value) || p[mapaKg[cat]]  || 0; // n10
         if (valorCab > 0 && precioCabEl) {
           precioCabEl.value = valorCab;
           if (precioKgEl) precioKgEl.value = 0;
@@ -325,7 +325,7 @@ function openEditModal(entity, idCol, id) {
         }
       } else {
         // Traslados → priorizar $/kg
-        const valorKg  = p[mapaKg[cat]]  || 0;
+        const valorKg  = precioKgCat_(p, cat, document.getElementById('edit-peso_prom_kg')?.value) || p[mapaKg[cat]]  || 0; // n10
         const valorCab = p[mapaCab[cat]] || 0;
         if (valorKg > 0 && precioKgEl) {
           precioKgEl.value = valorKg;

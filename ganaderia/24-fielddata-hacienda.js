@@ -174,12 +174,12 @@ function fdHacArmarTraslados_(fuentes, usadosF, camposCargados) {
   return items;
 }
 // Precio de la tabla "Precios de Valorización" del mes de la fecha, por categoría.
-function fdPrecioMes_(categoria, fecha) {
+function fdPrecioMes_(categoria, fecha, kg) {
   const cat = fdNorm_(categoria);
   const p = preciosValGet_(fecha);
   const kgK = { ternero: 'ternero', terneros: 'ternero', ternera: 'ternera', terneras: 'ternera', vaquillona: 'vaquillona', 'vaquillona venta': 'vaquillona_venta', novillito: 'novillito', novillo: 'novillo', 'vaca venta': 'vaca_venta' }[cat];
   const cabK = { vaca: 'vaca', toro: 'toro', torito: 'torito', vaquillona: 'vaquillona_cab', 'vaquillona venta': 'vaquillona_venta_cab' }[cat];
-  return { kg: kgK ? (Number(p[kgK]) || 0) : 0, cab: cabK ? (Number(p[cabK]) || 0) : 0, mes: p._fecha ? String(p._fecha).slice(0, 7) : '' };
+  return { kg: kgK ? (precioKgCat_(p, cat.replace(/s$/, ''), kg) || Number(p[kgK]) || 0) : 0, cab: cabK ? (Number(p[cabK]) || 0) : 0, mes: p._fecha ? String(p._fecha).slice(0, 7) : '' };
 }
 // Recategorización o traslado entre actividades distintas = cesión: pide peso y precio.
 function fdHacCesionFalta_(it, r, d, o) {
@@ -538,13 +538,13 @@ function fdHacPrecioMesClick_(itemId) {
   const e = st.equiv[it.equivKey];
   const r = e && e.rodeo_id ? fdHacRodeo_(e.rodeo_id) : null;
   if (it.clase === 'destete') {
-    const m = fdPrecioMes_('ternero', it.fecha), h = fdPrecioMes_('ternera', it.fecha);
+    const m = fdPrecioMes_('ternero', it.fecha, o.pesoM), h = fdPrecioMes_('ternera', it.fecha, o.pesoH); // n10 -- según el peso
     if (!m.kg && !h.kg) { toast('No hay precio de ternero / ternera en Precios de Valorización para ' + fd(it.fecha) + '.', 'err'); return; }
     if (m.kg) o.precioM = m.kg; if (h.kg) o.precioH = h.kg;
     toast('Precio de Valorización de ' + (m.mes || h.mes) + (String(m.mes || h.mes) !== it.fecha.slice(0, 7) ? ' (no hay del ' + it.fecha.slice(5, 7) + '/' + it.fecha.slice(0, 4) + ': es el último anterior)' : '') + '. Revisalo antes de grabar.', 'ok');
   } else {
     if (!r) return;
-    const pm = fdPrecioMes_(r.categoria, it.fecha);
+    const pm = fdPrecioMes_(r.categoria, it.fecha, o.peso); // n10
     const v = o.tipoPrecio === 'cab' ? pm.cab : pm.kg;
     if (!v) { toast('No hay precio ' + (o.tipoPrecio === 'cab' ? 'por cabeza' : 'por kg') + ' para "' + (r.categoria || '—') + '" en Precios de Valorización para ' + fd(it.fecha) + '.', 'err'); return; }
     o.precio = v;

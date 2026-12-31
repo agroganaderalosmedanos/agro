@@ -35,6 +35,7 @@ function preciosValGet_(fecha) {
     vaca_venta_cab:        Number(row.vaca_venta_cab)        || 0,
     // n8 -- si no hay precios cargados para esa fecha (se usan los más nuevos), no vale el del liviano
     novillo_liviano:       fecha && String(row.fecha).slice(0,7) > String(fecha).slice(0,7) ? 0 : (Number(row.novillo_liviano) || 0),
+    tramos:                fecha && String(row.fecha).slice(0,7) > String(fecha).slice(0,7) ? null : tramosLeer_(row.tramos), // n10
     _fecha: row.fecha,
   };
 }
@@ -756,6 +757,40 @@ function attachABMCorralesEvents_() {
 const CATS_POR_CABEZA_ = ['vaca', 'toro', 'torito', 'vaquillona venta madre'];
 const CATS_POR_KG_     = ['vaca venta', 'ternero', 'ternera', 'vaquillona', 'vaquillona venta', 'novillito', 'novillo'];
 
+// ══ n10 -- PRECIOS DE RECRÍA POR TRAMO DE PESO (Crist, 31/12/2026) ══════
+// Los tramos son los de la planilla semanal de Invernada. Machos: ternero y
+// novillito. Hembras: ternera y vaquillona (la de Recría). El peso decide el
+// precio, así los terneros se ceden directo a Novillitos o Vaquillonas.
+// Los meses sin tramos cargados siguen con el precio único de la categoría.
+const TRAMOS_M_ = [['Terneros 160-180', 180], ['Terneros 180-200', 200], ['Terneros 200-230', 230], ['Terneros 230-260', 260], ['Novillitos 260-300', 300], ['Novillitos 300-330', 330], ['Novillitos 330-370', 370], ['Novillitos 370-400', 400], ['Novillitos +400', Infinity]];
+const TRAMOS_H_ = [['Terneras 150-170', 170], ['Terneras 170-190', 190], ['Terneras 190-210', 210], ['Vaquillonas 210-250', 250], ['Vaquillonas 250-290', 290], ['Vaquillonas 290-320', 320], ['Vaquillonas 320-360 o más', Infinity]];
+function tramosLeer_(t) {
+  if (!t) return null;
+  try { const o = JSON.parse(t), n = (l, k) => k.map((_, i) => Number((l || [])[i]) || 0), r = { m: n(o.m, TRAMOS_M_), h: n(o.h, TRAMOS_H_) }; return r.m.some(Boolean) || r.h.some(Boolean) ? r : null; } catch (e) { return null; }
+}
+// Un tramo sin precio en la planilla toma el promedio de sus vecinos con precio
+function tramoPrecio_(l, i) {
+  if (l[i]) return l[i];
+  let a = i - 1, b = i + 1; while (a >= 0 && !l[a]) a--; while (b < l.length && !l[b]) b++;
+  const x = a >= 0 ? l[a] : 0, y = b < l.length ? l[b] : 0;
+  return x && y ? Math.round((x + y) / 2) : x || y || 0;
+}
+// { precio, nombre } del tramo, o null si no corresponde
+function tramoDe_(p, cat, kg) {
+  const c = String(cat || '').toLowerCase().trim(), T = c === 'ternero' || c === 'novillito' ? TRAMOS_M_ : c === 'ternera' || c === 'vaquillona' ? TRAMOS_H_ : null;
+  if (!T || !(Number(kg) > 0) || !p || !p.tramos) return null;
+  const l = p.tramos[T === TRAMOS_M_ ? 'm' : 'h'], i = T.findIndex(t => Number(kg) <= t[1]), pr = tramoPrecio_(l, i);
+  return pr ? { precio: pr, nombre: T[i][0] } : null;
+}
+// Precio por kilo de una categoría según el peso; sin peso o sin tramos, el único del mes
+function precioKgCat_(p, cat, kg) {
+  const c = String(cat || '').toLowerCase().trim(), t = tramoDe_(p, c, kg);
+  if (t) return t.precio;
+  if (c === 'novillo') return precioNovilloKg_(p, kg);
+  const k = { ternero: 'ternero', ternera: 'ternera', vaquillona: 'vaquillona', 'vaquillona venta': 'vaquillona_venta', novillito: 'novillito', 'vaca venta': 'vaca_venta' }[c];
+  return k ? Number(p && p[k]) || 0 : 0;
+}
+
 // n8 -- NOVILLO LIVIANO (Crist, 30/12/2026): hasta 450 kg se vende a otro precio que el
 // terminado. La categoría sigue siendo "novillo"; el precio lo decide el peso. En los
 // meses sin precio de liviano cargado, vale el de novillo, como siempre.
@@ -779,14 +814,7 @@ function valorizarRodeo_(rodeo, stock, pesadaProm) {
   }
   // precio por kg
   const kg = Number(pesadaProm) || 0;
-  const precioPorKg = cat === 'ternero'          ? (p.ternero          || 0)
-                    : cat === 'ternera'          ? (p.ternera          || 0)
-                    : cat === 'vaquillona'       ? (p.vaquillona       || 0)
-                    : cat === 'vaquillona venta' ? (p.vaquillona_venta || 0)
-                    : cat === 'novillito'        ? (p.novillito        || 0)
-                    : cat === 'novillo'          ? precioNovilloKg_(p, kg)
-                    : cat === 'vaca venta'       ? (p.vaca_venta       || 0)
-                    : 0;
+  const precioPorKg = precioKgCat_(p, cat, kg); // n10
   if (kg && precioPorKg) return cant * kg * precioPorKg;
 
   // Sin pesada y sin peso de ingreso: $0 visible en vez de un precio "por
@@ -803,10 +831,7 @@ function metodoValorizacion_(rodeo, pesadaProm) {
   const cat = (rodeo.categoria || '').toLowerCase().trim();
   if (esPorCabezaSegunActividad_(cat, rodeo)) return 'por cabeza';
   const kg = Number(pesadaProm) || 0;
-  const precioPorKg = cat === 'ternero' ? p.ternero : cat === 'ternera' ? p.ternera
-    : cat === 'vaquillona' ? p.vaquillona : cat === 'vaquillona venta' ? p.vaquillona_venta
-    : cat === 'novillito' ? p.novillito : cat === 'novillo' ? p.novillo
-    : cat === 'vaca venta' ? p.vaca_venta : 0;
+  const precioPorKg = precioKgCat_(p, cat, kg);
   if (kg && precioPorKg) return 'por kg';
   return cat === 'vaquillona' ? 'por cabeza (sin pesada)' : '⚠ SIN PRECIO (sin pesada)';
 }
@@ -875,7 +900,7 @@ function buildPreciosValPage() {
     lista.forEach((p, i) => {
       const esMesActual = String(p.fecha).slice(0,7) === mesActual;
       h += `<tr ${esMesActual ? 'style="background:var(--green-bg)"' : ''}>
-        <td><strong>${String(p.fecha).slice(0,7)}</strong>${esMesActual ? ' <span style="font-size:10px;background:var(--green);color:#fff;padding:1px 6px;border-radius:20px">VIGENTE</span>' : i===0&&!esMesActual?' <span style="font-size:10px;background:var(--gold-bg);color:var(--gold-text);padding:1px 6px;border-radius:20px">MÁS RECIENTE</span>':''}</td>
+        <td><strong>${String(p.fecha).slice(0,7)}</strong>${tramosLeer_(p.tramos) ? ' <span style="font-size:10px" title="Con precios por peso">📊</span>' : ''}${esMesActual ? ' <span style="font-size:10px;background:var(--green);color:#fff;padding:1px 6px;border-radius:20px">VIGENTE</span>' : i===0&&!esMesActual?' <span style="font-size:10px;background:var(--gold-bg);color:var(--gold-text);padding:1px 6px;border-radius:20px">MÁS RECIENTE</span>':''}</td>
         <td class="tr">${p.vaca ? '$ '+fn(p.vaca) : '—'}</td>
         <td class="tr">${p.toro ? '$ '+fn(p.toro) : '—'}</td>
         <td class="tr">${p.torito ? '$ '+fn(p.torito) : '—'}</td>
@@ -945,6 +970,12 @@ function buildPreciosValPanel_() {
       </div>
     </div>
 
+    <div style="margin-bottom:16px">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--clay-text);letter-spacing:.04em;margin-bottom:8px">📊 Cría y Recría por peso — planilla de Invernada, precio promedio ($/kg)</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px">El peso de cada rodeo decide el precio. Con estos precios cargados, los de Ternero, Ternera, Novillito y Vaquillona en engorde de arriba se usan solo si el rodeo no tiene peso. Si la planilla trae un tramo sin precio, dejalo vacío: toma el promedio de los dos vecinos.</div>
+      ${[['Machos', 'm', TRAMOS_M_], ['Hembras', 'h', TRAMOS_H_]].map(([tit, k, T]) => `<div style="font-size:12px;font-weight:700;margin:8px 0 4px">${tit}</div><div class="fgrid">${T.map((t, i) => `<div class="fg"><label>${t[0]} kg</label><input type="number" id="pv-t-${k}-${i}" value="${(p.tramos && p.tramos[k][i]) || ''}" placeholder="—" min="0" step="1"></div>`).join('')}</div>`).join('')}
+    </div>
+
     <div style="margin-bottom:16px;padding:10px 12px;background:var(--bg2);border-radius:8px;font-size:11.5px;color:var(--text2)">
       🐄 <strong>Vaquillona venta madre</strong> (reposición con destino conocido) se valoriza siempre por cabeza, con el mismo precio de "Vaquillona venta ($/cab sin pesada)" de arriba — no tiene un campo propio.
     </div>
@@ -978,6 +1009,7 @@ function attachPreciosValEvents() {
       vaquillona: g('pv-vaquillona'), vaquillona_venta: g('pv-vaquillona-venta'),
       novillito: g('pv-novillito'), novillo: g('pv-novillo'), novillo_liviano: g('pv-novillo-liviano'), vaca_venta: g('pv-vaca-venta'),
       vaquillona_cab: g('pv-vaquillona-cab'),
+      tramos: (o => o.m.some(Boolean) || o.h.some(Boolean) ? JSON.stringify(o) : '')({ m: TRAMOS_M_.map((_, i) => g('pv-t-m-' + i)), h: TRAMOS_H_.map((_, i) => g('pv-t-h-' + i)) }), // n10
       ternero_cab: gOculto('ternero_cab'), ternera_cab: gOculto('ternera_cab'),
       vaquillona_venta_cab: gOculto('vaquillona_venta_cab'),
       novillito_cab: gOculto('novillito_cab'), novillo_cab: gOculto('novillo_cab'),
@@ -1018,6 +1050,7 @@ function attachPreciosValEvents() {
     set('pv-novillito',        p.novillito);
     set('pv-novillo',          p.novillo);
     set('pv-novillo-liviano',  p.novillo_liviano);
+    const trE = tramosLeer_(p.tramos); TRAMOS_M_.forEach((_, i) => set('pv-t-m-' + i, trE && trE.m[i])); TRAMOS_H_.forEach((_, i) => set('pv-t-h-' + i, trE && trE.h[i])); // n10
     set('pv-vaca-venta',           p.vaca_venta);
     set('pv-ternero-cab',          p.ternero_cab);
     set('pv-ternera-cab',          p.ternera_cab);
