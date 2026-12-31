@@ -61,6 +61,9 @@ function handleRequest(e) {
       'importarFielddata': () => importarFielddata_(ss, body, body.usuario),
       'importarManga': () => importarManga_(ss, body, body.usuario), // n11
       'deshacerManga': () => deshacerManga_(ss, body.manga_id, body.usuario),
+      'grabarNovedad': () => grabarNovedad_(ss, body, body.usuario), // n14
+      'descartarNovedad': () => descartarNovedad_(ss, body, body.usuario),
+      'deshacerNovedad': () => deshacerNovedad_(ss, body.id, body.usuario),
       // v35 -- LOTE: varias grabaciones + los datos frescos que la app necesita
       // despues, en UN solo viaje (antes eran 2 a 30 viajes seguidos).
       'lote': () => ejecutarLote_(ss, body, body.usuario),
@@ -501,6 +504,14 @@ const ENTITIES = {
     cols: ['cambio_id', 'fecha', 'anterior', 'nueva', 'rodeo_id', 'motivo', 'observacion'],
     idCol: 'cambio_id',
   },
+  // n14 -- las novedades del campo (Paso 45)
+  novedades: { sheet: 'Novedades', cols: ['novedad_id', 'clave', 'tipo', 'fecha', 'campo_id', 'rodeo_id', 'datos', 'estado', 'quien', 'usuario_id', 'enviada_el', 'revisada_el', 'registros', 'motivo'], idCol: 'novedad_id' },
+  cambios_lote: { sheet: 'Cambios Lote', cols: ['cambio_id', 'fecha', 'rodeo_id', 'lote_origen_id', 'lote_destino_id', 'cantidad', 'fin_pasto', 'observacion'], idCol: 'cambio_id' },
+  sanidad: { sheet: 'Sanidad', cols: ['tarea_id', 'nombre', 'tipo', 'producto_id', 'campo_id', 'rodeos', 'fecha', 'repite', 'activa', 'observacion'], idCol: 'tarea_id' },
+  sanidad_hechos: { sheet: 'Sanidad Hechos', cols: ['hecho_id', 'tarea_id', 'rodeo_id', 'fecha', 'animales', 'cumplido', 'observacion'], idCol: 'hecho_id' },
+  lluvias: { sheet: 'Lluvias', cols: ['lluvia_id', 'fecha', 'campo_id', 'mm', 'observacion'], idCol: 'lluvia_id' },
+  notas: { sheet: 'Notas', cols: ['nota_id', 'fecha', 'campo_id', 'rodeo_id', 'tipo', 'detalle', 'pendiente'], idCol: 'nota_id' },
+  silo_picado: { sheet: 'Silo Picado', cols: ['uso_id', 'campo_id', 'numero', 'rodeo_id', 'cabezas', 'desde', 'hasta', 'terminado', 'observacion'], idCol: 'uso_id' },
   rodeo_productos: {
     sheet: 'Rodeo_Productos',
     cols: ['rp_id', 'rodeo_id', 'producto_id', 'activo', 'fecha_baja'],
@@ -2368,6 +2379,100 @@ function deshacerManga_(ss, id, usuario) {
     deleteEntity(ss, 'manga', id, usuario);
   } finally { _deshaciendoManga_ = false; }
   return { id: id, deshecha: true };
+}
+// ── n14 -- NOVEDADES DEL CAMPO (Crist, 31/12/2026) ─────────────────────────
+// Cada novedad que manda Nacho se graba entera o no se graba nada, por los mismos
+// caminos y controles que la carga a mano. Queda anotado qué registros creó
+// (columna registros), para poder deshacerla.
+const NOV_CAUSAS_ = { 'Parto difícil': 'Parto distócico (de patas, lánguido, parteo)', 'Enfermedad': 'Enfermedad (diarrea, neumonía, otras)', 'Predador': 'Predador (puma, ataque, peludo)', 'Débil o madre flaca': 'Débil / madre flaca', 'Guacho': 'Guacho / abandono', 'Malformación': 'Malformación congénita', 'No se sabe': '' };
+const NOV_MANGA_ = ['Destete', 'Tacto', 'Inseminación', 'Pesada'];
+const novTodo_ = (ss, e) => sheetToObjects_(ss, ENTITIES[e].sheet, ENTITIES[e].cols);
+function novUna_(ss, id) { const n = novTodo_(ss, 'novedades').find(x => String(x.novedad_id) === String(id)); if (!n) throw new Error('No se encontró esa novedad.'); return n; }
+// lo anotado en un lote para un rodeo, sin corregir por el stock
+function novEnLote_(ss, rodeo, lote) { return novTodo_(ss, 'cambios_lote').filter(c => String(c.rodeo_id) === String(rodeo)).reduce((t, c) => t + (String(c.lote_destino_id) === String(lote) ? Number(c.cantidad) : 0) - (String(c.lote_origen_id) === String(lote) ? Number(c.cantidad) : 0), 0); }
+function grabarNovedad_(ss, body, usuario) {
+  const N = novUna_(ss, body.id); if (N.estado !== 'pendiente') throw new Error('Esa novedad ya está ' + N.estado + '.');
+  const d = body.datos || JSON.parse(N.datos), f = d.f, campana = body.campana_id || '', regs = [], cant = Number(d.c) || 0;
+  if (!f || f > todayStr_()) throw new Error('La fecha no puede ser posterior a hoy.');
+  const crear = (e, x) => { const r = createEntity(ss, e, x, usuario); regs.push([e, r.id]); return r.id; };
+  const cambiar = (e, id, x) => { const antes = novTodo_(ss, e).find(y => String(y[ENTITIES[e].idCol]) === String(id)), v = {}; Object.keys(x).forEach(k => { v[k] = antes[k]; }); updateEntity(ss, e, id, x, usuario); regs.push([e, id, v]); };
+  const obs = t => ([t, d.no].filter(Boolean).join('. ') + ' (' + (N.quien || 'celular') + ', desde el campo)').trim();
+  const nombre = id => (novTodo_(ss, 'rodeos').find(r => String(r.rodeo_id) === String(id)) || {}).nombre || '';
+  const consumo = (pid, q, t, silo) => crear('consumos_insumos', { fecha: f, producto_id: pid, campo_id: d.cid, rodeo_id: d.rid, cantidad: q, observaciones: obs(t), campana_id: campana, campana: body.campana || '', silo_id: silo || '' });
+  const bol = String(d.bol || '').replace(/^(.*), (Bols.*)$/, '$2 de $1'); // «Bolsón 1 de El Cencerro»
+  const T = {
+    con: () => {
+      if (!d.pid) throw new Error('No se sabe qué producto es.');
+      const q = Number(d.q) || 0;
+      if (d.cam) { crear('compras_insumos', { fecha: f, producto_id: d.pid, cantidad: q, precio_unitario: '', proveedor: 'Producción propia', observaciones: 'Directo de la cosecha, camión ' + d.cam, campo_id: d.cid }); consumo(d.pid, q, 'De la cosecha, sin pasar por bolsón'); return; }
+      const s = d.bid && body.silo_campo_id; // el bolsón es de otro campo: se traslada y se consume
+      if (s && String(s) !== String(d.cid)) { crear('traslados_insumos', { fecha: f, producto_id: d.pid, cantidad: q, campo_origen_id: s, campo_destino_id: d.cid, observaciones: obs(bol), campana_id: campana, silo_id: d.bid }); consumo(d.pid, q, bol); }
+      else consumo(d.pid, q, d.fin ? 'Con esto se terminó el bolsón' : '', d.bid);
+    },
+    trt: () => {
+      const q = d.tt + (d.ct ? ': ' + d.ct : '') + ', ' + (Number(d.an) || 0) + (Number(d.an) === 1 ? ' animal' : ' animales') + (d.cv ? ', caravana ' + d.cv : '');
+      (d.rs || []).forEach(x => { if (!x.pid) throw new Error('No se sabe qué remedio es ' + x.p + '.'); consumo(x.pid, Number(x.q), q); });
+      if (!(d.rs || []).length) crear('notas', { fecha: f, campo_id: d.cid, rodeo_id: d.rid, tipo: 'Tratamiento', detalle: q + (d.no ? '. ' + d.no : ''), pendiente: false });
+      if (!d.cal) return;
+      const t = novTodo_(ss, 'sanidad').find(x => String(x.tarea_id) === String(d.cal)); if (!t) return;
+      crear('sanidad_hechos', { tarea_id: d.cal, rodeo_id: d.rid, fecha: f, animales: Number(d.an) || 0, cumplido: !!d.cum, observacion: d.no || '' });
+      const h = novTodo_(ss, 'sanidad_hechos').filter(x => String(x.tarea_id) === String(d.cal) && x.cumplido === true), falta = String(t.rodeos).split(',').some(r => !h.some(x => String(x.rodeo_id) === r));
+      const m = { 'Cada año': 12, 'Cada 6 meses': 6 }[t.repite];
+      if (falta || !m || t.activa === false) return; // cumplida en todos: queda la próxima
+      const a = String(t.fecha).split('-').map(Number), s = new Date(Date.UTC(a[0], a[1] - 1 + m, 1)), ult = new Date(Date.UTC(s.getUTCFullYear(), s.getUTCMonth() + 1, 0)).getUTCDate(); s.setUTCDate(Math.min(a[2], ult));
+      cambiar('sanidad', t.tarea_id, { activa: false }); crear('sanidad', { nombre: t.nombre, tipo: t.tipo, producto_id: t.producto_id, campo_id: t.campo_id, rodeos: t.rodeos, fecha: s.toISOString().slice(0, 10), repite: t.repite, activa: true, observacion: t.observacion });
+    },
+    lot: () => {
+      if (!d.lid) throw new Error('No se sabe a qué lote pasaron.');
+      let dest = d.rid; const o = obs(d.fp ? 'Se terminó el pasto del lote que dejan' : '');
+      if (String(d.cdid) !== String(d.cid)) {
+        dest = body.rodeo_destino_id; if (!dest) throw new Error('Pasan a otro campo: elegí a qué rodeo de ese campo.');
+        crear('movimientos', { tipo: 'Traslado en bloque', caravana: '', fecha: f, campo_origen_id: d.cid, campo_destino_id: d.cdid, rodeo_origen_id: d.rid, rodeo_destino_id: dest, cantidad: cant, precio_cabeza: 0, observaciones: obs('Cambio de campo'), campana_id: campana });
+      }
+      const saca = (d.sac || []).filter(x => x[2]), todos = saca.reduce((t, x) => t + Number(x[1]), 0) === cant;
+      // si se van todos, el lote queda en cero aunque el stock haya cambiado desde la última vez
+      const L = saca.map(x => { const en = novEnLote_(ss, d.rid, x[2]); return { l: x[2], n: Number(x[1]), en: en, vacia: !!d.vac || d.de === 'De todos' || d.todos || Number(x[1]) >= en }; });
+      const simple = String(dest) === String(d.rid) && L.length === 1 && todos && L[0].en >= L[0].n && !(L[0].vacia && L[0].en !== L[0].n);
+      if (simple) crear('cambios_lote', { fecha: f, rodeo_id: d.rid, lote_origen_id: L[0].l, lote_destino_id: d.lid, cantidad: cant, fin_pasto: !!d.fp, observacion: o });
+      else {
+        L.forEach(x => { const q = x.vacia ? x.en : Math.min(x.n, x.en); if (q > 0) crear('cambios_lote', { fecha: f, rodeo_id: d.rid, lote_origen_id: x.l, lote_destino_id: '', cantidad: q, fin_pasto: !!d.fp, observacion: o }); });
+        crear('cambios_lote', { fecha: f, rodeo_id: dest, lote_origen_id: '', lote_destino_id: d.lid, cantidad: cant, fin_pasto: false, observacion: o });
+      }
+    },
+    mue: () => { const c = NOV_CAUSAS_[d.ca] === undefined ? d.ca || '' : NOV_CAUSAS_[d.ca]; if (cant > getStockRodeo_(ss, d.rid)) throw new Error('El rodeo tiene ' + getStockRodeo_(ss, d.rid) + ' animales.'); crear('mortandad', { fecha: f, rodeo_id: d.rid, caravana_ternero: d.cv || '', cantidad: cant, observacion: obs(''), campana_id: campana, causa: c, ya_habia_parido: d.pa === 'Sí' ? 'Sí' : '' }); },
+    nac: () => { const r = registrarParicionConTerneros(ss, { fecha: f, rodeo_id: d.rid, nacidos_vivos: cant, nacidos_muertos: Number(d.mu) || 0, mellizos: Number(d.me) || 0, observacion: obs(''), campana_id: campana }, usuario); regs.push(['pariciones', r.paricion.id]); },
+    abo: () => {
+      const R = novTodo_(ss, 'rodeos'), o = R.find(r => String(r.rodeo_id) === String(d.rid)), v = R.find(r => String(r.campo_id) === String(d.cid) && /^vacas? venta$/i.test(String(r.categoria).trim())), venta = /Venta/.test(d.va || '');
+      if (venta && !v) throw new Error('No hay un rodeo «Vacas Venta» en ese campo. Crealo en Configuración, Rodeos.');
+      const t = [d.la === 'Sí' ? 'Se mandó muestra al laboratorio' : '', d.no].filter(Boolean).join('. ');
+      for (let i = 0; i < cant; i++) { const cv = i ? '' : d.cv || '', id = crear('abortos', { fecha: f, rodeo_id: d.rid, caravana_vaca: cv, observacion: t, campana_id: campana });
+        if (venta) crear('movimientos', { tipo: 'Traslado individual', caravana: '', fecha: f, rodeo_origen_id: d.rid, campo_origen_id: o.campo_id, rodeo_destino_id: v.rodeo_id, campo_destino_id: v.campo_id, cantidad: 1, campana_id: campana, observaciones: '[abid:' + id + '] Traslado por aborto' + (cv ? ' — caravana ' + cv : '') + (t ? ' — ' + t : '') }); }
+    },
+    rol: () => { const p = novTodo_(ss, 'productos').find(x => /^rollos$/i.test(String(x.nombre).trim())); if (!p) throw new Error('No encontré el producto Rollos.'); crear('compras_insumos', { fecha: f, producto_id: p.producto_id, cantidad: cant, precio_unitario: '', proveedor: 'Producción propia', observaciones: obs('Rollos de ' + String(d.de).toLowerCase() + ', lote ' + d.lo), campo_id: d.cid }); },
+    tra: () => { if (productoEsPorCampo_(ss, d.pid)) crear('traslados_insumos', { fecha: f, producto_id: d.pid, cantidad: Number(d.q), campo_origen_id: d.cid, campo_destino_id: d.cdid, observaciones: obs(''), campana_id: campana }); else crear('notas', { fecha: f, campo_id: d.cid, rodeo_id: '', tipo: 'Llevado a otro campo', detalle: body.texto + (d.no ? '. ' + d.no : ''), pendiente: false }); },
+    llu: () => crear('lluvias', { fecha: f, campo_id: d.cid, mm: cant, observacion: d.no || '' }),
+    not: () => crear('notas', { fecha: f, campo_id: d.cid, rodeo_id: d.rnid || '', tipo: d.tn, detalle: d.no || '', pendiente: NOV_MANGA_.indexOf(d.tn) >= 0 }),
+    sil: () => { const S = novTodo_(ss, 'silo_picado'), a = S.find(x => String(x.campo_id) === String(d.cid) && String(x.numero) === String(d.si) && !x.hasta); if (a) throw new Error('En ese silo todavía figura comiendo ' + nombre(a.rodeo_id) + '. Primero grabá la salida.'); crear('silo_picado', { campo_id: d.cid, numero: d.si, rodeo_id: d.rid, cabezas: getStockRodeoAFecha_(ss, d.rid, f), desde: f, hasta: '', terminado: '', observacion: d.no || '' }); },
+    sif: () => { const a = novTodo_(ss, 'silo_picado').find(x => String(x.campo_id) === String(d.cid) && String(x.numero) === String(d.si) && String(x.rodeo_id) === String(d.rid) && !x.hasta); if (!a) throw new Error('No figura la entrada de ese rodeo al silo ' + d.si + '. Primero grabá la entrada.'); if (f < a.desde) throw new Error('La salida es anterior a la entrada.'); cambiar('silo_picado', a.uso_id, { hasta: f }); },
+    fis: () => { const L = novTodo_(ss, 'silo_picado').filter(x => String(x.campo_id) === String(d.cid) && String(x.numero) === String(d.si)).sort((a, b) => Number(b.uso_id) - Number(a.uso_id)); if (!L.length) throw new Error('Ese silo no figura abierto. Primero grabá la entrada.'); cambiar('silo_picado', L[0].uso_id, L[0].hasta ? { terminado: f } : { hasta: f, terminado: f }); },
+  };
+  if (!T[d.k]) throw new Error('No sé grabar esa novedad.');
+  T[d.k]();
+  updateEntity(ss, 'novedades', N.novedad_id, { estado: 'grabada', fecha: f, rodeo_id: d.rid || N.rodeo_id, datos: JSON.stringify(d), registros: JSON.stringify(regs), revisada_el: Utilities.formatDate(new Date(), 'x', 'x'), motivo: '' }, usuario);
+  return { id: N.novedad_id, registros: regs };
+}
+function descartarNovedad_(ss, body, usuario) {
+  const N = novUna_(ss, body.id); if (N.estado !== 'pendiente') throw new Error('Esa novedad ya está ' + N.estado + '.');
+  updateEntity(ss, 'novedades', N.novedad_id, { estado: 'descartada', motivo: body.motivo || '', revisada_el: Utilities.formatDate(new Date(), 'x', 'x') }, usuario); return { id: N.novedad_id };
+}
+function deshacerNovedad_(ss, id, usuario) {
+  const N = novUna_(ss, id); if (N.estado === 'pendiente') throw new Error('Esa novedad está sin grabar.');
+  JSON.parse(N.registros || '[]').reverse().forEach(r => {
+    const def = ENTITIES[r[0]], esta = novTodo_(ss, r[0]).some(x => String(x[def.idCol]) === String(r[1])); if (!esta) return; // ya se borró a mano
+    if (r[2]) updateEntity(ss, r[0], r[1], r[2], usuario);
+    else { if (r[0] === 'movimientos') { const m = novTodo_(ss, 'movimientos').find(x => String(x.movimiento_id) === String(r[1])); if (Number(m.cantidad) > getStockRodeo_(ss, m.rodeo_destino_id)) throw new Error('No se puede deshacer: esos animales ya no están en ' + (novTodo_(ss, 'rodeos').find(x => String(x.rodeo_id) === String(m.rodeo_destino_id)) || {}).nombre + '.'); } deleteEntity(ss, r[0], r[1], usuario); }
+  });
+  updateEntity(ss, 'novedades', id, { estado: 'pendiente', registros: '', motivo: '', revisada_el: '' }, usuario); return { id: id };
 }
 function ejecutarLote_(ss, body, usuario) {
   const ops = (body && body.ops) || [];

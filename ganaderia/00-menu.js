@@ -1,6 +1,15 @@
 // El menú de Ganadería. Lo leen Sistema Agro (que lo muestra) y Ganadería (que abre las pantallas).
-const GAN_VERSION = 13;
+const GAN_VERSION = 14;
 const NAV = [
+  // n14 -- lo que llega del campo
+  { section: 'Novedades del campo', items: [
+    { k: 'novedades',      label: 'Novedades' },
+    { k: 'hacienda_lotes', label: 'Dónde está la hacienda' },
+    { k: 'calendario_vet', label: 'Calendario veterinario' },
+    { k: 'silo_picado',    label: 'Silo de picado' },
+    { k: 'lluvias',        label: 'Lluvias' },
+    { k: 'notas_campo',    label: 'Trabajos y notas' },
+  ]},
   { section: 'Cría', items: [
     { k: 'dashboard',            label: 'Dashboard' },
     { label: 'Alimentación y veterinaria', hijos: [

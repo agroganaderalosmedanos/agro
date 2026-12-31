@@ -40,6 +40,7 @@ const hoy = () => new Date().toLocaleDateString('sv-SE'), fe = f => f.split('-')
 function cant(s) { s = String(s).trim().replace(/\s/g, ''); if (/^0+([.,]0+)?$/.test(s)) return 0; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return /^\d+(\.\d+)?$/.test(s) && +s > 0 ? +s : null }
 try { const t = localStorage.getItem('agro_tema'); if (t) document.documentElement.dataset.tema = t } catch {}
 const L = lee('contar_lista'); let K = lee('contado'), ga = 0, solo = true, qs = '';
+try { localStorage.setItem('agro_inicio', 'contar') } catch {}
 if (L && (!K || K.emp !== L.emp && !Object.keys(K.it || {}).length)) K = { emp:L.emp, it:{}, notas:'' };
 function graba() { try { localStorage.setItem('agro_contado', JSON.stringify(K)); $('#se').dataset.mal = ''; pie(); return true } catch { alert('El teléfono no pudo guardar lo que escribiste. Anotalo en papel.'); return false } }
 const sen = () => $('#se').textContent = navigator.onLine ? '' : 'Sin señal'; addEventListener('online', sen); addEventListener('offline', sen); sen();
