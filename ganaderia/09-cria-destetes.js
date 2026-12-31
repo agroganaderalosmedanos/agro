@@ -5,6 +5,7 @@ function buildDestetes() {  let h = `<div class="page-header"><div class="page-t
   const rodeosAptos = rodeosConPrenadasPorCampo(campos[0]?.campo_id);
   h += `<div class="panel">
     <div class="panel-title">Registrar destete</div>
+    <p><button class="btn btn-secondary btn-sm" onclick="S._manga=Object.assign(S._manga||{modo:'uno',filas:null},{pas:'Destete'});goto('manga')">Importar la planilla de la balanza</button></p>
     <p class="helper-text" style="margin-bottom:14px">Conteo por rodeo. Las caravanas individuales se incorporan luego desde la planilla de Animales cuando estén disponibles. El peso es obligatorio (real de la pesada, o estimado si no pesaste) — se usa para valorizar la cesión interna a Recría en el Margen Bruto.</p>
     ${rodeosConPrenadas().length === 0 ? '<p class="helper-text" style="color:var(--clay-text);margin-bottom:14px">⚠ Ningún rodeo tiene vacas preñadas confirmadas por tacto todavía.</p>' : ''}
     <div class="fgrid">

@@ -176,12 +176,12 @@ function buildRecriaDashboard() {
     if (precioKg&&peso) {
       imp = cant*peso*precioKg;
     } else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       imp = cant*peso*precioKg;
     } else {
       const origen = rodeosTodos().find(r=>String(r.rodeo_id)===String(e.rodeo_id));
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       imp = valorizarRodeo_(origen||{categoria:'novillito'}, cant, peso);
     }
@@ -211,12 +211,12 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) { total=cant*precioCabeza; }
     else if (precioKg&&peso) { total=cant*peso*precioKg; }
     else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=cant*pesoUsado*precioKg;
     } else {
       const or=rodeosAllMap_[String(m.rodeo_origen_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=valorizarRodeo_(or||{categoria:'vaquillona'},cant,pesoUsado);
     }
@@ -258,12 +258,12 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) { total=cant*precioCabeza; }
     else if (precioKg&&peso) { total=cant*peso*precioKg; }
     else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=cant*pesoUsado*precioKg;
     } else {
       const or=rodeosAllMap[String(m.rodeo_origen_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=valorizarRodeo_(or||{},cant,pesoUsado);
     }
@@ -326,7 +326,7 @@ function buildRecriaDashboard() {
     const cant=Number(e.cant_animales)||0; let peso=Number(e.peso_prom_kg)||0;
     const precioKg=Number(e.precio_kg_cesion)||0;
     if (precioKg&&peso) return s + cant*peso*precioKg;
-    const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
     if (precioKg) return s + cant*peso*precioKg;
     const origen = rodeosTodos().find(r=>String(r.rodeo_id)===String(e.rodeo_id));
@@ -344,11 +344,11 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) return s + cant*precioCabeza;
     if (precioKg&&peso) return s + cant*peso*precioKg;
     if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       return s + cant*(pp[0]?Number(pp[0].peso_prom_kg)||0:0)*precioKg;
     }
     const or=rodeosAllMap_[String(m.rodeo_origen_id)];
-    const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     return s + valorizarRodeo_(or||{categoria:'vaquillona'},cant,pp[0]?Number(pp[0].peso_prom_kg)||0:0);
   }, 0);
   const totalIngresosARS = ingVentasARS + ingCesionEngARS + ingReposicionACriaARS + stockValRecriaARS;
@@ -364,11 +364,11 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) return s + cant*precioCabeza;
     if (precioKg&&peso) return s + cant*peso*precioKg;
     if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       return s + cant*(pp[0]?Number(pp[0].peso_prom_kg)||0:0)*precioKg;
     }
     const or=rodeosAllMap[String(m.rodeo_origen_id)];
-    const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     return s + valorizarRodeo_(or||{},cant,pp[0]?Number(pp[0].peso_prom_kg)||0:0);
   }, 0);
   const egCompraExternaARS = movs.filter(m=>rodeosIdsFilt.has(String(m.rodeo_destino_id))&&m.tipo!=='Saldo inicial'&&m.tipo!=='Traslado en bloque'&&m.tipo!=='Traslado individual')
@@ -408,7 +408,7 @@ function buildRecriaDashboard() {
     let importeARS;
     if (precioKg&&peso) importeARS = cant*peso*precioKg;
     else {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       if (precioKg) importeARS = cant*peso*precioKg;
       else {
@@ -432,11 +432,11 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) importeARS = cant*precioCabeza;
     else if (precioKg&&peso) importeARS = cant*peso*precioKg;
     else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       importeARS = cant*(pp[0]?Number(pp[0].peso_prom_kg)||0:0)*precioKg;
     } else {
       const or=rodeosAllMap_[String(m.rodeo_origen_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       importeARS = valorizarRodeo_(or||{categoria:'vaquillona'},cant,pp[0]?Number(pp[0].peso_prom_kg)||0:0);
     }
     return s + convertirAMoneda_(importeARS, m.fecha, 'USD');
@@ -455,11 +455,11 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) importeARS = cant*precioCabeza;
     else if (precioKg&&peso) importeARS = cant*peso*precioKg;
     else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       importeARS = cant*(pp[0]?Number(pp[0].peso_prom_kg)||0:0)*precioKg;
     } else {
       const or=rodeosAllMap[String(m.rodeo_origen_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       importeARS = valorizarRodeo_(or||{},cant,pp[0]?Number(pp[0].peso_prom_kg)||0:0);
     }
     return s + convertirAMoneda_(importeARS, m.fecha, 'USD');
@@ -584,12 +584,12 @@ function buildRecriaDashboard() {
     } else if (precioKg&&peso) {
       imp = cant*peso*precioKg;
     } else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       imp = cant*peso*precioKg;
     } else {
       const origen = rodeosAllMap[String(e.rodeo_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       imp = valorizarRodeo_(origen||{categoria:'novillito'}, cant, peso);
     }
@@ -618,12 +618,12 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) { total=cant*precioCabeza; }
     else if (precioKg&&peso) { total=cant*peso*precioKg; }
     else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=cant*pesoUsado*precioKg;
     } else {
       const or=rodeosAllMap[String(m.rodeo_origen_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=valorizarRodeo_(or||{categoria:'vaquillona'},cant,pesoUsado);
     }
@@ -685,12 +685,12 @@ function buildRecriaDashboard() {
     if (precioCabeza>0) { total=cant*precioCabeza; }
     else if (precioKg&&peso) { total=cant*peso*precioKg; }
     else if (precioKg&&!peso) {
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=cant*pesoUsado*precioKg;
     } else {
       const or=rodeosAllMap[String(m.rodeo_origen_id)];
-      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
       total=valorizarRodeo_(or||{},cant,pesoUsado);
     }
@@ -1046,12 +1046,12 @@ function buildRecriaDashboard() {
       if (precioCabeza>0) { total=cant*precioCabeza; }
       else if (precioKg&&peso) { total=cant*peso*precioKg; }
       else if (precioKg&&!peso) {
-        const pp=pesadasAll.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=pesadasAll.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=cant*pesoUsado*precioKg;
       } else {
         const or=rodeosAllMap[String(m.rodeo_origen_id)];
-        const pp=pesadasAll.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=pesadasAll.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=valorizarRodeo_(or||{},cant,pesoUsado);
       }
@@ -1115,12 +1115,12 @@ function buildRecriaDashboard() {
       if (precioCabeza>0) { total=cant*precioCabeza; }
       else if (precioKg&&peso) { total=cant*peso*precioKg; }
       else if (precioKg&&!peso) {
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=cant*pesoUsado*precioKg;
       } else {
         const or=rodeosAllMap[String(m.rodeo_origen_id)];
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=valorizarRodeo_(or||{categoria:'vaquillona'},cant,pesoUsado);
       }
@@ -1321,7 +1321,7 @@ function buildCesionesCria() {
       const or = rodeosPorId[String(m.rodeo_origen_id)];
       const de = rodeosPorId[String(m.rodeo_destino_id)];
       const cant = Number(m.cantidad)||0;
-      const pesR = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesR = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const peso = Number(m.peso_prom_kg)||Number(pesR[0]?.peso_prom_kg)||0;
       // OJO — antes esto tomaba precio_kg O precio_cabeza indistintamente y
       // SIEMPRE mostraba/calculaba como si fuera $/kg (multiplicando por
@@ -2044,7 +2044,7 @@ function buildRecria() {
 
   // ── Historial de pesadas
   h += '<div class="section-label">Historial de pesadas</div>';
-  const pesSorted = [...pesadas].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const pesSorted = [...pesadas].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
   if (!pesSorted.length) {
     h += '<div class="empty-state"><span class="ico">◌</span><div class="msg">No hay pesadas registradas.</div></div>';
   } else {

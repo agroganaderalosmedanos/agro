@@ -814,7 +814,7 @@ function buildPesadas() {
   const campos = (S.catalogs && S.catalogs.campos) || [];
   const primerCampo = campos[0]?.campo_id || '';
   const rodeosFiltrados = primerCampo ? rodeosTodos().filter(r => String(r.campo_id) === String(primerCampo)) : rodeosTodos();
-  const todasPes = (S.cache.pesadas || []).slice().sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const todasPes = (S.cache.pesadas || []).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
 
   let h = '<div class="page-header"><div class="page-title">Pesadas</div><div class="page-sub">Registrá pesadas de cualquier rodeo — Cría, Recría o Engorde</div></div>';
 
@@ -833,6 +833,7 @@ function buildPesadas() {
 
   h += `<div class="panel">
     <div class="panel-title">Registrar pesada</div>
+    <p><button class="btn btn-secondary btn-sm" onclick="S._manga=Object.assign(S._manga||{modo:'uno',filas:null},{pas:'Pesada'});goto('manga')">Importar la planilla de la balanza</button></p>
     <div class="fgrid">
       <div class="fg"><label>Campo</label>
         <select id="pes-campo" onchange="document.getElementById('pes-rodeo').innerHTML = rodeoOptionsHtml(rodeosTodos().filter(r => String(r.campo_id) === this.value))">
@@ -905,7 +906,7 @@ function attachPesadasEvents() {
   window.filtrarPesadas_ = function() {
     const campoId = document.getElementById('pes-filtro-campo')?.value || '';
     const rodeoId = document.getElementById('pes-filtro-rodeo')?.value || '';
-    let pes = (S.cache.pesadas || []).slice().sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+    let pes = (S.cache.pesadas || []).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     if (campoId) pes = pes.filter(p => String(p.campo_id) === campoId);
     if (rodeoId) pes = pes.filter(p => String(p.rodeo_id) === rodeoId);
     const el = document.getElementById('pes-historial');

@@ -92,7 +92,7 @@ function valorizarStockPorRodeoHoy_(stockPorRodeo, rodeosFiltro, pesadasArr) {
   rodeosFiltro.forEach(r => {
     const stock = Math.max(0, stockPorRodeo[String(r.rodeo_id)]||0);
     if (!stock) return;
-    const pesadasR = pesadasArr.filter(p=>String(p.rodeo_id)===String(r.rodeo_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    const pesadasR = pesadasArr.filter(p=>String(p.rodeo_id)===String(r.rodeo_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     const pesoP = pesadasR[0] ? Number(pesadasR[0].peso_prom_kg)||0 : 0;
     total += valorizarRodeo_(r, stock, pesoP);
   });

@@ -224,7 +224,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     if (precioCabeza > 0) importeARS = cant*precioCabeza;
     else if (precioKg && peso) importeARS = cant*peso*precioKg;
     else {
-      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const pesoO = pesadasO[0] ? Number(pesadasO[0].peso_prom_kg)||0 : 0;
       importeARS = valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesoO);
     }
@@ -238,7 +238,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     const peso = Number(m.peso_prom_kg)||0;
     if (precioCabeza > 0) return s + cant*precioCabeza;
     if (precioKg && peso) return s + cant*peso*precioKg;
-    const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     const pesoO = pesadasO[0] ? Number(pesadasO[0].peso_prom_kg)||0 : 0;
     return s + valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesoO);
   },0);
@@ -264,7 +264,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     if (precioCabeza > 0) importeARS = cant*precioCabeza;
     else if (precioKg && peso) importeARS = cant*peso*precioKg;
     else {
-      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const pesoO = pesadasO[0] ? Number(pesadasO[0].peso_prom_kg)||0 : 0;
       importeARS = valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesoO);
     }
@@ -283,7 +283,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     const peso = Number(m.peso_prom_kg)||0;
     if (precioCabeza > 0) return s + cant*precioCabeza;
     if (precioKg && peso) return s + cant*peso*precioKg;
-    const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+    const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
     const pesoO = pesadasO[0] ? Number(pesadasO[0].peso_prom_kg)||0 : 0;
     return s + valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesoO);
   },0);
@@ -387,7 +387,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     if (precioCabeza > 0) importeARS = cant*precioCabeza;
     else if (precioKg && peso) importeARS = cant*peso*precioKg;
     else {
-      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       importeARS = valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesadasO[0]?Number(pesadasO[0].peso_prom_kg)||0:0);
     }
     return s + convertirAMoneda_(importeARS, m.fecha, 'USD');
@@ -409,7 +409,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     if (precioCabeza > 0) importeARS = cant*precioCabeza;
     else if (precioKg && peso) importeARS = cant*peso*precioKg;
     else {
-      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       importeARS = valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesadasO[0]?Number(pesadasO[0].peso_prom_kg)||0:0);
     }
     return s + convertirAMoneda_(importeARS, m.fecha, 'USD');

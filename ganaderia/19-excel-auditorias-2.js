@@ -222,7 +222,7 @@ async function exportarAuditoriaEngordeExcel_() {
       if (pKg>0 && peso>0) return cant*peso*pKg;
       if (pCab>0) return cant*pCab;
       const rodeoO = rodeosTodosMapAudit[String(m.rodeo_origen_id)];
-      const pesO = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesO = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       return valorizarRodeo_(rodeoO||{categoria:'novillo'}, cant, pesO[0]?Number(pesO[0].peso_prom_kg)||0:0);
     }
     const cesionesInternasEngAudit = movsTodos.filter(m => (m.tipo==='Traslado en bloque'||m.tipo==='Traslado individual') && rodeosEngIds.has(String(m.rodeo_destino_id)) && rodeosEngIds.has(String(m.rodeo_origen_id)));

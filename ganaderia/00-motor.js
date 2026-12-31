@@ -59,6 +59,8 @@ function handleRequest(e) {
       // v29 -- Importador de Fielddata (primera version: rollos). Graba en lote
       // por los mismos caminos de siempre (createEntity) y deja la huella.
       'importarFielddata': () => importarFielddata_(ss, body, body.usuario),
+      'importarManga': () => importarManga_(ss, body, body.usuario), // n11
+      'deshacerManga': () => deshacerManga_(ss, body.manga_id, body.usuario),
       // v35 -- LOTE: varias grabaciones + los datos frescos que la app necesita
       // despues, en UN solo viaje (antes eran 2 a 30 viajes seguidos).
       'lote': () => ejecutarLote_(ss, body, body.usuario),
@@ -482,6 +484,17 @@ const ENTITIES = {
     sheet: 'Pesadas Rodeo',
     cols: ['pesada_id', 'fecha', 'rodeo_id', 'campo_id', 'cantidad', 'peso_prom_kg', 'observacion'],
     idCol: 'pesada_id',
+  },
+  // n11 -- Planillas de la balanza: una fila por planilla, y una por animal pesado
+  manga: {
+    sheet: 'Manga',
+    cols: ['manga_id', 'fecha', 'tipo', 'campo_id', 'rodeo_id', 'archivo', 'huella', 'cantidad', 'peso_prom_kg', 'registros', 'cortes', 'observacion', 'campana_id'],
+    idCol: 'manga_id',
+  },
+  manga_animales: {
+    sheet: 'Manga Animales',
+    cols: ['lectura_id', 'manga_id', 'caravana', 'visual', 'sexo', 'peso', 'gdm', 'parte', 'rodeo_id', 'rodeo_origen_id'],
+    idCol: 'lectura_id',
   },
   rodeo_productos: {
     sheet: 'Rodeo_Productos',
@@ -1232,6 +1245,14 @@ function confirmarCampanasPorFecha_(ss, entityName, usuario) {
 function deleteEntity(ss, entityName, id, usuario) {
   const def = ENTITIES[entityName];
   if (!def) throw new Error('Entidad desconocida: ' + entityName);
+  // n11 -- lo que vino de una planilla de la balanza se borra entero, no de a partes
+  if (!_deshaciendoManga_) {
+    if (entityName === 'manga' || entityName === 'manga_animales') throw new Error('Para borrar una planilla usá «Deshacer», en Importar, Planilla de la balanza.');
+    if (entityName === 'destetes' || entityName === 'movimientos' || entityName === 'pesadas') {
+      const mg = sheetToObjects_(ss, 'Manga', ENTITIES.manga.cols).find(m => mangaRegistros_(m).some(r => r[0] === entityName && String(r[1]) === String(id)));
+      if (mg) throw new Error('Este registro vino de la planilla «' + mg.archivo + '». Para borrarlo, deshacé la importación en Importar, Planilla de la balanza.');
+    }
+  }
 
   // Al borrar una Parición, también hay que borrar:
   // (a) el Movimiento (Saldo inicial) de los terneros nacidos VIVOS, y
@@ -2294,6 +2315,54 @@ function importarFielddata_(ss, body, usuario) {
 //     memorias de este viaje para que se lean de nuevo de la planilla, igual
 //     que en un viaje nuevo).
 // No cambia ninguna otra accion: si la app no usa "lote", todo sigue igual.
+// ── n11 -- PLANILLAS DE LA BALANZA (Crist, 31/12/2026) ─────────────────────
+// Una planilla graba, todo junto o nada: los destetes (uno por rodeo y sexo) con
+// su traslado a Recría, las pesadas, y el peso de cada animal. Queda anotado qué
+// registros creó (columna registros), para poder deshacerla completa.
+let _deshaciendoManga_ = false;
+function mangaRegistros_(m) { try { return JSON.parse(m.registros || '[]') || []; } catch (e) { return []; } }
+function importarManga_(ss, body, usuario) {
+  const b = body || {};
+  if (sheetToObjects_(ss, 'Manga', ENTITIES.manga.cols).some(m => String(m.huella) === String(b.huella))) throw new Error('Esta planilla ya está importada.');
+  const regs = [], campana_id = b.campana_id;
+  const crear = (e, d) => { const r = createEntity(ss, e, d, usuario); regs.push([e, r.id]); return r.id; };
+  (b.destetes || []).forEach(d => {
+    const total = (Number(d.machos) || 0) + (Number(d.hembras) || 0);
+    const deid = crear('destetes', { fecha: b.fecha, rodeo_id: d.rodeo_id, machos: d.machos, hembras: d.hembras, total: total, peso_prom_kg: d.peso_prom_kg, observacion: d.observacion, campana_id: campana_id });
+    crear('movimientos', { tipo: 'Traslado en bloque', caravana: '', fecha: b.fecha, campo_origen_id: d.campo_origen_id, campo_destino_id: d.campo_destino_id, rodeo_origen_id: d.rodeo_terneros_id, rodeo_destino_id: d.rodeo_destino_id,
+      cantidad: total, peso_prom_kg: d.peso_prom_kg, precio_kg: d.precio_kg, precio_cabeza: 0, campana_id: campana_id,
+      observaciones: '[deid:' + deid + '] Traslado por destete — ' + total + ' terneros (' + (Number(d.machos) || 0) + ' machos, ' + (Number(d.hembras) || 0) + ' hembras) — Balanza' });
+  });
+  (b.pesadas || []).forEach(p => crear('pesadas', { fecha: b.fecha, rodeo_id: p.rodeo_id, campo_id: p.campo_id, cantidad: p.cantidad, peso_prom_kg: p.peso_prom_kg, observacion: p.observacion }));
+  if (!regs.length) throw new Error('La planilla no tiene nada para grabar.');
+  const an = b.animales || [];
+  const id = createEntity(ss, 'manga', { fecha: b.fecha, tipo: b.tipo, campo_id: b.campo_id, rodeo_id: b.rodeo_id, archivo: b.archivo, huella: b.huella, cantidad: an.length, peso_prom_kg: b.peso_prom_kg, registros: JSON.stringify(regs), cortes: b.cortes, observacion: b.observacion, campana_id: campana_id }, usuario).id;
+  const h = ss.getSheetByName('Manga Animales'), n = h.getLastRow();
+  let ult = n >= 2 ? h.getRange(2, 1, n - 1, 1).getValues().reduce((a, r) => Math.max(a, Number(r[0]) || 0), 0) : 0;
+  an.forEach(a => h.appendRow([++ult, id, a.caravana || '', a.visual || '', a.sexo || '', a.peso, a.gdm === null || a.gdm === undefined ? '' : a.gdm, a.parte || '', a.rodeo_id, a.rodeo_origen_id || '']));
+  invalidarCacheHoja_('Manga Animales');
+  return { id: id, registros: regs };
+}
+function deshacerManga_(ss, id, usuario) {
+  const m = sheetToObjects_(ss, 'Manga', ENTITIES.manga.cols).find(x => String(x.manga_id) === String(id));
+  if (!m) throw new Error('No se encontró esa planilla.');
+  const regs = mangaRegistros_(m), movs = sheetToObjects_(ss, 'Movimientos', MOVIMIENTOS_COLS), sale = {};
+  regs.filter(r => r[0] === 'movimientos').forEach(r => { const v = movs.find(x => String(x.movimiento_id) === String(r[1])); if (v) sale[v.rodeo_destino_id] = (sale[v.rodeo_destino_id] || 0) + (Number(v.cantidad) || 0); });
+  const st = getStockTodos(ss);
+  Object.keys(sale).forEach(rid => { const s = st.find(x => String(x.rodeo_id) === String(rid)); if (s && s.stock < sale[rid]) throw new Error('No se puede deshacer: entraron ' + sale[rid] + ' terneros a ' + s.nombre + ' y ahora quedan ' + s.stock + '. Hay movimientos, ventas o muertes posteriores.'); });
+  _deshaciendoManga_ = true;
+  try {
+    regs.slice().reverse().forEach(r => {
+      const def = ENTITIES[r[0]];
+      if (sheetToObjects_(ss, def.sheet, def.cols).some(x => String(x[def.idCol]) === String(r[1]))) deleteEntity(ss, r[0], r[1], usuario);
+    });
+    const h = ss.getSheetByName('Manga Animales'), n = h.getLastRow();
+    if (n >= 2) { const v = h.getRange(2, 2, n - 1, 1).getValues(); for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === String(id)) h.deleteRow(i + 2); }
+    invalidarCacheHoja_('Manga Animales');
+    deleteEntity(ss, 'manga', id, usuario);
+  } finally { _deshaciendoManga_ = false; }
+  return { id: id, deshecha: true };
+}
 function ejecutarLote_(ss, body, usuario) {
   const ops = (body && body.ops) || [];
   const ids = [];

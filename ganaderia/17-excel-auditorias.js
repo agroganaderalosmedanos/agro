@@ -149,11 +149,11 @@ async function exportarAuditoriaCriaExcel_() {
       if (precioCabeza>0) return cant*precioCabeza;
       if (precioKg&&peso) return cant*peso*precioKg;
       if (precioKg&&!peso) {
-        const pr = pesadasAudit.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pr = pesadasAudit.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         return cant*(pr[0]?Number(pr[0].peso_prom_kg)||0:0)*precioKg;
       }
       const rodeo = rodeosPorIdAudit[String(m.rodeo_origen_id)];
-      const pr = pesadasAudit.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pr = pesadasAudit.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       return valorizarRodeo_(rodeo||{categoria:catDefault||''}, cant, pr[0]?Number(pr[0].peso_prom_kg)||0:0);
     };
     const R0 = n => Math.round(Number(n)||0);
@@ -657,11 +657,11 @@ async function exportarAuditoriaRecriaExcel_() {
       if (precioCabeza) return cant*precioCabeza;
       if (precioKg&&peso) return cant*peso*precioKg;
       if (precioKg&&!peso) {
-        const pr = pesadasR.filter(p=>String(p.rodeo_id)===String(rodeoOrigenId)&&String(p.fecha)<=String(fechaRef)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pr = pesadasR.filter(p=>String(p.rodeo_id)===String(rodeoOrigenId)&&String(p.fecha)<=String(fechaRef)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         return cant*(pr[0]?Number(pr[0].peso_prom_kg)||0:0)*precioKg;
       }
       const or = rodeosPorIdR[String(rodeoOrigenId)];
-      const pr = pesadasR.filter(p=>String(p.rodeo_id)===String(rodeoOrigenId)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pr = pesadasR.filter(p=>String(p.rodeo_id)===String(rodeoOrigenId)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       return valorizarRodeo_(or||{}, cant, pr[0]?Number(pr[0].peso_prom_kg)||0:0);
     };
     const resCesRec = cesRecCriaAudit.reduce((s,m)=>{

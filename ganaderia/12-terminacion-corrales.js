@@ -4,7 +4,7 @@ function buildEngordePesadasPage() {
   const rodeoOpts = rodeosEng.map(r => `<option value="${r.rodeo_id}">${r.nombre} (${campoNombre(r.campo_id)})</option>`).join('');
   const todasPes = (S.cache.pesadas || [])
     .filter(p => rodeosEng.some(r => String(r.rodeo_id) === String(p.rodeo_id)))
-    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
 
   let h = '<div class="page-header"><div class="page-title">Pesadas — Engorde</div><div class="page-sub">Pesadas por corral de engorde</div></div>';
   h += `<div class="panel">
@@ -569,7 +569,7 @@ function egCostoCompra_(rodeoId, ignorarOverride, monedaOverride, hastaFecha) {
       costoARS = explicito;
     } else {
       const rodeoO = rodeosTodosMap[String(m.rodeo_origen_id)];
-      const pesO = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesO = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const pesoO = pesO[0]?Number(pesO[0].peso_prom_kg)||0:0;
       costoARS = valorizarRodeo_(rodeoO||{categoria:'novillo'},cant,pesoO);
     }
@@ -621,7 +621,7 @@ function egCostoCompraDesglose_(rodeoId, ignorarOverride, monedaOverride, hastaF
       costoMov = explicito;
     } else {
       const rodeoO = rodeosTodosMap[String(m.rodeo_origen_id)];
-      const pesO = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pesO = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const pesoO = pesO[0]?Number(pesO[0].peso_prom_kg)||0:0;
       costoMov = valorizarRodeo_(rodeoO||{categoria:'novillo'},cant,pesoO);
     }
@@ -672,7 +672,7 @@ function egIngresoCesionEnviada_(rodeoId, hastaFecha, monedaOverride) {
       // Sin precio cargado: auto-valorizar con el peso propio de ESTE corral
       // (origen) a la fecha del traslado — mismo criterio que usa egCostoCompra_
       // del lado del corral que recibe.
-      const pesO = (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(rodeoId) && String(p.fecha) <= String(m.fecha)).sort((a,b) => String(b.fecha).localeCompare(String(a.fecha)));
+      const pesO = (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(rodeoId) && String(p.fecha) <= String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const pesoO = pesO[0] ? Number(pesO[0].peso_prom_kg) || 0 : 0;
       importeARS = valorizarRodeo_(r || {categoria:'novillo'}, c, pesoO);
       if (pesoO) kg += c * pesoO;
@@ -1055,7 +1055,7 @@ function buildEngorde() {
         destino: rodeoNombre(m.rodeo_destino_id),
         cant: Number(m.cantidad)||0,
         peso: Number(m.peso_prom_kg)||(()=>{
-          const pp=pesadasAll.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+          const pp=pesadasAll.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
           return pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         })(),
         precioKg: Number(m.precio_kg)||0,
@@ -1272,7 +1272,7 @@ function buildEngorde() {
 }
 
 function egUltimaPesada_(rodeoId) {
-  const pesadas = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(rodeoId)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  const pesadas = (S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(rodeoId)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
   if (!pesadas.length) return null;
   return { peso: Number(pesadas[0].peso_prom_kg)||0, fecha: pesadas[0].fecha };
 }
@@ -1295,7 +1295,7 @@ function valorTrasladoTm314_(m, rodeos) {
   const cant = Number(m.cantidad) || 0, pc = Number(m.precio_cabeza) || 0, pk = Number(m.precio_kg) || 0, peso = Number(m.peso_prom_kg) || 0;
   if (pc > 0) return { total: cant * pc, peso, precio: '$ ' + fn(pc) + '/cab.' };
   if (pk && peso) return { total: cant * peso * pk, peso, precio: '$ ' + fn(pk) + '/kg' };
-  const pz = (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(m.rodeo_origen_id) && String(p.fecha) <= String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const pz = (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(m.rodeo_origen_id) && String(p.fecha) <= String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
   const pesoO = pz[0] ? Number(pz[0].peso_prom_kg) || 0 : 0;
   const ro = rodeos.find(r => String(r.rodeo_id) === String(m.rodeo_origen_id));
   return { total: valorizarRodeo_(ro || { categoria: 'novillo' }, cant, pesoO), peso: pesoO, precio: '⚠ valor del mes' };

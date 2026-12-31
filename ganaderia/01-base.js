@@ -502,7 +502,7 @@ function ultimaPesadaACorte_(rodeoId, corte) {
   if (ci313 && Number(ci313.peso) > 0) return Number(ci313.peso);
   const pesadasR = (S.cache.pesadas || [])
     .filter(p => String(p.rodeo_id) === String(rodeoId) && (p.fecha || '') <= corte)
-    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
   return pesadasR[0] ? Number(pesadasR[0].peso_prom_kg) || 0 : 0;
 }
 // Compara por_campo de forma robusta: acepta true, "true", "TRUE", "True", 1, "1"

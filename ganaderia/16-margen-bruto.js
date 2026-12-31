@@ -408,11 +408,11 @@ function calcMargenCriaCampana_(campanaId, corte) {
       if (precioCabeza > 0) importeARS = cant * precioCabeza;
       else if (precioKg && peso) importeARS = cant * peso * precioKg;
       else if (precioKg && !peso) {
-        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         importeARS = cant * (pr[0]?Number(pr[0].peso_prom_kg)||0:0) * precioKg;
       } else {
         const rodeo = rodeosPorId[String(m.rodeo_origen_id)];
-        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         importeARS = valorizarRodeo_(rodeo||{categoria:(rodeo?.categoria||'').toLowerCase()}, cant, pr[0]?Number(pr[0].peso_prom_kg)||0:0);
       }
       return s + convertirAMoneda_(importeARS, m.fecha, moneda);
@@ -424,11 +424,11 @@ function calcMargenCriaCampana_(campanaId, corte) {
       if (precioCabeza > 0) importeARS = cant * precioCabeza;
       else if (precioKg && peso) importeARS = cant * peso * precioKg;
       else if (precioKg && !peso) {
-        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         importeARS = cant * (pr[0]?Number(pr[0].peso_prom_kg)||0:0) * precioKg;
       } else {
         const rodeo = rodeosPorId[String(m.rodeo_origen_id)];
-        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pr = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         importeARS = valorizarRodeo_(rodeo||{categoria:'vaquillona'}, cant, pr[0]?Number(pr[0].peso_prom_kg)||0:0);
       }
       return s + convertirAMoneda_(importeARS, m.fecha, moneda);
@@ -440,7 +440,7 @@ function calcMargenCriaCampana_(campanaId, corte) {
     const nacImpCria = altasParicionCria.reduce((s,m) => {
       const rodeoDest = rodeosPorId[String(m.rodeo_destino_id)];
       if (!rodeoDest) return s;
-      const pd = pesadas.filter(p=>String(p.rodeo_id)===String(rodeoDest.rodeo_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+      const pd = pesadas.filter(p=>String(p.rodeo_id)===String(rodeoDest.rodeo_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
       const importeARS = valorizarRodeo_(rodeoDest, Number(m.cantidad)||0, pd[0]?Number(pd[0].peso_prom_kg)||0:0);
       return s + convertirAMoneda_(importeARS, m.fecha, moneda);
     }, 0);
@@ -573,12 +573,12 @@ function calcMargenRecriaCampana_(campanaId, corte) {
       if (precioCabeza>0) imp = cant*precioCabeza;
       else if (precioKg&&peso) imp = cant*peso*precioKg;
       else if (precioKg&&!peso) {
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         imp = cant*peso*precioKg;
       } else {
         const origen = rodeosAllMap[String(e.rodeo_id)];
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(e.rodeo_id)&&String(p.fecha)<=String(e.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         peso=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         imp = valorizarRodeo_(origen||{categoria:'novillito'}, cant, peso);
       }
@@ -597,12 +597,12 @@ function calcMargenRecriaCampana_(campanaId, corte) {
       if (precioCabeza>0) total=cant*precioCabeza;
       else if (precioKg&&peso) total=cant*peso*precioKg;
       else if (precioKg&&!peso) {
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=cant*pesoUsado*precioKg;
       } else {
         const or=rodeosAllMap[String(m.rodeo_origen_id)];
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=valorizarRodeo_(or||{categoria:'vaquillona'},cant,pesoUsado);
       }
@@ -631,12 +631,12 @@ function calcMargenRecriaCampana_(campanaId, corte) {
       if (precioCabeza>0) total=cant*precioCabeza;
       else if (precioKg&&peso) total=cant*peso*precioKg;
       else if (precioKg&&!peso) {
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=cant*pesoUsado*precioKg;
       } else {
         const or=rodeosAllMap[String(m.rodeo_origen_id)];
-        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pp=(S.cache.pesadas||[]).filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         pesoUsado=pp[0]?Number(pp[0].peso_prom_kg)||0:0;
         total=valorizarRodeo_(or||{},cant,pesoUsado);
       }
@@ -788,7 +788,7 @@ function calcMargenTerminacionCampana_(campanaId, corte) {
       if (precioCabeza > 0) importeARS = cant*precioCabeza;
       else if (precioKg && peso) importeARS = cant*peso*precioKg;
       else {
-        const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         importeARS = valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesadasO[0]?Number(pesadasO[0].peso_prom_kg)||0:0);
       }
       return s + convertirAMoneda_(importeARS, m.fecha, moneda);
@@ -809,7 +809,7 @@ function calcMargenTerminacionCampana_(campanaId, corte) {
       if (precioCabeza > 0) importeARS = cant*precioCabeza;
       else if (precioKg && peso) importeARS = cant*peso*precioKg;
       else {
-        const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+        const pesadasO = pesadas.filter(p=>String(p.rodeo_id)===String(m.rodeo_origen_id)&&String(p.fecha)<=String(m.fecha)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id);
         const pesoO = pesadasO[0] ? Number(pesadasO[0].peso_prom_kg)||0 : 0;
         importeARS = valorizarRodeo_(rodeoOrig||{categoria:'novillo'}, cant, pesoO);
       }
@@ -894,7 +894,7 @@ function mbPrecioFila_(fecha) {
 }
 function mbUltimaPesada_(rodeoId, corte) {
   return (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(rodeoId) && (p.fecha || '') <= corte && Number(p.peso_prom_kg) > 0)
-    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))[0] || null;
+    .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id)[0] || null;
 }
 function mbActDeRodeo_(r, engIds) {
   if (!r) return '';
@@ -1002,7 +1002,7 @@ function mbControlDatos_(campanaId, corte) {
       if (!pes) fila(sMov, 'rojo', m.fecha, 'Cesión ' + tipoCes, det, 'Tiene $/kg pero no peso, y el rodeo de origen no tiene pesada anterior: cuenta $0.');
       else if (mbMeses_(pes.fecha, m.fecha) >= MB_CTRL_MESES_VIEJO_) fila(sMov, 'amarillo', m.fecha, 'Cesión ' + tipoCes, det, 'Sin peso: usa la pesada del ' + fd(pes.fecha) + ' (' + mbMeses_(pes.fecha, m.fecha) + ' meses antes).');
     } else {
-      const pes = (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(m.rodeo_origen_id) && Number(p.peso_prom_kg) > 0).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))[0];
+      const pes = (S.cache.pesadas || []).filter(p => String(p.rodeo_id) === String(m.rodeo_origen_id) && Number(p.peso_prom_kg) > 0).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)) || b.pesada_id - a.pesada_id)[0];
       const val = valorizarRodeo_(rPorId[String(m.rodeo_origen_id)] || {}, cant, pes ? Number(pes.peso_prom_kg) : 0);
       const fil = mbPrecioFila_();
       if (!val) fila(sMov, 'rojo', m.fecha, 'Cesión ' + tipoCes, det, 'Sin precio de cesión y no se puede valorizar automáticamente (falta pesada o precio de la categoría): cuenta $0.');
