@@ -292,7 +292,27 @@ async function goto(page) {
   render();
 }
 
+// n15 -- quien ve Ganadería sin márgenes: solo las pantallas marcadas «sm», y solo para mirar
+const smHoja_ = it => !GAN.sinMargen() || !!it.sm;
+function smPuede_() { if (!GAN.sinMargen()) return true; const H = NAV.flatMap(navHojas_).filter(it => it.k === S.page && it.sm); if (!H.length) return false; if (H[0].set && !H.some(it => (S[it.set[0]] || '') === it.set[1])) S[H[0].set[0]] = H[0].set[1]; return true; }
+// deja la pantalla para mirar: saca los formularios de carga y los botones que graban. La base igual rechaza cualquier cambio
+const SM_BOT_ = /^(✎|✕|✏️|🧮|💾|🔄|🧹|\+ ?Agregar|🔍 ?Buscar|Registrar|Guardar|Importar|Agregar|Copiar de|Siguen? igual|Borrar|Quitar|Cambiar$|Ya lo|Crear|Actualizar|Confirmar)/;
+function smMirar_() {
+  const c = document.getElementById('content'); if (!c || !GAN.sinMargen()) return;
+  c.querySelectorAll('button, .btn, .icon-btn').forEach(b => {
+    if (b.hidden || !SM_BOT_.test(b.textContent.trim()) || /limpiar/i.test(b.textContent)) return;
+    b.hidden = true; b.style.display = 'none';
+    const p = b.closest('.panel'); if (p && !p.querySelector('table') && p.querySelector('input,select,textarea')) p.style.display = 'none';
+  });
+  c.querySelectorAll('.panel').forEach(p => { if (/^(⚠ Productos sin precio|🧾 Compras con factura)/.test(p.textContent.trim())) p.style.display = 'none'; });
+  if (S.page === 'movimientos') c.querySelectorAll('div').forEach(d => { if (/^⚠ \d+ movimientos? de entrada sin costo/.test(d.textContent.trim())) d.style.display = 'none'; });
+  if (['insumos_precios', 'superficie_actividad'].includes(S.page)) c.querySelectorAll('td input, td select').forEach(i => { i.disabled = true; });
+  if (S.page === 'movimientos') c.querySelectorAll('table').forEach(t => [...t.querySelectorAll('thead th')].forEach((h, i) => { if (/\$|precio|valor|costo/i.test(h.textContent)) t.querySelectorAll('tr').forEach(r => { if (r.children[i]) r.children[i].style.display = 'none'; }); }));
+}
+let smObs_ = null;
+function smVigila_() { if (smObs_ || !GAN.sinMargen()) return; let t = 0; smObs_ = new MutationObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(smMirar_); }); smObs_.observe(document.getElementById('root'), { childList: true, subtree: true }); }
 function render() {
+  if (S.page && S.page !== 'setup' && !S._loading && window.__lmSession) { if (smPuede_()) S._smPag = S.page; else { const otra = S._smPag || 'stock_hacienda'; if (S._smPag) toast('Esa pantalla no está habilitada para tu usuario.', 'err'); S.page = otra; } smVigila_(); }
   const root = document.getElementById('root');
 
   if (S._loading) {
@@ -328,6 +348,7 @@ function render() {
   root.innerHTML = buildShell();
   attachShellEvents();
   ganAvisar_();
+  smMirar_();
 
   // Restaurar scroll del sidebar
   const newSidebarNav = document.querySelector('.sidebar-nav');
@@ -371,7 +392,7 @@ function navHtml_() {
   }
   const hoja = it => { const on = navActivo_(it); return `<button class="nav-item${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''} data-nav="${it.k}"${it.set ? ` data-navset="${it.set.join('|')}"` : ''}>${it.label}</button>`; };
   const fle = navDib_('<path d="m9 5 7 7-7 7"/>', 'fle');
-  return NAV.map(sec => {
+  return NAV.filter(sec => navHojas_(sec).some(smHoja_)).map(sec => {
     const ab = S._navSec === sec.section;
     return `<button class="nav-section-btn" data-navsec="${sec.section}" aria-expanded="${ab}">${navDib_(NAV_DIB[sec.section])}<span>${sec.section}</span>${fle}</button>${ab ? `<div class="nav-sub">${sec.items.map(it => {
       if (!it.hijos) return hoja(it);
