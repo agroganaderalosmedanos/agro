@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Contar stock · Sistema Agro</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a12);--ink:light-dark(#16241a,#eaf2ea);--soft:light-dark(#56665a,#a9baac);--line:light-dark(#d8e0d8,#2c3d30);--field:light-dark(#f2f6f0,#18271c);--green:#1f5a2a;--ti:light-dark(#7d6428,#cbb06c);--cost:light-dark(#b0451f,#e98a66)}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=oscuro]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+header{background:var(--green);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:19px}
+main{max-width:640px;margin:auto;padding:12px 16px 120px}
+label{display:block;font-size:15px;color:var(--soft);margin:10px 0}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:8px}
+input[type=checkbox]{display:inline-block;width:22px;min-height:22px;height:22px;margin:0 8px 0 0;vertical-align:middle}
+:focus-visible{outline:3px solid #f6b91f;outline-offset:1px}
+.s{font-size:15px;color:var(--soft);margin:4px 0}.msg{background:var(--field);border-radius:8px;padding:12px 14px;margin:10px 0}.mal{color:var(--cost);font-weight:600}
+.r{display:grid;grid-template-columns:1fr 7.5em;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;margin:0;color:var(--ink);font-size:17px;font-weight:600}h1{font-size:22px;margin:12px 0}.g{display:block;width:100%;min-height:60px;margin:10px 0;font-size:19px}.fin{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:10px}::placeholder{color:var(--soft);opacity:.65;font-weight:400}
+.r input.q{text-align:right;font-size:19px;margin:0}.r.ok input.q{border:2px solid #2c7437}.r.ma input.q{border:2px solid var(--cost)}
+.l{background:none;border:0;padding:8px 0;font:inherit;font-size:15px;color:var(--cost);text-decoration:underline;min-height:40px}
+.b{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--green);color:#fff;font:inherit;font-weight:600}
+.pie{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px}.pie div{max-width:608px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+<header><b>Contar stock</b><span id="se"></span></header>
+<main id="m"></main>
+<div class="pie" id="pie" hidden><div><span id="cu" aria-live="polite"></span><button class="b" id="en">Revisar y enviar</button></div></div>
+<script>
+'use strict';
+// Esta página no habla con la base: guarda en el teléfono, y el sistema lo envía cuando hay señal
+const $ = s => document.querySelector(s), m = $('#m'), BASE = location.pathname.replace(/index\.html$/, '').replace(/contar\/$/, '');
+const lee = k => { try { return JSON.parse(localStorage.getItem('agro_' + k)) } catch { return null } };
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const sinT = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), nq = x => new Intl.NumberFormat('es-AR', { maximumFractionDigits:4 }).format(x);
+const hoy = () => new Date().toLocaleDateString('sv-SE'), fe = f => f.split('-').reverse().map(Number).join('/');
+// 7,80  7.80  35.000  1.234,50, igual que en el sistema, y el 0
+function cant(s) { s = String(s).trim().replace(/\s/g, ''); if (/^0+([.,]0+)?$/.test(s)) return 0; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); return /^\d+(\.\d+)?$/.test(s) && +s > 0 ? +s : null }
+try { const t = localStorage.getItem('agro_tema'); if (t) document.documentElement.dataset.tema = t } catch {}
+const L = lee('contar_lista'); let K = lee('contado'), ga = 0, solo = true, qs = '';
+if (L && (!K || K.emp !== L.emp && !Object.keys(K.it || {}).length)) K = { emp:L.emp, it:{}, notas:'' };
+function graba() { try { localStorage.setItem('agro_contado', JSON.stringify(K)); $('#se').dataset.mal = ''; pie(); return true } catch { alert('El teléfono no pudo guardar lo que escribiste. Anotalo en papel.'); return false } }
+const sen = () => $('#se').textContent = navigator.onLine ? '' : 'Sin señal'; addEventListener('online', sen); addEventListener('offline', sen); sen();
+function pie() { const n = Object.keys(K.it).length; $('#pie').hidden = !n && !K.notas; $('#cu').innerHTML = `<b>${n}</b> ${n === 1 ? 'guardado' : 'guardados'}` }
+$('#en').onclick = () => { if (!navigator.onLine) return alert('Todavía no hay señal. Lo que contaste queda guardado en este teléfono: abrí esto de nuevo cuando tengas internet y tocá «Revisar y enviar».'); try { localStorage.setItem('agro_contar_ir', '1') } catch {} location.href = BASE };
+const sabe = (p, g) => L.sg[p + '|' + g] || [0, 0], nomG = () => L.gal.find(g => g[0] === ga)?.[1] || '', corto = n => n.replace(/^Dep[oó]sito /, '');
+let otro = false, fijos = [];
+// solo el nombre y el casillero. La unidad va adentro, en gris, hasta que se escribe
+function filas() {
+  const V = otro && qs ? L.prods.filter(([, n]) => sinT(n).includes(sinT(qs))) : L.prods.filter(([id]) => solo ? sabe(id, ga)[0] || fijos.includes(id) || K.it[id + '|' + ga] : true);
+  $('#li').innerHTML = V.map(([id, n, u]) => { const k = id + '|' + ga, x = K.it[k]; return `<label class="r ${x ? 'ok' : ''}" data-k="${k}"><span>${esc(n)}</span><input class="q" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${esc(u)}" aria-label="${esc(n)}, ${esc(u)}" value="${x ? nq(x.v) : ''}"></label>` }).join('') || '<p class="msg">Ningún producto tiene ese nombre. Si es nuevo, anotalo en la nota.</p>';
+  $('#li').querySelectorAll('.r').forEach(r => { const k = r.dataset.k, q = r.querySelector('.q'), P = L.prods.find(p => p[0] === +k.split('|')[0]);
+    q.oninput = () => { const t = q.value.trim(), v = t ? cant(t) : null; r.classList.toggle('ma', !!t && v == null); if (v == null) delete K.it[k]; else { K.it[k] = { v, d:hoy(), n:'', p:P[1], u:P[2], g:nomG() }; if (!fijos.includes(P[0])) fijos.push(P[0]) } r.classList.toggle('ok', v != null); graba() };
+    q.onfocus = () => q.select();
+    q.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); const X = [...document.querySelectorAll('.q')], n = X[X.indexOf(q) + 1]; n ? n.focus() : q.blur() } }) }
+function dib() {
+  if (!L) { m.innerHTML = `<p class="msg">Falta bajar la lista de productos a este teléfono. Con internet, entrá al sistema, andá a Stock y tocá «Contar sin señal».</p><a href="${BASE}">Abrir el sistema</a>`; return }
+  if (K.emp !== L.emp) { m.innerHTML = '<p class="msg">En este teléfono hay un recuento de otra empresa sin enviar. Primero envialo desde el sistema.</p>'; return }
+  $('header b').textContent = ga ? corto(nomG()) : 'Contar stock'; pie();
+  if (!ga) { const n = Object.keys(K.it).length; m.innerHTML = `<h1>¿Qué galpón contás?</h1>${L.gal.map(g => `<button class="b g" data-g="${g[0]}">${esc(corto(g[1]))}</button>`).join('')}<p class="s">Lista de productos del ${esc(L.ts)}</p>${n ? '<button class="l" id="bo">Borrar lo contado en este teléfono</button>' : ''}`;
+    m.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { ga = +b.dataset.g; abreG(); dib(); scrollTo(0, 0) });
+    if ($('#bo')) $('#bo').onclick = e => { const b = e.target; if (!b.dataset.s) { b.dataset.s = 1; b.textContent = 'Tocá de nuevo para borrarlo. No se puede recuperar'; return setTimeout(() => { if (b.isConnected) { delete b.dataset.s; b.textContent = 'Borrar lo contado en este teléfono' } }, 4000) } K.it = {}; graba(); dib() }; return }
+  m.innerHTML = `${otro || !solo ? `<input id="qs" type="search" autocomplete="off" aria-label="Buscar un producto" placeholder="Buscar un producto" value="${esc(qs)}">` : ''}<div id="li"></div><div class="fin">${otro || !solo ? '' : '<button class="l" id="ot">Buscar otro producto</button>'}<button class="l" id="vn">Anotar uno nuevo</button><button class="l" id="cg">Cambiar de galpón</button></div><textarea id="nt" rows="3" aria-label="Nota" placeholder="Ejemplo: 3 bidones de un producto que no está en la lista" ${K.notas ? '' : 'hidden'}>${esc(K.notas || '')}</textarea>`;
+  filas(); if ($('#qs')) $('#qs').oninput = e => { qs = e.target.value.trim(); otro = !!qs || solo; filas() };
+  if ($('#ot')) $('#ot').onclick = () => { otro = true; dib(); scrollTo(0, 0); $('#qs').focus() };
+  $('#vn').onclick = () => { $('#nt').hidden = false; $('#nt').focus() }; $('#nt').oninput = e => { K.notas = e.target.value; graba() };
+  $('#cg').onclick = () => { ga = 0; try { localStorage.removeItem('agro_contar_ga') } catch {} dib(); scrollTo(0, 0) } }
+// si en ese galpón nunca se cargó nada, muestra todos los productos
+function abreG() { qs = ''; otro = false; fijos = []; solo = L.prods.some(p => sabe(p[0], ga)[0]); try { localStorage.setItem('agro_contar_ga', ga) } catch {} }
+if (L) { const g = +localStorage.getItem('agro_contar_ga'); if (L.gal.some(x => x[0] === g)) { ga = g; abreG() } }
+dib();
+</script>
+</body>
+</html>
