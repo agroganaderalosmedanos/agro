@@ -43,7 +43,7 @@ async function ganArrancar_() {
   const t = document.createElement('div'); t.id = 'gan-tapa'; t.setAttribute('role', 'status');
   t.style.cssText = 'position:fixed;inset:0;background:#f8f7f3;display:flex;align-items:center;justify-content:center;z-index:9998;font:600 17px Segoe UI,Calibri,sans-serif;color:#3a5020';
   t.textContent = 'Trayendo los datos…'; document.body.appendChild(t);
-  try { await init(); await S._precarga; } finally { t.remove(); }
+  try { await init(); await S._precarga; await parent.ganLista(); } finally { t.remove(); } // n13 -- abre la pantalla que se eligió en el menú
 }
 
 // Celular: el menú de cada sección queda en una fila que se corre con el dedo (celular.css)

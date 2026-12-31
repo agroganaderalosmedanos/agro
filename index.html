@@ -106,6 +106,10 @@ h1,h2{color:var(--ti);font-weight:600}
 @media(min-width:1000px){body.con>nav{grid-area:n;align-self:start;position:sticky;top:0;height:100vh;overflow-y:auto}}
 @media(max-width:999px){#vb .mig{display:none}body.con #bc{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px}#bc .b{display:flex;align-items:center;gap:8px;flex:none}#bc svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}#bc .mig{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.con>nav{display:none}body.ver>nav{display:block;min-height:70vh}body.ver>main,body.ver>#vb{display:none}#nav .n2,#nav .n3{min-height:44px}}
 #hoja{display:none}
+/* Ganadería adentro del sistema */
+#gf{display:none;border:0;width:100%;background:#fff;color-scheme:light}body.gan>main{display:none}body.gan>#gf{display:block;min-width:0}body.gan #cs{display:none}
+@media(min-width:1000px){body.con.gan{height:100vh;overflow:hidden;grid-template-rows:auto auto minmax(0,1fr)}body.con.gan>nav{align-self:stretch;height:auto;min-height:0;position:static}body.con>#gf{grid-area:m;height:100%}body.gan>#vb{padding-bottom:8px}}
+@media(max-width:999px){body.con.gan{height:100dvh;display:flex;flex-direction:column;overflow:hidden}body.gan>#gf{flex:1 1 0;min-height:0}body.gan:not(.ver)>header,body.gan>#vb{display:none}body.gan.ver>#gf{display:none}body.gan.ver>nav{flex:1 1 0;min-height:0;overflow-y:auto}}
 @media print{@page{size:A4;margin:14mm}:root{color-scheme:light!important}html,body{background:#fff!important;color:#111!important}body.imp>*:not(#hoja){display:none!important}body.imp>#hoja{display:block!important;position:static!important;padding:0!important;overflow:visible!important}#hoja .vb1,#hoja .vb2{display:none!important}#hoja section{box-shadow:none!important;margin:0!important;padding:0!important;max-width:none!important}}
 body.imp{overflow:hidden}body.imp>#hoja{display:block;position:fixed;inset:0;z-index:60;overflow:auto;background:#d9ded9;font:11pt/1.4 system-ui,"Segoe UI",Roboto,sans-serif;color:#111;padding:0 10px 24px}#hoja .vb1{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#17251c;color:#fff;margin:0 -10px 14px;padding:10px 14px}#hoja .vb2{max-width:200mm;margin:0 auto 8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}#hoja .vbc{background:#fff;padding:10px 12px;border-radius:8px;align-items:end}#hoja .vbc label{color:#222;font-size:14px}#hoja .vbc .ac{flex:1 1 16em}#hoja .vbc textarea{width:100%;font:inherit}#hoja .vbc .q{width:auto}#hoja .vbc .s{flex-basis:100%;color:#555}#hoja .vbc .s:empty{display:none}#hoja .vb1 .fpr{margin:0}#hoja .vb1 .fpr label{color:#fff}#hoja .vb1 .q{color:#ffd9a0}#hoja .vb1 .b.l{background:#fff;color:#111}#hoja section{background:#fff;max-width:200mm;margin:0 auto 14px;padding:12mm 10mm;box-shadow:0 1px 6px #0003;overflow-x:auto}
 #hoja section{break-after:page}#hoja section:last-child{break-after:auto}#hoja .hc{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:2px solid #1f5a2a;padding-bottom:8px}#hoja .hc img{height:52px;width:auto}#hoja .hc .no{text-align:right}#hoja .hc .no b{display:block;font-size:17pt;line-height:1.15}#hoja h1{font-size:15pt;margin:14px 0 6px;color:#111}#hoja h2{font-size:12pt;margin:16px 0 4px;color:#111}
@@ -121,6 +125,7 @@ body.imp{overflow:hidden}body.imp>#hoja{display:block;position:fixed;inset:0;z-i
 <nav id="nav" aria-label="Menú" hidden></nav>
 <div class="in vb" id="vb" hidden><button class="b l" id="bv">‹ Volver</button><button class="b l" id="bp">Pantalla principal</button><span class="mig"></span><span class="k" id="sv" hidden>Solo para mirar</span></div>
 <main id="m" aria-live="polite"></main>
+<script src="ganaderia/00-menu.js?v=n13"></script>
 <script>
 /* ============ CONEXION: lo unico que cambia si la base se muda ============ */
 const BASE_URL = 'https://ogklbhjvwtzdiwhgxedq.supabase.co';
@@ -197,7 +202,7 @@ async function cargar(cual) {
   if (!emp.length || !camps.length) throw new Err('Este usuario todavía no tiene acceso a ninguna empresa.');
   const h = hoy(), suyas = camps.filter(x => x.empresa_id === emp[0].id), agr = suyas.filter(x => x.tipo === 'agricola'), act = agr.find(x => x.inicio <= h && x.fin >= h) || agr[0] || suyas[0] || camps[0], c = suyas.find(x => x.id === cual) || act;
   const vieja = c.id !== act.id && !(c.tipo === 'ganadera' && c.inicio <= h && c.fin >= h);
-  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 83' + (vieja ? ' · esta campaña no es la actual' : ''); $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); $('#cs').hidden = false; $('header').classList.toggle('otra', vieja); if (D.gan) { if (vista === 'inicio' || vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
+  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 84' + (vieja ? ' · esta campaña no es la actual' : ''); $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); $('#cs').hidden = false; $('header').classList.toggle('otra', vieja); if (D.gan) { if (vista === 'inicio' || vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
   D.per = await api('rpc/mis_permisos', { method:'POST', body:JSON.stringify({ p_empresa:D.emp.id }) }).catch(x => { if (noEsta(x)) return null; throw x }); if (D.per && !D.per.duena && !D.per.p) throw new Err('Este usuario no tiene acceso a la empresa.'); $('#copia').hidden = !!D.per && !D.per.duena;
   await refrescar();
 }
@@ -227,10 +232,10 @@ const socio = id => id ? (D.socios.find(s => s.id === id)?.nombre || 'Socio') : 
 
 /* ---------- pantallas ---------- */
 let vista = 'inicio', H = [], yendo = false, sucio = false;
-const clavePant = () => vista + '|' + JSON.stringify(F.ot ?? null);
+const clavePant = () => vista + '|' + (vista === 'd_gan' ? GI ? GI.s + clG(GI.i) : '' : JSON.stringify(F.ot ?? null));
 const enForm = () => vista === 'ot' && (F.ot === 'nueva' || !!F.ot?.mod || !!F.ot?.plan || ['avisar','anular','corr'].includes(F.ot?.modo));
 function marcar() {
-  const k = clavePant(); if (!yendo && H.at(-1)?.k !== k) { H.push({ k, vista, ot:F.ot ?? null }); sucio = false; try { history.pushState({ n:H.length }, '') } catch {} }
+  const k = clavePant(); if (!yendo && H.at(-1)?.k !== k) { H.push({ k, vista, ot:F.ot ?? null, gi:GI }); sucio = false; try { history.pushState({ n:H.length }, '') } catch {} }
   $('#vb').hidden = false; $('#bv').hidden = H.length < 2; $('#sv').hidden = !solo(); $('#bp').hidden = vista === principalV();
 }
 const dejar = () => !sucio || confirm('Lo que cargaste en esta pantalla no se guardó. ¿Salir igual?');
@@ -238,10 +243,10 @@ function atras() { if (!dejar()) return; sucio = false; H.length < 2 ? principal
 function principal() { F.ot = null; vista = principalV(); pintar(); scrollTo(0, 0) }
 addEventListener('popstate', e => { if (!D) return; const n = e.state?.n || 0;
   if (sucio && !confirm('Lo que cargaste en esta pantalla no se guardó. ¿Salir igual?')) { try { history.pushState({ n:H.length }, '') } catch {} return }
-  sucio = false; if (n < 1 || !H[n - 1]) return; H.length = n; const x = H[n - 1]; if (x.muerta && n > 1) return history.back(); yendo = true; vista = x.vista; F.ot = x.muerta ? null : x.ot; pintar(); yendo = false; x.k = clavePant(); scrollTo(0, 0) });
+  sucio = false; if (n < 1 || !H[n - 1]) return; H.length = n; const x = H[n - 1]; if (x.muerta && n > 1) return history.back(); yendo = true; vista = x.vista; if (vista === 'd_gan') GI = x.gi; F.ot = x.muerta ? null : x.ot; pintar(); yendo = false; x.k = clavePant(); scrollTo(0, 0) });
 function salir() { $('#vb').hidden = true; H = []; ses = null; D = null; mem.set('ses', null); login() }
 function login(err) {
-  document.body.classList.remove('con','ver'); $('#nav').hidden = $('#salir').hidden = $('#copia').hidden = $('#cs').hidden = true;
+  cerrarGan(); document.body.classList.remove('con','ver','gan'); $('#nav').hidden = $('#salir').hidden = $('#copia').hidden = $('#cs').hidden = true;
   if (!clave) return pedirClave(err);
   m.innerHTML = `<form class="card" id="fl"><h1>Entrar</h1>${err ? `<div class="msg e">${esc(err)}</div>` : ''}<label>Mail<input name="u" type="email" autocomplete="username" required></label><label>Contraseña<input name="p" type="password" autocomplete="current-password" required></label><button class="b">Entrar</button></form>`;
   $('#fl').onsubmit = async ev => { ev.preventDefault(); const f = ev.target, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
@@ -256,7 +261,7 @@ function pedirClave(err) {
     if (!/^sb_publishable_/.test(k) && rol !== 'anon') return pedirClave('Esa no parece ser la Publishable key. Fijate que empiece con sb_publishable_.');
     clave = k; mem.set('clave', k); login() };
 }
-async function abrir() { m.innerHTML = '<p class="msg">Cargando…</p>'; await cargar(); $('#nav').hidden = $('#salir').hidden = false; $('#copia').hidden = !!D.per && !D.per.duena; document.body.classList.add('con'); vista = principalV(); if (mem.get('contar_ir')) { mem.set('contar_ir', null); if (nCont()) { F.stTab = 'cont'; vista = 'stock' } } pintar(); dolarSolo() }
+async function abrir() { m.innerHTML = '<p class="msg">Cargando…</p>'; await cargar(); $('#nav').hidden = $('#salir').hidden = false; $('#copia').hidden = !!D.per && !D.per.duena; document.body.classList.add('con'); vista = principalV(); if (location.hash === '#ganaderia') { try { history.replaceState(null, '', location.pathname + location.search) } catch {} if (veV('d_gan') && GN.length) vista = 'd_gan' } if (mem.get('contar_ir')) { mem.set('contar_ir', null); if (nCont()) { F.stTab = 'cont'; vista = 'stock' } } pintar(); dolarSolo() }
 // se queda en la misma pantalla y muestra la campaña elegida
 async function verCampana(id) {
   const sel = $('#fcam'), antes = D.camp.id, gan = D.gan; if (!dejar()) { sel.value = antes; return }
@@ -283,14 +288,26 @@ const PC = matchMedia('(min-width:1000px)');
 const MENU = [['agr','Agricultura',[['c_campos','Lotes y cultivos'],['ordenes','Órdenes'],['cosecha','Cosecha'],['g_costos','Costos'],['g_res','Resultados'],['precios','Precios'],['sociedad','Asociaciones'],['d_mon','Monitoreo']]],['d_gan','Ganadería'],['d_maq','Maquinaria'],['d_est','Estructura'],['d_adm','Administración'],['d_otr','Otros'],['com','Acciones comunes',[['config','Configuración']]]];
 const DIB = { inicio:'<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>', agr:'<path d="M12 21V10M12 13C6 13 4 9 4 5c5 0 8 3 8 8zM12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/>', d_gan:'<path d="M7 8C4 8 3 6 3 4c2 0 3 1 5 2h8c2-1 3-2 5-2 0 2-1 4-4 4l-1 7c0 3-1 5-4 5s-4-2-4-5zM10 16h4M10 11v.1M14 11v.1"/>', d_maq:'<circle cx="8" cy="16" r="5"/><circle cx="19" cy="18" r="3"/><path d="M8 16v.1M6 11V4h7l2 7h5v4M13 17h3"/>', d_est:'<path d="M5 21V6l2-3 2 3v15zM15 21V6l2-3 2 3v15zM2 10h3M9 10h6M19 10h3M2 16h3M9 16h6M19 16h3"/>', d_adm:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>', d_otr:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', com:'<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>', fl:'<path d="m9 5 7 7-7 7"/>' };
 const dibu = (k, c = '') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${DIB[k]}</svg>`;
-const subDe = g => (SUB[g] || []).filter(x => (!D.gan || !SOLO_AGR.includes(x[0])) && veV(x[0])), secDe = v => MENU.find(s => s[2]?.some(x => x[0] === grupoDe(v)))?.[0] || null;
-let abS = null, abG = null;
+const subDe = g => (SUB[g] || []).filter(x => (!D.gan || !SOLO_AGR.includes(x[0])) && veV(x[0])), secDe = v => v === 'd_gan' ? v : MENU.find(s => s[2]?.some(x => x[0] === grupoDe(v)))?.[0] || null;
+let abS = null, abG = null, abGN = null;
+/* ---------- Ganadería: sus pantallas se ven adentro del sistema, con este mismo menú (ganaderia/00-menu.js) ---------- */
+const clG = i => i.k + '|' + (i.set || []).join('|');
+const GN = typeof NAV === 'undefined' || !location.protocol.startsWith('http') ? [] : NAV.map(s => [s.section, s.items.flatMap(i => i.hijos ? i.hijos.map(h => ({ ...h, label:'Costo de ' + h.label.toLowerCase() })) : [i])]);
+let GI = null, ganF = null, ganOK = false, otraVez = false; // GI: la sección y la pantalla elegidas
+const pedirGan = () => { if (GI) return ganF.contentWindow.ganIr(GI.i.k, GI.i.set, otraVez) };
+function verGan() { if (!ganF) { ganF = document.createElement('iframe'); ganF.id = 'gf'; ganF.title = 'Ganadería'; ganF.src = 'ganaderia/'; document.body.append(ganF) } else if (ganOK) pedirGan() }
+function cerrarGan() { ganF?.remove(); ganF = GI = abGN = null; ganOK = false }
+function irGan(s, n) { const era = vista === 'd_gan'; if (!era && !dejar()) return; sucio = false; F.ot = F.selOT = null; GI = { s, i:GN.find(x => x[0] === s)[1][n] }; vista = 'd_gan'; otraVez = era; pintar(); otraVez = false }
+window.ganLista = () => { ganOK = true; return pedirGan() };
+window.ganSalio = () => setTimeout(salir);
+// una pantalla de Ganadería puede llevar a otra: se marca en el menú
+window.ganEn = ks => { if (!ganOK || vista !== 'd_gan' || !ks.length || GI && ks.includes(clG(GI.i))) return; const x = GN.find(x => x[1].some(i => ks.includes(clG(i)))); if (!x) return; GI = { s:x[0], i:x[1].find(i => ks.includes(clG(i))) }; abGN = GI.s; marcar(); dibNav() };
 function dibNav() {
   const g = grupoDe(vista), foco = document.activeElement?.closest?.('#nav button')?.dataset, cur = v => v === vista ? 'aria-current="page"' : '', no = v => D.gan && ['inicio','sociedad','g_res'].includes(v) || (SUB[v] ? !subDe(v).length : !veV(v));
   const n2 = ([k, t]) => { if (no(k)) return ''; const hs = subDe(k), ab = abG === k; return hs.length ? `<button class="n2" data-g="${k}" aria-expanded="${ab}">${t}</button>${ab ? `<div class="h3">${hs.map(([v, h]) => `<button class="n3" data-v="${v}" ${cur(v)}>${h}</button>`).join('')}</div>` : ''}` : `<button class="n2" data-v="${k}" ${cur(k)}>${t}${DES[k] ? '<small>Pronto</small>' : ''}</button>` };
-  $('#nav').innerHTML = (no('inicio') ? '' : `<button class="n1 ini" data-v="inicio" ${cur('inicio')}>${dibu('inicio')}Inicio</button>`) + MENU.map(([k, t, hs]) => { const ab = abS === k; if (hs ? hs.every(x => no(x[0])) : no(k)) return ''; return hs ? `<button class="n1" data-s="${k}" aria-expanded="${ab}">${dibu(k)}${t}${dibu('fl', 'fle')}</button>${ab ? `<div class="h2">${hs.map(n2).join('')}</div>` : ''}` : `<button class="n1" data-v="${k}" ${cur(k)}>${dibu(k)}${t}${DES[k] ? '<small>Pronto</small>' : ''}</button>` }).join('');
+  $('#nav').innerHTML = (no('inicio') ? '' : `<button class="n1 ini" data-v="inicio" ${cur('inicio')}>${dibu('inicio')}Inicio</button>`) + MENU.map(([k, t, hs]) => { const ab = abS === k; if (hs ? hs.every(x => no(x[0])) : no(k)) return ''; if (k === 'd_gan' && GN.length) return `<button class="n1" data-s="${k}" aria-expanded="${ab}">${dibu(k)}${t}${dibu('fl', 'fle')}</button>${ab ? `<div class="h2">${GN.map(([s, is]) => `<button class="n2" data-gs="${s}" aria-expanded="${abGN === s}">${s}</button>${abGN === s ? `<div class="h3">${is.map((i, n) => `<button class="n3" data-gi="${s}|${n}" ${vista === 'd_gan' && GI?.s === s && clG(GI.i) === clG(i) ? 'aria-current="page"' : ''}>${i.label}</button>`).join('')}</div>` : ''}`).join('')}</div>` : ''}`; return hs ? `<button class="n1" data-s="${k}" aria-expanded="${ab}">${dibu(k)}${t}${dibu('fl', 'fle')}</button>${ab ? `<div class="h2">${hs.map(n2).join('')}</div>` : ''}` : `<button class="n1" data-v="${k}" ${cur(k)}>${dibu(k)}${t}${DES[k] ? '<small>Pronto</small>' : ''}</button>` }).join('');
   if (foco) { const [a, x] = Object.entries(foco)[0] || []; a && $(`#nav [data-${a}="${x}"]`)?.focus({ preventScroll:true }) }
-  const s = MENU.find(x => x[0] === secDe(vista)), cam = s ? [s[1], s[2].find(x => x[0] === g)[1], (SUB[g] || []).find(x => x[0] === vista)?.[1]].filter(Boolean) : [];
+  const s = MENU.find(x => x[0] === secDe(vista)), cam = vista === 'd_gan' ? ['Ganadería', GI?.s, GI?.i.label].filter(Boolean) : s ? [s[1], s[2].find(x => x[0] === g)[1], (SUB[g] || []).find(x => x[0] === vista)?.[1]].filter(Boolean) : [];
   document.querySelectorAll('.mig').forEach(e => e.textContent = cam.join(' › ') || (e.closest('#bc') ? vista === 'inicio' ? 'Inicio' : DES[vista]?.[0] || '' : ''));
 }
 const verMenu = si => { document.body.classList.toggle('ver', si); $('#bm').setAttribute('aria-expanded', si); $('#bm span').textContent = si ? 'Cerrar' : 'Menú' };
@@ -321,9 +338,12 @@ function ponerCan() { m.querySelectorAll('form.fc').forEach(f => { if (f.closest
 new MutationObserver(() => { ponerCan(); soloVer(); if (D?.per) { m.querySelectorAll('[data-ir]').forEach(b => { if (PV[b.dataset.ir] && !veV(b.dataset.ir)) b.hidden = true }); if (!carga('fin')) m.querySelectorAll('form[data-fi],form[data-re]:not([data-ac])').forEach(f => (f.closest('details:not([data-sil])') || f).hidden = true) } }).observe(m, { childList:true, subtree:true });
 function pintar() {
   if (!veV(vista)) { vista = principalV(); F.ot = null }
+  document.body.classList.toggle('gan', vista === 'd_gan');
+  // lo que se grabó en Ganadería (por ejemplo, maíz de un bolsón) se trae al volver
+  if (window.ganGrabo && vista !== 'd_gan') { window.ganGrabo = false; m.innerHTML = '<p class="s">Actualizando…</p>'; const e = { vista, ot:F.ot, yendo }; cargar(D.camp.id).then(() => { vista = e.vista; F.ot = e.ot; yendo = e.yendo; pintar(); yendo = false }).catch(x => m.innerHTML = `<div class="msg e">${esc(x.message)}</div>`); return }
   marcar(); m.classList.toggle('ancho', ['contratos','camiones','rollos','stock','compras','facturas'].includes(vista) || vista === 'labores' && (F.modoL || 'grilla') === 'grilla' || vista in PR && !['prevision','gastos'].includes(vista));
-  const g = grupoDe(vista); if (SUB[g]) ULT[g] = vista; abS = secDe(vista); abG = g; verMenu(false); dibNav(); if (PC.matches) $('#nav [aria-current]')?.scrollIntoView({ block:'nearest' });
-  ({ ...Object.fromEntries(Object.keys(PR).map(v => [v, () => resultados(v)])), plan:planif, silos, cosechero, facturas, compras, c_prov, ot, stock, camiones:cosecha, contratos, rollos, cierre, c_usu, c_uso, c_empl, c_acop, costos, insumos, labores, sociedad, c_camp:() => config('camp'), c_contr:() => config('contr'), c_campos:() => config('campos'), ...Object.fromEntries(Object.keys(DES).map(v => [v, enDes])) })[vista]();
+  const g = grupoDe(vista); if (SUB[g]) ULT[g] = vista; abS = secDe(vista); abG = g; if (vista === 'd_gan') abGN = GI?.s; verMenu(false); dibNav(); if (PC.matches) $('#nav [aria-current]')?.scrollIntoView({ block:'nearest' });
+  ({ ...Object.fromEntries(Object.keys(PR).map(v => [v, () => resultados(v)])), d_gan:verGan, plan:planif, silos, cosechero, facturas, compras, c_prov, ot, stock, camiones:cosecha, contratos, rollos, cierre, c_usu, c_uso, c_empl, c_acop, costos, insumos, labores, sociedad, c_camp:() => config('camp'), c_contr:() => config('contr'), c_campos:() => config('campos'), ...Object.fromEntries(Object.keys(DES).map(v => [v, enDes])) })[vista]();
 }
 const falta = n => n ? `<span class="k f1">${n === 1 ? 'Falta 1 precio' : `Faltan ${n} precios`}</span>` : '';
 const precioDe = x => x.tipo === 'labor' ? 'l' + x.detalle + '|' + D.lab.find(y => y.id === x.renglon_id)?.contratista + '|' + (x.socio_id ?? '') : x.detalle + '|' + (x.socio_id ?? '');
@@ -1367,8 +1387,8 @@ function formularios(base, texto, datos, hist, nombre, volver) {
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = '¿Seguro? Tocá de nuevo'; return } b.disabled = true; try { await borrar(b.dataset.del, b.dataset.id); await (b.dataset.del === 'tarifas' ? refrescarLab() : refrescarIns()); volver(); aviso1('Precio borrado.') } catch (x) { volver(x.message) } });
 }
 // las actividades solo se abren o se cierran; en la computadora, al abrir una opción se entra a la última pantalla usada
-$('#nav').onclick = e => { const { s, g, v } = e.target.closest('button')?.dataset || {}; if (s) { abS = abS === s ? null : s; return dibNav() } if (g && (abG === g || !PC.matches)) { abG = abG === g ? null : g; return dibNav() } if (g || v) irA(g || v) };
-const irV = async v => { if (v === 'd_gan') { location.href = 'ganaderia/'; return } if (SUB[v]) v = subDe(v).some(x => x[0] === ULT[v]) ? ULT[v] : subDe(v)[0][0]; vista = v; F.ot = null; F.ver = 'faltan'; F.q = ''; F.nuevo = null;
+$('#nav').onclick = e => { const { s, g, v, gs, gi } = e.target.closest('button')?.dataset || {}; if (gs) { abGN = abGN === gs ? null : gs; return dibNav() } if (gi) { const [a, n] = gi.split('|'); return irGan(a, +n) } if (s) { abS = abS === s ? null : s; return dibNav() } if (g && (abG === g || !PC.matches)) { abG = abG === g ? null : g; return dibNav() } if (g || v) irA(g || v) };
+const irV = async v => { if (SUB[v]) v = subDe(v).some(x => x[0] === ULT[v]) ? ULT[v] : subDe(v)[0][0]; vista = v; F.ot = null; F.ver = 'faltan'; F.q = ''; F.nuevo = null;
   if (['costos', 'sociedad', 'camiones', 'plan', 'facturas', 'compras'].includes(v) && D.viejo) { m.innerHTML = '<p class="s">Recalculando los costos…</p>'; try { await refrescar() } catch (x) { m.innerHTML = `<div class="msg e">${esc(x.message)}</div>`; return } if (vista !== v) return }
   pintar(); scrollTo(0, 0) };
 // todo formulario que se despliega lleva «Cancelar»: vuelve a lo que estaba guardado y se cierra

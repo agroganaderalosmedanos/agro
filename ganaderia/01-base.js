@@ -2,7 +2,7 @@
 // Directorio para poder identificar, al comparar dos informes viejos, con qué
 // versión del sistema se generó cada uno (la lógica de cálculo puede cambiar
 // entre versiones aunque los datos de Sheets sean los mismos).
-const APP_VERSION = 'Ganadería versión 6';
+const APP_VERSION = 'Ganadería versión ' + GAN_VERSION;
 
 window.S = {
   apiUrl: 'base', apiToken: 'base', // la conexión está en 00-datos.js

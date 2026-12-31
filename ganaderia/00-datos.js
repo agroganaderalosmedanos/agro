@@ -34,7 +34,7 @@ window.GAN = (function () {
     ses = { a: j.access_token, r: j.refresh_token, v: Date.now() + (j.expires_in - 60) * 1000 };
     mem.set('agro_ses', JSON.stringify(ses));
   }
-  function salir() { ses = null; mem.set('agro_ses', null); location.reload(); }
+  function salir() { ses = null; mem.set('agro_ses', null); parent.ganSalio(); } // n13 -- pide entrar de nuevo en Sistema Agro
   let renovando = null;
   async function api(ruta, cuerpo, extra) {
     if (!ses) throw new Error('Hay que entrar de nuevo.');
@@ -158,7 +158,7 @@ window.GAN = (function () {
         if (e instanceof ErrRed) throw new Error('Se cortó la conexión y no sé si quedó grabado. Cuando vuelva internet, fijate antes de cargarlo de nuevo.');
         throw e;
       }
-      if (g.ok) { version = g.version; return r; }
+      if (g.ok) { version = g.version; parent.ganGrabo = true; return r; }
       volver(); await espera(Math.random() * 80 * intento); await sincronizar(true); // otra persona grabó en el medio: se recalcula con lo nuevo
     }
     throw new Error('Hay otra persona grabando. Probá de nuevo en unos segundos.');

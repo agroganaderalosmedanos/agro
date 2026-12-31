@@ -287,3 +287,15 @@ details.dash-det:not([open]){padding-bottom:12px}
   .sidebar-footer { border-top-color: #2c3d30; color: #a9baac; }
 }
 @media screen and (max-width: 860px) { .sidebar { width: 84vw; max-width: 330px; left: -340px; } .sidebar .nav-item { min-height: 44px; } }
+
+/* ===== versión 13: adentro de Sistema Agro, que pone el menú y el encabezado ===== */
+.sidebar, #gan-fondo, .mobile-menu-btn { display: none !important; }
+.app-shell { display: block; }
+html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+:root { --serif: system-ui, "Segoe UI", Roboto, sans-serif; --sans: system-ui, "Segoe UI", Roboto, sans-serif; }
+.topbar { position: static; border-bottom: 0; padding: 18px 24px 0; }
+.topbar h1 { font-size: 24px; line-height: 1.2; letter-spacing: 0; }
+.topbar .topbar-sub { font-size: 15px; }
+.content { padding: 16px 24px 60px; }
+.panel { border-radius: 8px; box-shadow: none; }
+@media screen and (max-width: 860px) { .topbar { padding: 14px 14px 0; } .content { padding: 12px 10px 60px; } }
