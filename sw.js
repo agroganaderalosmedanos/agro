@@ -1,5 +1,5 @@
-// Solo sirve para las páginas que andan sin señal: contar/ y campo/. No guarda ni toca ninguna otra pantalla del sistema.
-const C = 'agro-contar', SIN = ['contar/', 'campo/'], url = p => new URL(p, self.registration.scope).href, RAIZ = new URL('./', self.registration.scope).pathname;
+// Solo sirve para las páginas que andan sin señal: contar/, campo/ y camion/. No guarda ni toca ninguna otra pantalla del sistema.
+const C = 'agro-contar', SIN = ['contar/', 'campo/', 'camion/'], url = p => new URL(p, self.registration.scope).href, RAIZ = new URL('./', self.registration.scope).pathname;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 const guardada = p => caches.open(C).then(c => c.match(url(p)));

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Camiones de cosecha</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="Camiones">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%231f5a2a%27/%3E%3Cpath d=%27M12 20V9M12 12C7 12 5 9 5 5c5 0 7 3 7 7zM12 10c0-4 3-6 7-6 0 4-3 6-7 6z%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%271.8%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a12);--ink:light-dark(#16241a,#eaf2ea);--soft:light-dark(#56665a,#a9baac);--line:light-dark(#d8e0d8,#2c3d30);--field:light-dark(#f2f6f0,#18271c);--green:#1f5a2a;--viva:light-dark(#2c7437,#62b56c);--ti:light-dark(#7d6428,#cbb06c);--sun:#f6b91f;--cost:light-dark(#b0451f,#e98a66)}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=oscuro]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1{font-size:25px;line-height:1.15;margin:18px 0 12px;color:var(--ti);text-wrap:balance}h2{font-size:18px;margin:26px 0 6px;color:var(--ti)}
+p{margin:8px 0}.s{color:var(--soft);font-size:15px}
+.w{width:min(640px,100%);margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--green);color:#fff}header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px}header b{font-size:20px}header button{background:none;border:1px solid #fff;color:#fff;border-radius:8px;min-height:44px;padding:0 12px}
+#se{background:var(--sun);color:#2b2000;text-align:center;font-weight:600;padding:6px}
+</style>
+<header><div class="w"><b>Camiones de cosecha</b></div></header>
+<div id="se" role="status" hidden>Sin señal: todo queda guardado en el teléfono</div>
+<style>
+main{padding-bottom:110px!important}
+.g{display:grid;gap:10px}.g.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g button{min-height:64px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);text-align:left;font-weight:600;font-size:18px;line-height:1.2}.g button small{display:block;font-weight:400;font-size:15px;color:var(--soft);margin-top:3px}
+.g button:hover{border-color:var(--viva)}.g button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}.g button[aria-pressed=true] small{color:#dfeee0}
+.pa{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 0}.pa button{border:0;border-radius:8px;background:var(--field);min-height:44px;padding:0 12px;font-size:15px}.pa button b{color:var(--viva)}
+.num{display:grid;grid-template-columns:72px minmax(0,1fr) 72px;gap:10px;margin:14px 0 6px}.num button,.num input{min-height:72px;border-radius:10px;border:1px solid var(--soft);background:var(--bg);text-align:center;font-size:32px;font-weight:650;width:100%}.num button{background:var(--field)}.num.solo{grid-template-columns:minmax(0,1fr)}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.ch button{min-height:46px;padding:0 16px;border-radius:23px;border:1px solid var(--soft);background:none}.ch [aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.b{min-height:58px;width:100%;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:650;font-size:19px;margin-top:20px}.b.l{background:none;color:var(--ink);border:1px solid var(--soft);font-weight:500;margin-top:10px;min-height:50px;font-size:17px}
+.q{display:inline-flex;align-items:center;border:0;background:none;text-decoration:underline;color:var(--cost);min-height:44px;padding:0 6px}
+.msg{background:var(--field);border-radius:10px;padding:12px 14px;margin:12px 0}.oj{box-shadow:inset 4px 0 0 var(--sun)}
+input[type=text],input[type=date]{width:100%;min-height:50px;border:1px solid var(--soft);border-radius:10px;background:var(--bg);padding:0 12px}
+label{display:block;color:var(--soft);font-size:15px;margin-top:14px}label input{margin-top:4px;color:var(--ink);font-size:17px}label.ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:17px}label.ck input{width:24px;height:24px;margin:0;accent-color:var(--viva)}
+.lo{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:10px 0}.lo button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-weight:600;padding:0 4px}.lo [aria-pressed=true]{background:var(--green);color:#fff}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.it b{font-size:18px}.it .ac{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.it .ok{background:var(--green);color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 18px;font-weight:600}
+.pie{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0;z-index:3}.pie .w{display:flex;justify-content:space-between;align-items:center;gap:12px}.pie .b{width:auto;margin:0;padding:0 20px;min-height:50px;font-size:17px}
+.k{font-size:14px;font-weight:600;color:var(--viva)}
+.le{border-radius:10px;padding:14px 16px;margin:16px 0;background:var(--field)}.le b{display:block;font-size:24px;line-height:1.2}.le.ni{background:var(--sun);color:#2b2000}.le .s{color:inherit}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:10px 0 4px}.bar i{background:var(--viva)}.bar i+i{background:var(--sun)}
+.to{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.to div{border-top:1px solid var(--line);padding-top:8px}.to b{display:block;font-size:24px}
+</style>
+<main class="w" id="m" aria-live="polite"></main>
+<div class="pie" id="pie" hidden><div class="w"><span id="cu"></span><button class="b" id="ve">Ver y enviar</button></div></div>
+<script>
+'use strict';
+{
+const $ = s => document.querySelector(s), m = $('#m'), nq = x => new Intl.NumberFormat('es-AR', { maximumFractionDigits:1 }).format(x), n0 = x => nq(Math.round(x));
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE') }, fe = f => f === dia(0) ? 'Hoy' : f === dia(-1) ? 'Ayer' : f.split('-').reverse().slice(0, 2).map(Number).join('/');
+// ---------- la base: baja lo que hace falta para cargar y sube los camiones ----------
+const RAIZ = location.pathname.replace(/index\.html$/, '').replace(/camion\/$/, ''), BASE = 'https://ogklbhjvwtzdiwhgxedq.supabase.co';
+const mem = { get:k => { try { return localStorage.getItem('agro_' + k) } catch { return null } }, set:(k, v) => { try { v == null ? localStorage.removeItem('agro_' + k) : localStorage.setItem('agro_' + k, v); return true } catch { return false } } };
+const js = k => { try { return JSON.parse(mem.get(k)) } catch { return null } };
+{ const t = mem.get('tema'); if (t) document.documentElement.dataset.tema = t }
+class SinRed extends Error {} class SinEntrar extends Error {}
+async function pedir(ruta, o) { let x; const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); try { x = await fetch(BASE + ruta, { ...o, signal:c.signal }) } catch { throw new SinRed('No hay conexión.') } finally { clearTimeout(t) } let j = null; try { j = await x.json() } catch {} if (x.status >= 502) throw new SinRed('La base no respondió.'); return { x, j } }
+let renueva = null;
+async function sesion() {
+  let s = js('ses'); const clave = mem.get('clave'); if (!s || !clave) throw new SinEntrar('Hay que entrar al sistema.');
+  if (Date.now() > s.v) { const { x, j } = await pedir('/auth/v1/token?grant_type=refresh_token', { method:'POST', headers:{ apikey:clave, 'Content-Type':'application/json' }, body:JSON.stringify({ refresh_token:s.r }) }); const y = js('ses');
+    if (x.ok) { s = { a:j.access_token, r:j.refresh_token, v:Date.now() + (j.expires_in - 60) * 1000 }; mem.set('ses', JSON.stringify(s)) } else if (y && y.r !== s.r && y.v > Date.now()) s = y; else throw new SinEntrar('La sesión venció. Hay que entrar de nuevo.') }
+  return { apikey:clave, Authorization:'Bearer ' + s.a, 'Content-Type':'application/json' } }
+async function api(ruta, d, h) { renueva ??= sesion().finally(() => renueva = null); const headers = await renueva, { x, j } = await pedir('/rest/v1/' + ruta, { headers:{ ...headers, ...h }, ...(d ? { method:'POST', body:JSON.stringify(d) } : {}) });
+  if (x.status === 401) throw new SinEntrar('La sesión venció. Hay que entrar de nuevo.'); if (!x.ok) throw new Error(['PGRST202', '42703', 'PGRST204'].includes(j?.code) ? 'Falta correr el Paso 46 en Supabase.' : j?.message || 'La base no respondió bien.'); return j }
+async function lista(ruta) { const o = []; for (let d = 0;; d += 1000) { const p = await api(ruta, null, { Range:`${d}-${d + 999}`, 'Range-Unit':'items' }); o.push(...p); if (p.length < 1000) return o } }
+let D = js('camion_datos'), Dn = null; // Dn: lo recién bajado, que se usa al terminar lo que se está cargando
+let S = { cu:'', ca:'', us:[], tel:[], n:1, ul:{}, ...js('camion_tel') }, sen = navigator.onLine, enviando = false, prob = '', entrar = false, E = null, paso = 'ini', aviso = '', L = {}, C = {}, SUF = {};
+const graba = () => { if (mem.set('camion_tel', JSON.stringify(S))) return true; alert('El teléfono no pudo guardar lo que cargaste. Anotalo en papel y liberá espacio en el teléfono.'); return false };
+// ---------- a quién le toca: son las mismas cuentas que la pantalla Camiones del sistema ----------
+const socio = id => id ? (D.socios.find(s => s.id === id)?.nombre || 'Socio') : nomEmp(), nomEmp = () => D.emp.nombre.replace(/^Agroganadera\s+/i, '');
+const suma = (a, f) => a.reduce((t, x) => t + (+f(x) || 0), 0);
+const grupo = (a, f) => a.reduce((g, x) => { (g[f(x)] ??= []).push(x); return g }, {});
+function sembradas(l) {
+  const o = new Set(l.det.filter(x => x.rubro === 'Semillas' && (l.cultivo === 'Centeno' || !/centeno/i.test(x.detalle))).map(x => x.orden_id)), ha = suma(l.det.filter(x => x.tipo === 'labor' && o.has(x.orden_id)), x => x.cantidad);
+  return ha ? Math.min(ha, +l.hectareas) : +l.hectareas;
+}
+const parteDe = (P, co, d) => { const v = P.map((p, i) => (co.includes('insumos') ? +p.insumos : 0) + (co.includes('labores') ? +p.labores : 0) + (co.includes('dinero') ? (i ? d : -d) : 0)), t = suma(v, x => x); return t > 0 ? v.map(x => x / t * 100) : null };
+const reparto = (kg, ha, t, R) => { const pide = t.modo === 'porcentaje' ? kg * t.valor / 100 : t.modo === 'nada' ? 0 : t.valor * ha, ti = Math.min(pide, kg); return { falta:pide > kg, ti, k:R.map((p, i) => (i === (t.de ? 1 : 0) ? ti : 0) + (kg - ti) * p / 100) } };
+function cuentas(a) {
+  const S = D.soc, U = Object.fromEntries(S.usos.map(u => [u.id, u])), P = S.ap.filter(x => x.asociacion_id === a.id).sort((x, y) => (x.socio_id ?? 0) - (y.socio_id ?? 0)), C = D.cos.filter(x => x.asociacion_id === a.id);
+  const lotes = D.lotes.filter(l => U[l.uso_id]?.asociacion_id === a.id && +l.hectareas).map(l => ({ ...l, det:C.filter(x => x.uso_id === l.uso_id) })).map(l => ({ ...l, sem:sembradas(l) }));
+  const ordL = (x, y) => x.lote.localeCompare(y.lote, 'es', { numeric:true });
+  // un grupo por campo y cultivo, y aparte cada lote que tiene su propio arreglo por la tierra (q)
+  const G = Object.values(grupo(lotes, l => l.campo + '|' + l.cultivo)).flatMap(ls => { const u0 = U[ls[0].uso_id], ca = u0.lotes.campo_id, cu = u0.cultivo_id, ids = ca + '|' + cu, tt = S.tie.filter(t => t.asociacion_id === a.id && t.campo_id === ca && t.cultivo_id === cu);
+    const ql = Object.values(grupo(ls, l => U[l.uso_id].lote_id)).map(xs => { const id = U[xs[0].uso_id].lote_id; return { id, usos:xs.map(l => l.uso_id), lote:xs[0].lote, ha:suma(xs, l => l.sem), t:tt.find(t => t.lote_id === id) } }).sort(ordL), b = { campo:ls[0].campo, cultivo:ls[0].cultivo }, sin = ql.filter(q => !q.t);
+    return [{ ...b, ids, ql, sin, usos:sin.flatMap(q => q.usos), ha:suma(sin, q => q.ha), t:tt.find(t => !t.lote_id) }, ...ql.filter(q => q.t).map(q => ({ ...b, ids:ids + '|' + q.id, q, usos:q.usos, ha:q.ha, t:q.t }))] }).sort((x, y) => x.campo.localeCompare(y.campo) || x.cultivo.localeCompare(y.cultivo) || !!x.q - !!y.q || (x.q ? ordL(x.q, y.q) : 0));
+  const hay = 'conceptos' in a, so = socio(S.asoc.find(x => x.asociacion_id === a.id)?.socio_id), gral = a.tierra_modo ? { modo:a.tierra_modo, valor:+a.tierra_valor || 0, de:a.tierra_de_socio } : null, fijo = a.resto_pct_titular == null ? null : +a.resto_pct_titular, propias = S.tie.filter(t => t.asociacion_id === a.id).sort((x, y) => !!x.lote_id - !!y.lote_id);
+  G.forEach(g => { g.c = g.t ? { modo:g.t.modo, valor:+g.t.valor, de:g.t.de_socio } : gral });
+  const din0 = S.din.filter(x => x.asociacion_id === a.id); let RR; RR = fijo != null ? [fijo, 100 - fijo] : a.conceptos ? parteDe(P, a.conceptos, suma(din0, x => x.importe_usd)) || P.map(() => null) : P.map(p => p.pct_real == null ? null : +p.pct_real); const sinG = RR.some(x => x == null);
+  return { P, lotes, G, hay, so, gral, fijo, propias, RR, sinG };
+}
+const granoDe = c => c.split(' ')[0].replace('Maiz', 'Maíz');
+function saldos() {
+  const S = D.soc, R = [];
+  for (const a of S.as) { const x = cuentas(a);
+    for (const [cultivo, gs] of Object.entries(grupo(x.G, g => granoDe(g.cultivo)))) {
+      const de = new Map(gs.flatMap(g => g.usos.map(u => [u, g]))), kg = new Map(gs.map(g => [g, 0])), saco = [0, 0]; let ult = null;
+      for (const c of D.cam) for (const k of c.camion_cargas) { const g = de.get(k.uso_id); if (!g) continue; kg.set(g, kg.get(g) + +k.kilos); saco[c.socio_id ? 1 : 0] += +k.kilos; ult ??= g }
+      const falta = x.sinG ? 'aportes' : gs.some(g => g.usos.length && !g.c) ? 'trato' : null;
+      const toca = (gx, mas = 0) => gs.filter(g => g.usos.length).reduce((t, g) => { const y = reparto(kg.get(g) + (g === gx ? mas : 0), g.ha, g.c, x.RR).k; return [t[0] + y[0], t[1] + y[1]] }, [0, 0]);
+      const z = { RR:x.RR, id:a.id + '|' + cultivo, a, cultivo, so:x.so, gs:gs.filter(g => g.usos.length), kg, saco, total:saco[0] + saco[1], falta, fijo:x.fijo != null, ult };
+      if (!falta) { z.toca = toca(); z.dif = z.toca.map((t, i) => t - saco[i]);
+        // con cuántos kilos el próximo camión deja la cuenta en cero, saliendo de g
+        z.prox = g => { if (Math.abs(z.dif[1]) < 1) return null; const i = z.dif[1] > 0 ? 1 : 0, f = v => toca(g, v)[i] - saco[i] - v; let lo = 0, hi = 1e7; if (f(hi) > 0) return { i, kg:null }; while (hi - lo > .5) { const c = (lo + hi) / 2; f(c) > 0 ? lo = c : hi = c } return { i, kg:Math.round(hi) } } }
+      R.push(z) } }
+  return R;
+}
+// ---------- nombres cortos, como se dicen en el campo ----------
+const cultivo = c => c.replace(/^Maiz Tard[ií]o/i, 'Maíz tardío').replace(/^Maiz 1°?/i, 'Maíz temprano').replace(/^Maiz/, 'Maíz');
+const crudo = n => n.replace(/^Lote /, ''), lote = l => { const s = SUF[l.campo]; return s ? crudo(l.lote).slice(0, -s.length) : crudo(l.lote) };
+function arma() { if (!D) return; L = {}; C = {}; SUF = {}; const T = Object.fromEntries(D.soc.usos.map(u => [u.id, u]));
+  D.lotes.filter(l => l.destino === 'agricultura' && +l.hectareas && T[l.uso_id]).forEach(l => { const u = T[l.uso_id]; L[l.uso_id] = { ...l, as:u.asociacion_id, fin:u.cosecha_terminada, cid:u.lotes.campo_id }; ((C[cultivo(l.cultivo)] ||= {})[l.campo] ||= []).push(L[l.uso_id]) });
+  Object.entries(grupo(Object.values(L), l => l.campo)).forEach(([c, xs]) => { const s = new Set(xs.map(l => crudo(l.lote).match(/ \S+$/)?.[0] || '')); if (s.size === 1) SUF[c] = [...s][0] });
+  Object.values(C).forEach(x => Object.values(x).forEach(ls => ls.sort((a, b) => !!a.fin - !!b.fin || a.lote.localeCompare(b.lote, 'es', { numeric:true }))));
+  if (!C[S.cu]) S.cu = S.ca = ''; if (!C[S.cu]?.[S.ca]) S.ca = ''; S.us = S.us.filter(u => C[S.cu]?.[S.ca]?.some(l => l.uso_id === u)) }
+const suma2 = xs => suma(xs, x => x.kg), ha = us => suma(us, u => L[u]?.hectareas), asoc = us => L[us[0]]?.as || null, soDe = us => D.soc.asoc.find(x => x.asociacion_id === asoc(us))?.socio_id || null;
+// los kilos de un camión que juntó de varios lotes se reparten por hectárea; lo que sobra del redondeo va al último
+const cargas = x => { if (x.cg && x !== E) return x.cg; const t = ha(x.us); let q = x.kg; return x.us.map((u, i) => { const k = i === x.us.length - 1 ? q : Math.round(x.kg * L[u].hectareas / t); q -= k; return { uso_id:u, kilos:k } }) };
+// los de la base, con la misma forma que los del teléfono
+const deBase = c => ({ id:'b' + c.id, clave:c.clave, f:c.fecha, us:c.camion_cargas.map(k => k.uso_id), kg:suma(c.camion_cargas, k => k.kilos), so:c.socio_id, des:c.destino, ac:c.comprador_id, lu:c.lugar_id, bol:c.bolson, bc:c.bolson_campo_id, ch:c.hacienda_campo_id, cp:c.carta_porte || '', hu:c.humedad ? nq(c.humedad) : '', no:c.detalle || '' });
+const base = () => D.camiones.map(deBase), otros = () => S.tel.filter(x => x.id !== E?.id && x.camp === D.camp.id), todos = () => [...otros().reverse(), ...base()];
+function cuenta(us) { if (!asoc(us)) return null; D.cam = [...otros().reverse().map(x => ({ fecha:x.f, socio_id:x.so, camion_cargas:cargas(x) })), ...D.camiones]; const z = saldos().find(z => z.gs.some(g => g.usos.includes(us[0]))); if (!z) return null; const g = z.gs.find(g => g.usos.includes(us[0])); return { z, g, p:z.falta || !z.total ? null : z.prox(g) } }
+const acN = x => x.acn || D.acop.find(a => a.id === x.ac)?.nombre || '', luN = x => x.lun || D.lug.find(a => a.id === x.lu)?.nombre || '', caN = id => D.campos.find(c => c.id === id)?.n || '';
+const lotes = us => { const l = us.map(u => L[u]).filter(Boolean); return l.length ? `${l.length > 1 ? 'Lotes' : 'Lote'} ${l.map(lote).join(' + ')}, ${[...new Set(l.map(x => x.campo))].join(' y ')}` : 'Un lote' }, elLote = us => lotes(us).replace(/^L/, 'l'), cul = us => cultivo(L[us[0]]?.cultivo || '');
+const dest = x => x.so ? `Se lo llevó ${socio(x.so)}` : x.des === 'acopio' ? `A ${acN(x)}${luN(x) ? ', ' + luN(x) : ''}` : x.des === 'bolson' ? `Al bolsón ${x.bol || 'sin número'}${caN(x.bc) ? ' de ' + caN(x.bc) : ''}` : x.des === 'hacienda' ? `Para la hacienda${caN(x.ch) ? ', en ' + caN(x.ch) : ''}` : 'Otro destino';
+const ficha = x => `<b>${nq(x.kg)} kg de ${esc(cul(x.us).toLowerCase())}</b><span class="s">${fe(x.f)}</span><span>${esc(lotes(x.us))}</span><span class="s" style="grid-column:1/-1">${esc([asoc(x.us) && !x.so && 'De ' + nomEmp(), dest(x), x.cp && 'Carta de porte ' + x.cp, x.hu && 'Humedad ' + x.hu + '%', x.no].filter(Boolean).join(' · '))}</span>`;
+function ir(p) { paso = p; if (p !== 'cam') { E = null; usar() } dib(); scrollTo(0, 0) }
+const bt = (k, v, t, on) => `<button data-p="${k}" data-x="${esc(v)}" aria-pressed="${!!on}">${t}</button>`, chips = (k, l, v) => `<div class="ch">${l.map(([x, t]) => bt(k, x, esc(t), String(v ?? '') === String(x))).join('')}</div>`;
+const DES = [['acopio','Acopio'],['bolson','Bolsón'],['hacienda','Hacienda'],['otro','Otro']];
+function leToca(us) { const q = cuenta(us); if (!q) return ''; const { z, g, p } = q, N = p?.i === 1, so = esc(z.so);
+  if (z.falta) return `<p class="msg oj">Este lote es en sociedad con ${so}, pero ${z.falta === 'trato' ? 'falta cargar el trato' : 'todavía no hay aportes cargados'}: no se puede decir a quién le toca.</p>`;
+  const po = z.total ? z.toca[1] / z.total * 100 : reparto(100, 1, g.c, z.RR).k[1];
+  return `<div class="le ${N ? 'ni' : ''}"><span class="s">El próximo camión le toca a</span><b>${!z.total || !p ? 'Cualquiera de los dos' : N ? so : esc(nomEmp())}</b>${z.total ? `<span class="s">${!p ? 'Están a mano.' : !p.kg ? 'Hasta que la cuenta se empareje.' : p.kg > 35000 ? `Y los que siguen, hasta juntar ${n0(p.kg)} kg.` : `Con ${n0(p.kg)} kg quedan a mano.`}</span><div class="bar"><i style="width:${z.saco[0] / z.total * 100}%"></i><i style="width:${z.saco[1] / z.total * 100}%;${N ? 'background:#2b2000' : ''}"></i></div><span class="s">${so} lleva ${nq(z.saco[1] / z.total * 100)}%, le corresponde ${nq(po)}%</span>` : `<span class="s">Todavía no salió ningún camión de ${esc(z.cultivo.toLowerCase())}. ${g.c.modo === 'kilos_por_ha' ? '' : `A ${so} le corresponde ${nq(po)}%.`}</span>`}</div>` }
+const num = t => +String(t).trim().replace(/\./g, '').replace(',', '.') || 0, hum = t => { const v = parseFloat(String(t).replace(',', '.')); return v > 0 && v < 60 ? v : null };
+const cpN = t => String(t || '').trim(), repe = () => cpN(E.cp) && todos().find(x => x.cp === cpN(E.cp) && (x.so || 0) === (E.so || 0));
+const sigue = () => { const T = todos().filter(x => (x.so || 0) === (E.so || 0)), u = T.find(x => /^\d+$/.test(x.cp)); if (!u) return ''; const ya = new Set(T.map(x => x.cp)); let n = +u.cp + 1; while (ya.has(String(n))) n++; return String(n) };
+const V = {
+  cu: () => `<h1>¿Qué se cosecha?</h1><div class="g">${Object.keys(C).sort().map(c => bt('cu', c, esc(c), S.cu === c)).join('')}</div>`,
+  ca: () => `<div class="pa"><button data-ir="cu"><b>${esc(S.cu)}</b> cambiar</button></div><h1>¿En qué campo?</h1><div class="g">${Object.keys(C[S.cu]).sort().map(c => { const s = soDe([C[S.cu][c][0].uso_id]); return bt('ca', c, `${esc(c)}${s ? `<small>En sociedad con ${esc(socio(s))}</small>` : ''}`, S.ca === c) }).join('')}</div>`,
+  lo: () => `<div class="pa"><button data-ir="cu"><b>${esc(S.cu)}</b> cambiar</button><button data-ir="ca"><b>${esc(S.ca)}</b> cambiar</button></div><h1>¿De qué lote sale?</h1><p class="s">Si el camión junta de más de uno, marcalos todos.</p><div class="g dos">${C[S.cu][S.ca].map(l => bt('lo', l.uso_id, `Lote ${esc(lote(l))}<small>${nq(l.hectareas)} ha${l.fin ? ', cosecha terminada' : ''}</small>`, S.us.includes(l.uso_id))).join('')}</div><button class="b" id="lk" ${S.us.length ? '' : 'disabled style="opacity:.5"'}>Listo</button>`,
+  ini: () => { const T = todos(), H = T.filter(x => x.f === dia(0)), h = ha(S.us), kl = suma(T.flatMap(x => String(x.id)[0] === 'b' ? D.camiones.find(c => 'b' + c.id === x.id).camion_cargas : cargas(x)).filter(k => S.us.includes(k.uso_id)), k => k.kilos); return `${aviso ? `<p class="msg" style="margin-top:16px"><b>${esc(aviso)}</b></p>` : ''}${prob ? `<p class="msg oj">${esc(prob)}</p>` : ''}<h1>${esc(S.cu)}, ${esc(elLote(S.us))}</h1><div class="pa" style="margin:0"><button data-ir="lo">Cambiar de lote</button><button data-ir="cu">Cambiar de cultivo</button></div>${leToca(S.us)}<button class="b" id="nu">Cargar un camión</button>
+    <div class="to"><div><span class="s">Hoy, en total</span><b>${H.length} ${H.length === 1 ? 'camión' : 'camiones'}</b><span class="s">${nq(suma2(H))} kg</span></div><div><span class="s">${S.us.length > 1 ? 'Estos lotes' : 'Este lote'}</span><b>${nq(kl)} kg</b><span class="s">${n0(kl / h)} kg por ha, en ${nq(h)} ha</span></div></div><button class="q" data-ir="lis" style="color:var(--viva)">Ver los camiones enviados</button><br><a class="q" style="color:var(--soft)" href="${RAIZ}#sistema">Ir al sistema</a>` },
+  cam: () => { const s = soDe(E.us), q = cuenta(E.us), N = !!E.so, sg = sigue(), am = q?.p ? q.p.i : -1;
+    return `<div class="pa"><button data-ir="ini"><b>${esc(cul(E.us))}, ${esc(elLote(E.us))}</b></button></div>${E.err ? `<p class="msg oj"><b>${esc(E.err)}</b></p>` : ''}
+    <h1>¿Cuántos kilos?</h1><div class="num solo"><input id="kg" type="text" inputmode="numeric" autocomplete="off" aria-label="Kilos" placeholder="0" value="${E.kg ? nq(E.kg) : ''}"></div><div id="ay"></div>
+    ${s ? `<h2>¿De quién es este camión?</h2><div class="g dos">${[['0', nomEmp()], [s, socio(s)]].map(([v, t], i) => bt('so', v, `${esc(t)}${am === i ? '<small>Le toca</small>' : ''}`, E.so != null && +E.so === +v)).join('')}</div>` : ''}
+    ${N ? '' : `<h2>¿A dónde va?</h2>${chips('des', DES, E.des)}${E.des === 'acopio' ? `<h2>¿A qué acopio?</h2>${chips('ac', [...D.acop.map(a => [a.id, a.nombre]), ['+', 'Otro']], E.ac)}${E.ac === '+' ? `<label>Nombre del acopio<input type="text" data-tx="acn" autocomplete="off" value="${esc(E.acn)}"></label>` : ''}<h2>¿A qué lugar?</h2>${chips('lu', [...D.lug.map(a => [a.id, a.nombre]), ['+', 'Otro']], E.lu)}${E.lu === '+' ? `<label>Nombre del lugar<input type="text" data-tx="lun" autocomplete="off" value="${esc(E.lun)}"></label>` : ''}` : ''}${E.des === 'hacienda' ? `<h2>¿A qué campo?</h2>${chips('ch', D.camposH.map(c => [c.id, c.n]), E.ch)}<p class="s">El rodeo lo pone Nacho: le va a aparecer en su teléfono.</p>` : ''}${E.des === 'bolson' ? `<h2>¿En qué campo está el bolsón?</h2>${chips('bc', D.campos.map(c => [c.id, c.n]), E.bc)}<label>Número de bolsón<input type="text" inputmode="numeric" data-tx="bol" autocomplete="off" value="${esc(E.bol)}"></label>` : ''}`}
+    ${N || ['acopio', 'otro'].includes(E.des) ? `<label>Carta de porte${E.des === 'acopio' && !N ? '' : ', si tiene'}<input data-tx="cp" type="text" inputmode="numeric" autocomplete="off" value="${esc(E.cp)}"></label>${sg && !E.cp ? `<div class="ch">${bt('cp', sg, sg + ', la que sigue')}</div>` : ''}<div id="rp"></div>` : ''}
+    <label>Humedad, si la sabés<input data-tx="hu" type="text" inputmode="decimal" autocomplete="off" value="${esc(E.hu)}"></label>
+    <h2>¿Cuándo?</h2><div class="ch">${[0, -1].map(n => bt('f', dia(n), n ? 'Ayer' : 'Hoy', E.f === dia(n))).join('')}<button data-ot aria-pressed="${E.f < dia(-1)}">${E.f < dia(-1) ? fe(E.f) : 'Otro día'}</button></div><input id="fd" type="date" aria-label="Fecha" max="${dia(0)}" value="${E.f}" hidden>
+    <label>Nota, si hace falta<input data-tx="no" type="text" autocomplete="off" value="${esc(E.no)}"></label><div id="fa" role="alert"></div><button class="b" id="gu">Guardar</button><button class="b l" data-ir="ini">Cancelar</button>` },
+  lis: () => { const Y = base().filter(x => x.us.some(u => L[u])).slice(0, S.verT ? 200 : 6); return `<h1>${S.tel.length ? 'Guardado en este teléfono' : 'No queda nada por enviar'}</h1>${prob ? `<p class="msg oj"><b>${esc(prob)}</b></p>` : ''}${S.tel.slice().reverse().map(x => `<div class="it">${ficha(x)}${x.err ? `<span class="msg oj" style="grid-column:1/-1;margin:6px 0"><b>No se grabó.</b> ${esc(x.err)}</span>` : ''}<div class="ac">${x.env ? '<span class="s">Se cortó al enviar: tocá Enviar para terminar.</span>' : `${x.us.every(u => L[u]) ? `<button class="q" data-ed="${x.id}">Corregir</button>` : ''}<button class="q" data-bo="${x.id}">Borrar</button>`}</div></div>`).join('')}
+    ${S.tel.length ? entrar ? `<p class="msg oj">Para enviarlos hay que entrar de nuevo al sistema. No se pierde nada.</p><a class="b" style="display:grid;place-items:center;text-decoration:none" href="${RAIZ}#camion">Entrar</a>` : sen ? `<button class="b" id="en" ${enviando ? 'disabled' : ''}>${enviando ? 'Enviando…' : 'Enviar'}</button><p class="s">Quedan grabados en el sistema.</p>` : '<p class="msg oj">Todavía no hay señal. No se pierde nada: se van juntando, y cuando tengas internet los enviás todos con un solo toque.</p>' : ''}<button class="b l" data-ir="ini">Volver</button>
+    ${Y.length ? `<h2>Ya en el sistema</h2><p class="s">Para corregir uno de estos, entrá al <a href="${RAIZ}#sistema" style="color:var(--viva)">sistema</a>, en Camiones.</p>${Y.map(x => `<div class="it">${ficha(x)}</div>`).join('')}${!S.verT && D.camiones.length > 6 ? '<button class="q" id="vt" style="color:var(--viva)">Ver todos</button>' : ''}` : ''}` } };
+function ayuda() { const a = $('#ay'); if (!a) return; a.innerHTML = E.kg && E.kg < 100 ? `<p class="msg oj">¿Son ${nq(E.kg)} kilos? <button class="q" id="mil">No, son ${nq(E.kg * 1000)}</button></p>` : E.kg > 45000 ? '<p class="msg oj">Es mucho para un camión: fijate que esté bien.</p>' : E.us.length > 1 && E.kg ? `<p class="s">Se reparten por hectárea: ${cargas(E).map(k => `lote ${esc(lote(L[k.uso_id]))}, ${nq(k.kilos)} kg`).join('; ')}.</p>` : ''; if ($('#mil')) $('#mil').onclick = () => { E.kg = Math.round(E.kg * 1000); dib() };
+  if ($('#rp')) $('#rp').innerHTML = repe() ? '<p class="msg oj">Esa carta de porte ya está cargada en otro camión.</p>' : '' }
+function dib() {
+  $('#se').hidden = sen;
+  if (!D) { $('#pie').hidden = true; m.innerHTML = entrar ? `<h1>Hay que entrar al sistema</h1><p>Entrás una vez, con tu correo y tu contraseña, y después anda sin señal.</p><a class="b" style="display:grid;place-items:center;text-decoration:none" href="${RAIZ}#camion">Entrar</a>` : `<h1>${prob ? 'No se pudo cargar' : sen ? 'Cargando los lotes…' : 'Falta abrirla una vez con señal'}</h1>${prob ? `<p class="msg oj">${esc(prob)}</p><button class="b" id="re">Reintentar</button>` : sen ? '' : '<p>La primera vez necesita internet para traer los lotes. Después anda sin señal.</p>'}`; return }
+  if (!Object.keys(C).length) { m.innerHTML = `<h1>No hay lotes para cosechar</h1><p>En la campaña ${esc(D.camp.nombre)} todavía no hay lotes con cultivo.</p>`; return }
+  if (paso !== 'lis' && paso !== 'cam') { if (!S.cu) paso = 'cu'; else if (!S.ca && paso !== 'cu') paso = 'ca'; else if (!S.us.length && !['cu', 'ca'].includes(paso)) paso = 'lo' } if (paso === 'cam' && !E) paso = 'ini';
+  $('#pie').hidden = !S.tel.length || paso !== 'ini'; $('#cu').innerHTML = `<b>${S.tel.length}</b> sin enviar`; m.innerHTML = V[paso](); ayuda();
+  const k = $('#kg'); if (k) { k.oninput = () => { $('#fa').innerHTML = ''; E.kg = Math.round(num(k.value) * 10) / 10; ayuda() }; k.onfocus = () => k.select() }
+  m.querySelectorAll('[data-tx]').forEach(i => i.oninput = () => { E[i.dataset.tx] = i.value.trim(); $('#fa').innerHTML = ''; if (i.dataset.tx === 'cp') ayuda() });
+  if ($('#fd')) $('#fd').onchange = e => { if (e.target.value && e.target.value <= dia(0)) { E.f = e.target.value; dib() } } }
+const clave = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+function guardar() { const s = soDe(E.us), N = !!E.so, r = repe(), f = !E.kg ? 'Faltan los kilos.' : E.kg < 1000 ? 'Son muy pocos kilos para un camión.' : s && E.so == null ? 'Falta decir de quién es el camión.' : r ? 'Esa carta de porte ya está cargada en otro camión.' : E.hu && !hum(E.hu) ? 'Revisá la humedad.' : N ? '' : !E.des ? 'Falta decir a dónde va.' : E.des === 'acopio' && !(E.ac === '+' ? E.acn : E.ac) ? 'Falta el acopio.' : E.des === 'acopio' && !(E.lu === '+' ? E.lun : E.lu) ? 'Falta el lugar.' : E.des === 'acopio' && !E.cp ? 'Falta la carta de porte.' : E.des === 'hacienda' && !E.ch ? 'Falta decir a qué campo va.' : E.des === 'bolson' && !E.bc ? 'Falta decir en qué campo está el bolsón.' : E.des === 'bolson' && !E.bol ? 'Falta el número de bolsón.' : ''; if (f) return $('#fa').innerHTML = `<p class="msg oj"><b>${f}</b></p>`;
+  const x = { ...E }; delete x.err; if (!(N || ['acopio', 'otro'].includes(x.des))) x.cp = ''; x.cg = cargas(E); if (N) x.des = 'otro'; if (x.ac !== '+') x.acn = ''; if (x.lu !== '+') x.lun = ''; const antes = S.tel, un = S.n, ul = S.ul;
+  if (x.id) S.tel = S.tel.map(y => y.id === x.id ? x : y); else { x.id = S.n++; x.clave = clave(); S.tel = [...S.tel, x]; if (!N) S.ul = { des:x.des, ac:x.ac === '+' ? '' : x.ac, lu:x.lu === '+' ? '' : x.lu, bc:x.bc, bol:x.bol, ch:x.ch } }
+  if (!graba()) { S.tel = antes; S.n = un; S.ul = ul; return } aviso = `Guardado: ${nq(x.kg)} kg${s ? `, de ${socio(x.so)}` : ''}.`; ir(E.vol || 'ini') }
+m.onclick = e => { const b = e.target.closest('button'); if (!b) return; const y = b.dataset;
+  if (y.ir) { if (y.ir !== 'ini') aviso = ''; return ir(y.ir) } if (b.id === 're') return bajar();
+  if (y.p === 'cu') { if (S.cu !== y.x) { S.cu = y.x; S.ca = ''; S.us = [] } graba(); return ir('ca') } if (y.p === 'ca') { if (S.ca !== y.x) { S.ca = y.x; S.us = [] } graba(); return ir('lo') }
+  if (y.p === 'lo') { const u = +y.x; S.us = S.us.includes(u) ? S.us.filter(l => l !== u) : [...S.us.filter(l => L[l].as === L[u].as), u]; graba(); return dib() } // lo de la sociedad no se mezcla con lo propio
+  if (y.p) { E[y.p] = ['so', 'bc', 'ch'].includes(y.p) || ['ac', 'lu'].includes(y.p) && y.x !== '+' ? +y.x : y.x; if (y.p === 'so') E.cp = ''; return dib() } if (b.id === 'lk') return ir('ini');
+  if (b.id === 'nu') { const u = S.ul; aviso = ''; E = { id:0, camp:D.camp.id, f:dia(0), us:[...S.us], kg:0, so:soDe(S.us) ? null : 0, des:u.des || '', ac:u.ac || '', acn:'', lu:u.lu || '', lun:'', bc:u.bc || '', bol:u.bol || '', ch:u.ch || '', cp:'', hu:'', no:'' }; paso = 'cam'; dib(); scrollTo(0, 0); return $('#kg').focus() }
+  if ('ot' in y) { $('#fd').hidden = false; return $('#fd').focus() } if (b.id === 'gu') return guardar(); if (y.ed) { E = { ...S.tel.find(x => x.id === +y.ed) }; paso = 'cam'; dib(); return scrollTo(0, 0) }
+  if (y.bo) { if (!y.si) { y.si = 1; b.textContent = 'Tocá de nuevo para borrarlo'; return } const a = S.tel; S.tel = a.filter(x => x.id !== +y.bo); if (!graba()) S.tel = a; return dib() }
+  if (b.id === 'en') return enviar(); if (b.id === 'vt') { S.verT = 1; dib(); delete S.verT } };
+$('#ve').onclick = () => { aviso = ''; ir('lis') };
+// ---------- bajar y enviar ----------
+const usar = () => { if (Dn) { D = Dn; Dn = null; mem.set('camion_datos', JSON.stringify(D)); arma(); const Y = new Set(D.camiones.map(c => c.clave).filter(Boolean)); if (S.tel.some(x => Y.has(x.clave))) { S.tel = S.tel.filter(x => !Y.has(x.clave)); graba() } } };
+let bajando = false;
+async function bajar() { if (bajando || enviando) return; bajando = true; prob = ''; if (!D) dib();
+  try { const [emp] = await api('empresas?select=id,nombre&order=id'); if (!emp) throw new SinEntrar('Hay que entrar al sistema.'); const e = `empresa_id=eq.${emp.id}`, camps = await api(`campanas?${e}&tipo=eq.agricola&order=inicio.desc`), en = f => camps.find(c => c.inicio <= f && c.fin >= f);
+    // el maíz tardío se termina de cosechar cuando ya empezó la campaña nueva: hasta fines de octubre sigue la anterior
+    const v = en(dia(-120)), camp = v?.estado === 'abierta' ? v : en(dia(0)) || camps[0]; if (!camp) throw new Error('Todavía no hay una campaña agrícola.'); const q = `campana_id=eq.${camp.id}`;
+    const [so, lotes, as, tie, din, usos, asoc, acop, lug, camiones, cos, camposH] = await Promise.all([api(`socios?${e}&select=id,nombre`), lista(`v_costo_lotes?${q}&select=uso_id,campo,lote,cultivo,destino,hectareas&order=uso_id`), api(`asociaciones?${q}&order=id`), api(`asociacion_tierra?${e}&order=id`), api(`asociacion_dinero?${e}&order=id`), lista(`usos?${q}&select=id,lote_id,cultivo_id,asociacion_id,cosecha_terminada,lotes(campo_id)&order=id`), api(`asociacion_socios?${e}`), api(`compradores?${e}&select=id,nombre&order=nombre`), api(`lugares_entrega?${e}&select=id,nombre&order=nombre`),
+      lista(`camiones?${q}&select=id,clave,fecha,socio_id,destino,carta_porte,detalle,comprador_id,lugar_id,bolson,bolson_campo_id,hacienda_campo_id,humedad,camion_cargas(uso_id,kilos)&order=fecha.desc,id.desc`), api('rpc/sociedad_para_cosecha', { p_campana:camp.id }), api('rpc/campos_hacienda', { p_empresa:emp.id })]);
+    const U = Object.fromEntries(usos.map(u => [u.id, u.lotes?.campo_id])), cs = {}; lotes.forEach(l => { if (U[l.uso_id]) cs[U[l.uso_id]] = l.campo });
+    const usa = camiones.reduce((t, c) => { t['a' + c.comprador_id] = (t['a' + c.comprador_id] || 0) + 1; t['l' + c.lugar_id] = (t['l' + c.lugar_id] || 0) + 1; return t }, {}), mas = k => (a, b) => (usa[k + b.id] || 0) - (usa[k + a.id] || 0);
+    Dn = { emp, camp:{ id:camp.id, nombre:camp.nombre }, socios:so, lotes, camiones, acop:acop.sort(mas('a')), lug:lug.sort(mas('l')), camposH, campos:Object.entries(cs).map(([id, n]) => ({ id:+id, n })).sort((a, b) => a.n.localeCompare(b.n)), cos:cos.cos.map(c => ({ asociacion_id:c.asociacion_id, uso_id:c.uso_id, rubro:c.rubro, tipo:c.tipo, detalle:c.detalle, orden_id:c.orden_id, cantidad:c.cantidad })), soc:{ as, tie, din, usos, asoc, ap:cos.ap } }; entrar = false }
+  catch (x) { if (x instanceof SinEntrar) entrar = true; else if (!(x instanceof SinRed)) prob = x.message; else if (!D) prob = sen ? x.message : '' }
+  bajando = false; if (!E) { usar(); dib() } }
+async function enviar() { if (enviando || !S.tel.length) return; enviando = true; prob = ''; dib(); const T = S.tel.slice();
+  try { T.forEach(x => x.env = 1); graba(); const R = Object.fromEntries((await api('rpc/camiones_enviar', { p_empresa:D.emp.id, p_camiones:T.map(x => ({ clave:x.clave, p:{ campana_id:x.camp, fecha:x.f, socio_id:x.so || null, destino:x.des, carta_porte:x.cp, detalle:x.no, comprador_id:x.so || x.ac === '+' ? null : x.ac || null, comprador_nuevo:!x.so && x.ac === '+' ? x.acn : null, lugar_id:x.so || x.lu === '+' ? null : x.lu || null, lugar_nuevo:!x.so && x.lu === '+' ? x.lun : null, bolson:x.bol, bolson_campo_id:x.des === 'bolson' ? x.bc : null, hacienda_campo_id:x.des === 'hacienda' ? x.ch : null, humedad:x.hu ? hum(x.hu) : null, cargas:cargas(x) } })) })).map(r => [r.clave, r]));
+    S.tel = S.tel.filter(x => !R[x.clave]?.ok); S.tel.forEach(x => { delete x.env; if (R[x.clave]) x.err = R[x.clave].error }); graba(); const n = S.tel.filter(x => x.err).length; prob = n ? `${n === 1 ? 'Un camión no se grabó' : `${n} camiones no se grabaron`}: abajo dice por qué. ${T.length > n ? 'Los demás ya están en el sistema.' : ''}` : '' }
+  catch (x) { if (x instanceof SinRed) prob = 'Se cortó la señal mientras se enviaba. No se pierde nada: tocá Enviar de nuevo, y lo que ya llegó no se repite.'; else { T.forEach(y => delete y.env); graba(); if (x instanceof SinEntrar) entrar = true; else prob = x.message + ' No se envió nada.' } }
+  enviando = false; const p = prob; dib(); if (!entrar && !S.tel.some(x => x.env)) { await bajar(); prob ||= p; dib() } }
+const red = () => { sen = navigator.onLine; $('#se').hidden = sen; if (!E) dib(); if (sen) bajar() }; addEventListener('online', red); addEventListener('offline', red);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && navigator.onLine) bajar() });
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register(RAIZ + 'sw.js', { scope:RAIZ }).then(() => navigator.serviceWorker.ready).then(async () => { const c = await caches.open('agro-contar'), u = new URL(RAIZ + 'camion/', location.href).href; if (!await c.match(u)) { const x = await fetch(u); if (x.ok) await c.put(u, x) } }).catch(() => {});
+mem.set('inicio', 'camion'); arma(); dib(); if (sen) bajar();
+}
+</script>
+</body>
+</html>
