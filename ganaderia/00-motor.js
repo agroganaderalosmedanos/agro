@@ -2440,6 +2440,13 @@ function grabarNovedad_(ss, body, usuario) {
       }
     },
     mue: () => { const c = NOV_CAUSAS_[d.ca] === undefined ? d.ca || '' : NOV_CAUSAS_[d.ca]; if (cant > getStockRodeo_(ss, d.rid)) throw new Error('El rodeo tiene ' + getStockRodeo_(ss, d.rid) + ' animales.'); crear('mortandad', { fecha: f, rodeo_id: d.rid, caravana_ternero: d.cv || '', cantidad: cant, observacion: obs(''), campana_id: campana, causa: c, ya_habia_parido: d.pa === 'Sí' ? 'Sí' : '' }); },
+    vta: () => { // sale con los kilos del campo y sin precio: el precio lo completa Crist en Ventas
+      const kg = Number(d.kt) || 0, comp = String(d.cp === 'Otro' ? d.cpo : d.cp || '').trim(), igual = x => String(x || '').trim().toLowerCase() === comp.toLowerCase();
+      if (!(kg > 0)) throw new Error('Faltan los kilos.');
+      const ant = novTodo_(ss, 'ventas').filter(v => igual(v.comprador) && v.tipo_liquidacion).sort((a, b) => String(b.fecha_salida).localeCompare(String(a.fecha_salida)))[0];
+      crear('ventas', { fecha_salida: f, rodeo_id: d.rid, campo_id: d.cid, comprador: comp, tipo_venta: 'Venta real', cant_animales: cant, peso_campo_kg: kg, precio_pactado: '', tipo_liquidacion: ant ? ant.tipo_liquidacion : '', observaciones: obs(''), estado: '', campana_id: campana, campana: body.campana || '' });
+      (d.sac || []).forEach(x => { const q = Math.min(cant, novEnLote_(ss, d.rid, x[2])); if (x[2] && q > 0) crear('cambios_lote', { fecha: f, rodeo_id: d.rid, lote_origen_id: x[2], lote_destino_id: '', cantidad: q, fin_pasto: false, observacion: 'Salida por venta' }); });
+    },
     nac: () => { const r = registrarParicionConTerneros(ss, { fecha: f, rodeo_id: d.rid, nacidos_vivos: cant, nacidos_muertos: Number(d.mu) || 0, mellizos: Number(d.me) || 0, observacion: obs(''), campana_id: campana }, usuario); regs.push(['pariciones', r.paricion.id]); },
     abo: () => {
       const R = novTodo_(ss, 'rodeos'), o = R.find(r => String(r.rodeo_id) === String(d.rid)), v = R.find(r => String(r.campo_id) === String(d.cid) && /^vacas? venta$/i.test(String(r.categoria).trim())), venta = /Venta/.test(d.va || '');
