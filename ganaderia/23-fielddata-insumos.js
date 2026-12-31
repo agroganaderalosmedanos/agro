@@ -89,6 +89,21 @@ async function fdAsegurarXlsx_() {
   return window.XLSX;
 }
 
+// n7 -- Cantidad de Fielddata: número, o texto como "8k", "-8 k", "7,5k", "8.000".
+function fdNum_(v) {
+  if (typeof v === 'number') return v;
+  const m = String(v == null ? '' : v).trim().toLowerCase().match(/^([+-]?)\s*(\d[\d.,]*)\s*(k|mil)?\s*(kg|kgs|kilos)?\.?$/);
+  if (!m) return 0;
+  let t = m[2];
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, ''); else t = t.replace(',', '.');
+  return (Number(t) || 0) * (m[3] ? 1000 : 1) * (m[1] === '-' ? -1 : 1);
+}
+// n7 -- "8k" o "8 mil" escrito en la nota -> 8000
+function fdKEnNota_(nota) {
+  const m = String(nota || '').toLowerCase().match(/(?:^|[^\d.,])(\d+(?:[.,]\d+)?)\s*(?:k|mil)(?![a-zñ])/);
+  return m ? Math.round(Number(m[1].replace(',', '.')) * 1000) : 0;
+}
+
 // Lee un export de Fielddata y devuelve las filas como objetos con claves
 // normalizadas (fecha, area, tipo, lote, insumo, cantidad, unidad, nota...).
 // v276 -- Lee TODAS las hojas del archivo (Fielddata baja un solo archivo por
@@ -159,9 +174,9 @@ function fdLeerHoja_(aoa) {
       categoria: idx('categoria'), cantidad: idx('cantidad'), unidad: idx('unidad'), nota: idx('nota') };
     const v = (r, k) => c[k] >= 0 ? r[c[k]] : '';
     return aoa.slice(1).filter(noVacia).map(r => {
-      const cant = Number(v(r, 'cantidad')) || 0;
+      const cant = fdNum_(v(r, 'cantidad'));
       return {
-        fecha: fdFechaISO_(v(r, 'fecha')), area: 'Insumos', tipo: cant < 0 ? 'Salida de insumo' : 'Ingreso de insumo',
+        cantidadTxt: String(v(r, 'cantidad')), fecha: fdFechaISO_(v(r, 'fecha')), area: 'Insumos', tipo: cant < 0 ? 'Salida de insumo' : 'Ingreso de insumo',
         lote: String(v(r, 'potrero') || ''), hectareas: Number(v(r, 'ha')) || null, rodeo: '',
         insumo: String(v(r, 'producto') || ''), cantidad: Math.abs(cant), unidad: String(v(r, 'unidad') || ''),
         categoria: String(v(r, 'categoria') || ''), nota: String(v(r, 'nota') || '').trim(), formato: 'reporte_insumos',
@@ -177,7 +192,7 @@ function fdLeerHoja_(aoa) {
   return aoa.slice(1).filter(noVacia).map(r => ({
     fecha: fdFechaISO_(g(r, 'fecha')), area: String(g(r, 'area') || ''), tipo: String(g(r, 'tipo') || ''),
     lote: String(g(r, 'lote') || ''), rodeo: String(g(r, 'rodeo') || ''), insumo: String(g(r, 'insumo') || ''),
-    cantidad: Number(g(r, 'cantidad')) || 0, unidad: String(g(r, 'unidad') || ''), categoria: String(g(r, 'categoria') || ''),
+    cantidad: fdNum_(g(r, 'cantidad')), cantidadTxt: String(g(r, 'cantidad')), unidad: String(g(r, 'unidad') || ''), categoria: String(g(r, 'categoria') || ''),
     nota: String(g(r, 'nota') || '').trim(), formato: 'unificado',
     catAnimal: String(g(r, 'catAnimal') || ''), cabezas: Number(g(r, 'cabezas')) || 0, movimiento: String(g(r, 'movimiento') || ''), peso: Number(g(r, 'peso')) || 0,
   }));
@@ -222,6 +237,11 @@ const FD_RUBROS_ = {
   // compra SIN PRECIO (en Insumos quedan marcadas "Falta precio").
   calostro:    { label: 'Calostro', unidad: 'Bolsas', corte: '2026-01-01', compras: true, esDelRubro: n => /^calostro/.test(n), producto: p => /^calostro/.test(fdNorm_(p.nombre)) },
   rumex:       { label: 'Rumex', unidad: 'Unidades', corte: '2026-07-27', compras: true, esDelRubro: n => /^rumex/.test(n), producto: p => /^rumex/.test(fdNorm_(p.nombre)) },
+  // n7 -- Maíz y concentrado de novillos, en KILOS (Crist, 28 y 30/12/2026).
+  // 'kg': cantidades chicas ("15" por 15.000) van a Revisar con un botón para
+  // corregirlas; los ingresos (cosecha, compra) no se graban desde acá.
+  maiz:        { label: 'Maíz', unidad: 'Kilos', corte: '2026-09-16', kg: { minimo: 500, multiplo: 1000, hasta: 60 }, esDelRubro: n => /^maiz/.test(n) && !/semilla/.test(n), producto: p => fdNorm_(p.nombre) === 'maiz' },
+  concentrado: { label: 'Concentrado de novillos', unidad: 'Kilos', corte: '2026-09-16', kg: { minimo: 150, multiplo: 25, hasta: 149, bolsa: 25 }, esDelRubro: n => /concentrad/.test(n) && !/magnes/.test(n), producto: p => /^concentrado( (de |para )?novillos?)?$/.test(fdNorm_(p.nombre)) },
   // v268 -- Hacienda (nacimientos, muertes, abortos, ventas, recategorizaciones).
   // v269 -- Corte 23/10/2026: hasta el 22/10 el sistema coincide con el recuento físico.
   hacienda:    { label: 'Hacienda', unidad: 'Cabezas', corte: '2026-10-23', hacienda: true, esDelRubro: () => false, producto: () => false },
@@ -238,6 +258,46 @@ function fdCamposEnTexto_(texto, excluirCampoId) {
 // están cruzados. "Desde" no puede ser anterior (Crist, 07/11/2026).
 function fdCorte_(rubroKey) { const r = FD_RUBROS_[rubroKey]; return (r && r.corte) || '2026-09-01'; }
 function fdDesdeValido_(rubroKey, desde) { const c = fdCorte_(rubroKey); return (!desde || desde < c) ? c : desde; }
+// n7 -- Pasa la cantidad de Fielddata a kilos. Devuelve { cant, aviso, revisar, sugerido }.
+function fdKilos_(rubro, f, corregida) {
+  const k = rubro.kg, n = Number(f.cantidad) || 0, u = fdNorm_(f.unidad);
+  if (/^(tn|ton|tonelada)/.test(u)) return { cant: n * 1000, aviso: fn(n) + ' toneladas.' };
+  if (/^(bolsa|bl)/.test(u)) return k.bolsa ? { cant: n * k.bolsa, aviso: fn(n) + ' bolsas de ' + k.bolsa + ' kg.' }
+    : { cant: n, revisar: 'Está en bolsas en Fielddata: no sé cuántos kilos son. Cargalo a mano.' };
+  if (!n) return { cant: 0, revisar: 'No entiendo la cantidad de Fielddata: "' + f.cantidadTxt + '". Corregila ahí o cargalo a mano.' };
+  if (n >= k.minimo) return { cant: n };
+  const enNota = fdKEnNota_(f.nota); // "8k" en la nota y 8 en la cantidad: no hay duda
+  if (enNota && enNota === n * 1000) return { cant: enNota, aviso: 'Fielddata dice ' + fn(n) + ' y la nota aclara ' + fn(enNota) + ' kg.' };
+  const sugerido = n <= k.hasta ? n * k.multiplo : 0;
+  if (corregida && sugerido) return { cant: sugerido, aviso: 'En Fielddata dice ' + fn(n) + '; confirmaste ' + fn(sugerido) + ' kg.' };
+  return { cant: n, sugerido, revisar: 'Fielddata dice ' + fn(n) + ' kg: es muy poco.' + (sugerido ? ' ¿Son ' + (k.bolsa ? fn(n) + ' bolsas, ' : '') + fn(sugerido) + ' kg?' : ' Corregilo en Fielddata o cargalo a mano.') };
+}
+// n7 -- Saca "bolsón 2", "silo 1", "lote 4A" y la palabra maíz de la nota: el
+// número del bolsón no es el del corral.
+function fdNotaSinSilo_(nota) {
+  const n0 = fdNorm_(nota);
+  // "Se abre bolsón 1, novillos corral cencerro" -> "novillos corral": una sola confirmación por corral
+  const mc = n0.match(/\bnovil+os?( del| de los| de)? corral( n| nro)?( (\d{1,2}))?\b/);
+  if (mc) return 'novillos corral' + (mc[4] ? ' ' + mc[4] : '');
+  return n0.replace(/\b(del |de |el |la )*(bol?son(es)?|b|silo( bolsa)?|lote)( n| nro)? ?\d+ ?[a-z]?\b/g, ' ').replace(/\b\d+( \d+)? ?(k|mil|kg|kgs|kilos)\b/g, ' ').replace(/\b(maiz|concentrado|kg|kgs|kilos|de)\b/g, ' ').replace(/\s+/g, ' ').trim();
+}
+// n7 -- Salida "bolsón 2 del Cencerro para los novillos corral 2": el otro campo es
+// el origen del maíz, no el destino. Es consumo, salvo que diga que se traslada.
+function fdSalidaEsConsumo_(nota) {
+  const n = fdNorm_(nota);
+  return /\bnovil|\bcorral\b/.test(n) && !/traslad|\bllev/.test(n);
+}
+// n7 -- Subconjunto (2 a 4) de 'lista' cuyas cantidades suman 'total'.
+function fdSubSuma_(lista, total) {
+  const l = lista.slice(0, 12); let res = null;
+  const ir = (i, sel, s) => {
+    if (res || s > total || sel.length > 4) return;
+    if (s === total && sel.length > 1) { res = sel; return; }
+    for (let j = i; j < l.length; j++) ir(j + 1, sel.concat([l[j]]), s + l[j].cantidad);
+  };
+  ir(0, [], 0);
+  return res;
+}
 function fdEquivKey_(campoId, nota) { return String(campoId) + '|' + fdNorm_(nota); }
 
 // v261 -- Busca el registro del sistema que grabó (o marcó como ya cargado)
@@ -316,13 +376,15 @@ function fdAnalizar_() {
     const ocurr = {};
     a.filas.forEach(f => {
       if (fdNorm_(f.area) !== 'insumos' || !rubro.esDelRubro(fdNorm_(f.insumo))) return;
-      if (!f.fecha || f.fecha < desde || !f.cantidad) return;
+      if (!f.fecha || f.fecha < desde || (!f.cantidad && !(rubro.kg && String(f.cantidadTxt || '').trim()))) return;
       const tipo = /ingreso/i.test(f.tipo) ? 'ingreso' : (/salida/i.test(f.tipo) ? 'salida' : '');
       if (!tipo) return;
       const base = ['fd', a.campo_id, f.fecha, tipo, fdNorm_(f.insumo), f.cantidad, fdNorm_(f.nota), fdNorm_(f.lote)].join('|');
       ocurr[base] = (ocurr[base] || 0) + 1;
-      fuentes.push({ huella: base + '|' + ocurr[base], campo_id: String(a.campo_id), fecha: f.fecha, tipo, cantidad: f.cantidad,
-        nota: f.nota, lote: f.lote, otroCampoId: fdCampoEnTexto_(f.nota, a.campo_id),
+      const huella = base + '|' + ocurr[base];
+      const kg = rubro.kg ? fdKilos_(rubro, f, st.kgOk && st.kgOk[huella]) : null; // n7
+      fuentes.push({ huella, kg, campo_id: String(a.campo_id), fecha: f.fecha, tipo, cantidad: kg ? kg.cant : f.cantidad,
+        nota: f.nota, lote: f.lote, otroCampoId: rubro.kg && tipo === 'salida' && fdSalidaEsConsumo_(f.nota) ? '' : fdCampoEnTexto_(f.nota, a.campo_id),
         ajuste: /\bajuste\b/.test(fdNorm_(f.nota)), multiCampo: fdCamposEnTexto_(f.nota, a.campo_id).length > 1 });
     });
   });
@@ -334,12 +396,16 @@ function fdAnalizar_() {
     items.push({ clase: f.tipo === 'ingreso' ? 'ingreso' : 'consumo', fecha: f.fecha, campo_id: f.campo_id, cantidad: f.cantidad, nota: f.nota, fuentes: [f],
       revisar: 'Ajuste de stock en Fielddata (' + (f.tipo === 'ingreso' ? '+' : '−') + f.cantidad + '). No se importa: si corresponde, cargalo a mano como Ajuste.' });
   });
-  const repartidas = fuentes.filter(f => !f.ajuste && f.tipo === 'salida' && f.multiCampo);
+  // n7 -- Cantidades dudosas: a Revisar, con la corrección propuesta
+  fuentes.filter(f => !f.ajuste && f.kg && f.kg.revisar).forEach(f => {
+    items.push({ clase: f.tipo === 'ingreso' ? 'ingreso' : 'consumo', fecha: f.fecha, campo_id: f.campo_id, cantidad: f.cantidad, nota: f.nota, fuentes: [f], revisar: f.kg.revisar, sugerido: f.kg.sugerido });
+  });
+  const repartidas = fuentes.filter(f => !f.ajuste && !(f.kg && f.kg.revisar) && f.tipo === 'salida' && f.multiCampo);
   repartidas.forEach(f => {
     items.push({ clase: 'traslado', fecha: f.fecha, campo_id: f.campo_id, origen: f.campo_id, destino: '', cantidad: f.cantidad, nota: f.nota, fuentes: [f], noAplica: !porCampo,
       revisar: 'Traslado repartido entre varios campos en una sola fila. Cargá cada traslado a mano.' });
   });
-  const fuentesOk = fuentes.filter(f => !f.ajuste && !(f.tipo === 'salida' && f.multiCampo));
+  const fuentesOk = fuentes.filter(f => !f.ajuste && !(f.kg && f.kg.revisar) && !(f.tipo === 'salida' && f.multiCampo));
   // 2. Traslados: se juntan salida (campo A, nota menciona B) con ingreso (campo B, nota menciona A)
   const outs = fuentesOk.filter(f => f.tipo === 'salida' && f.otroCampoId);
   const ins = fuentesOk.filter(f => f.tipo === 'ingreso' && f.otroCampoId);
@@ -366,6 +432,15 @@ function fdAnalizar_() {
     }
     items.push(it);
   });
+  // n7 -- Un ingreso que es la suma de varias salidas (18.000 = 10.000 + 8.000)
+  if (rubro.kg) ins.forEach((i, k) => {
+    if (usadosIn.has(k)) return;
+    const g = fdSubSuma_(items.filter(it => it.clase === 'traslado' && it.fuentes.length === 1 && it.fuentes[0].tipo === 'salida' && !it.noAplica
+      && it.origen === i.otroCampoId && it.destino === i.campo_id && Math.abs(fdDias_(i.fecha, it.fecha)) <= FD_TOLERANCIA_DIAS_TRASLADO_), i.cantidad);
+    if (!g) return;
+    usadosIn.add(k); g[0].fuentes.push(i);
+    g.forEach(it => { delete it.revisar; it.aviso = 'En ' + fdCampoNombre_(i.campo_id) + ' figura en un solo ingreso de ' + fn(i.cantidad) + '.'; });
+  });
   ins.forEach((i, k) => {
     if (usadosIn.has(k)) return;
     items.push({ clase: 'traslado', fecha: i.fecha, campo_id: i.campo_id, origen: i.otroCampoId, destino: i.campo_id, cantidad: i.cantidad,
@@ -377,7 +452,8 @@ function fdAnalizar_() {
   // 3. Ingresos que no son traslados (compras, cosechas): fuera de esta versión
   fuentesOk.filter(f => f.tipo === 'ingreso' && !f.otroCampoId).forEach(f => {
     const it = { clase: 'ingreso', fecha: f.fecha, campo_id: f.campo_id, cantidad: f.cantidad, nota: f.nota, fuentes: [f] };
-    if (!rubro.compras) it.revisar = 'Ingreso sin campo de origen en la nota (¿compra?). Este insumo no importa compras.';
+    if (rubro.kg) it.revisarSiFalta = 'Ingreso sin campo de origen (¿cosecha o compra?). No se graba desde acá: si falta en el sistema, cargalo en Insumos.'; // n7
+    else if (!rubro.compras) it.revisar = 'Ingreso sin campo de origen en la nota (¿compra?). Este insumo no importa compras.';
     else {
       // v266 -- Si el mismo día (±3) otro campo hizo un traslado repartido, este
       // ingreso puede ser una parte de ese traslado y no una compra.
@@ -388,15 +464,16 @@ function fdAnalizar_() {
   });
   // 4. Consumos
   fuentesOk.filter(f => f.tipo === 'salida' && !f.otroCampoId).forEach(f => {
-    const key = fdEquivKey_(f.campo_id, f.nota);
+    const notaEq = rubro.kg ? fdNotaSinSilo_(f.nota) : f.nota; // n7
+    const key = fdEquivKey_(f.campo_id, notaEq);
     if (!st.equiv[key]) {
       // v266 -- Nota vacía: no se usa ni se guarda una equivalencia (sería para todas las notas vacías del campo).
-      const guardado = fdNorm_(f.nota) ? equivGuardadas[f.campo_id + '|' + fdNorm_(f.nota)] : '';
+      const guardado = fdNorm_(notaEq) ? equivGuardadas[f.campo_id + '|' + fdNorm_(notaEq)] : '';
       st.equiv[key] = guardado
-        ? { campo_id: f.campo_id, texto: fdNorm_(f.nota), notaOriginal: f.nota, rodeo_id: guardado, origen: 'guardado', confirmado: true }
-        : { campo_id: f.campo_id, texto: fdNorm_(f.nota), notaOriginal: f.nota, rodeo_id: fdSugerirRodeo_(f.campo_id, f.nota), origen: 'sugerido', confirmado: false };
+        ? { campo_id: f.campo_id, texto: fdNorm_(notaEq), notaOriginal: notaEq, rodeo_id: guardado, origen: 'guardado', confirmado: true }
+        : { campo_id: f.campo_id, texto: fdNorm_(notaEq), notaOriginal: notaEq, rodeo_id: fdSugerirRodeo_(f.campo_id, notaEq), origen: 'sugerido', confirmado: false };
     }
-    items.push({ clase: 'consumo', fecha: f.fecha, campo_id: f.campo_id, cantidad: f.cantidad, nota: f.nota, equivKey: key, fuentes: [f] });
+    items.push({ clase: 'consumo', fecha: f.fecha, campo_id: f.campo_id, cantidad: f.cantidad, nota: f.nota, equivKey: key, fuentes: [f], aviso: (f.kg && f.kg.aviso) || '' });
   });
 
   // 5. Estado de cada item: huella -> ya en el sistema -> listo / pendiente
@@ -461,6 +538,14 @@ function fdAnalizar_() {
     });
     if (mejor) { usadosT.add(String(mejor.traslado_id)); it.estado = 'ya_cargado'; it.registroId = mejor.traslado_id; it.entidad = 'traslados_insumos'; it.motivo = 'En el sistema: traslado del ' + fd(mejor.fecha) + '.'; }
   });
+  // n7 -- Un traslado del sistema que en Fielddata está en varias partes
+  if (rubro.kg) trasSis.filter(t => !usadosT.has(String(t.traslado_id)) && String(t.fecha || '') >= desde).forEach(t => {
+    const g = fdSubSuma_(porResolver.filter(it => it.clase === 'traslado' && !it.estado && it.origen === String(t.campo_origen_id) && it.destino === String(t.campo_destino_id)
+      && Math.abs(fdDias_(t.fecha, it.fecha)) <= FD_TOLERANCIA_DIAS_YA_CARGADO_), Number(t.cantidad));
+    if (!g) return;
+    usadosT.add(String(t.traslado_id));
+    g.forEach(it => { it.estado = 'ya_cargado'; it.registroId = t.traslado_id; it.entidad = 'traslados_insumos'; it.motivo = 'En el sistema: parte del traslado de ' + fn(Number(t.cantidad)) + ' del ' + fd(t.fecha) + '.'; });
+  });
   // v266 -- Ingresos (compras): misma fecha, campo y cantidad -> Ya cargado;
   // hasta 3 días de diferencia -> Revisar; si no, se graba como compra sin precio.
   porResolver.filter(it => it.clase === 'ingreso').forEach(it => {
@@ -471,6 +556,7 @@ function fdAnalizar_() {
       const d = Math.abs(fdDias_(c.fecha, it.fecha));
       if (d <= FD_TOLERANCIA_DIAS_CASI_IGUAL_ && d < mejorD) { mejor = c; mejorD = d; }
     });
+    if (!mejor && it.revisarSiFalta) { it.estado = 'revisar'; it.motivo = it.revisarSiFalta; } // n7
     if (!mejor) return;
     usadosCompra.add(String(mejor.compra_id));
     it.registroId = mejor.compra_id; it.entidad = 'compras_insumos';
@@ -490,6 +576,35 @@ function fdAnalizar_() {
     usadosC.add(String(c.consumo_id));
     it.estado = 'ya_cargado'; it.registroId = c.consumo_id; it.entidad = 'consumos_insumos';
     it.motivo = 'En el sistema: ' + descSis(c) + '.';
+  });
+  if (rubro.kg) {
+    // n7 -- Misma fecha, campo y cantidad, y la nota no dice el rodeo: es el mismo
+    consPorResolver.filter(it => !it.estado && !rodeoEq(it)).forEach(it => {
+      const cs = consSis.filter(c => !usadosC.has(String(c.consumo_id)) && String(c.campo_id) === it.campo_id && Number(c.cantidad) === it.cantidad && c.fecha === it.fecha);
+      if (cs.length !== 1) return;
+      usadosC.add(String(cs[0].consumo_id));
+      it.estado = 'ya_cargado'; it.registroId = cs[0].consumo_id; it.entidad = 'consumos_insumos'; it.motivo = 'En el sistema: ' + descSis(cs[0]) + '.';
+    });
+    // n7 -- Un consumo del sistema que en Fielddata está en varias partes
+    consSis.filter(c => !usadosC.has(String(c.consumo_id)) && String(c.fecha || '') >= desde).forEach(c => {
+      const g = fdSubSuma_(consPorResolver.filter(it => !it.estado && it.campo_id === String(c.campo_id) && (!rodeoEq(it) || rodeoEq(it) === String(c.rodeo_id))
+        && Math.abs(fdDias_(c.fecha, it.fecha)) <= FD_TOLERANCIA_DIAS_YA_CARGADO_), Number(c.cantidad));
+      if (!g) return;
+      usadosC.add(String(c.consumo_id));
+      const seguro = g.every(it => rodeoEq(it) && it.fecha === c.fecha);
+      g.forEach(it => { it.estado = seguro ? 'ya_cargado' : 'posible_dup'; it.registroId = c.consumo_id; it.entidad = 'consumos_insumos';
+        it.motivo = (seguro ? '' : '¿Ya cargado? ') + 'En el sistema: parte de ' + descSis(c) + '.'; });
+    });
+  }
+  // n7 -- Salida sin rodeo que coincide con un TRASLADO ya cargado (Nacho no puso
+  // a qué campo iba): se avisa, no se ofrece como consumo.
+  if (rubro.kg) consPorResolver.filter(it => !it.estado && !rodeoEq(it)).forEach(it => {
+    const t = trasSis.find(t => !usadosT.has(String(t.traslado_id)) && String(t.campo_origen_id) === it.campo_id && Number(t.cantidad) === it.cantidad
+      && Math.abs(fdDias_(t.fecha, it.fecha)) <= FD_TOLERANCIA_DIAS_YA_CARGADO_);
+    if (!t) return;
+    usadosT.add(String(t.traslado_id));
+    it.estado = 'posible_dup'; it.registroId = t.traslado_id; it.entidad = 'traslados_insumos';
+    it.motivo = '¿Ya cargado? En el sistema: traslado a ' + fdCampoNombre_(t.campo_destino_id) + ' del ' + fd(t.fecha) + '.';
   });
   // B. Casi igual (B1: mismo campo; B2: otro campo)
   [true, false].forEach(mismoCampo => consPorResolver.filter(it => !it.estado).forEach(it => {
@@ -517,7 +632,8 @@ function fdAnalizar_() {
   // C. Algo cerca (consumos del sistema que quedaron sin cruzar)
   consPorResolver.filter(it => !it.estado).forEach(it => {
     const rid = rodeoEq(it);
-    const cerca = consSis.filter(c => !usadosC.has(String(c.consumo_id))
+    // n7 -- maíz y concentrado: lo cargado antes de la fecha de corte ya está cerrado, no cuenta como sin cruzar
+    const cerca = consSis.filter(c => !usadosC.has(String(c.consumo_id)) && (!rubro.kg || String(c.fecha || '') >= desde)
       && (rid ? String(c.rodeo_id) === rid : String(c.campo_id) === it.campo_id)
       && Math.abs(fdDias_(c.fecha, it.fecha)) <= FD_TOLERANCIA_DIAS_CERCA_)
       .sort((a, b) => Math.abs(fdDias_(a.fecha, it.fecha)) - Math.abs(fdDias_(b.fecha, it.fecha)));

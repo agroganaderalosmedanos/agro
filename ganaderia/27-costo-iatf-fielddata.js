@@ -322,7 +322,16 @@ async function fdGrabar_(modo) {
     : modo === 'grabar'
     ? '¿Grabar ' + sel.length + ' movimientos de ' + FD_RUBROS_[st.rubro].label.toLowerCase() + ' (' + (nComp ? nComp + ' compras sin precio, ' : '') + nTras + ' traslados y ' + nCons + ' consumos)? Esto cambia el stock del insumo y el costo.'
     : '¿Descartar ' + sel.length + ' filas? No se graba nada en el sistema; solo quedan anotadas para no volver a ofrecerlas.';
-  if (!confirm(msg)) return;
+  // n7 -- Lista de lo que se va a grabar, sumada por destino
+  const grupos = {};
+  if (modo === 'grabar' || modo === 'dup_nuevo') sel.forEach(it => {
+    const eq = it.clase === 'consumo' ? st.equiv[it.equivKey] : null;
+    const k = it.clase === 'traslado' ? 'Traslado ' + fdCampoNombre_(it.origen) + ' a ' + fdCampoNombre_(it.destino)
+      : it.clase === 'ingreso' ? 'Compra en ' + fdCampoNombre_(it.campo_id) : fdCampoNombre_(it.campo_id) + ', ' + fdRodeoNombre_(eq && eq.rodeo_id);
+    const g = grupos[k] = grupos[k] || { n: 0, c: 0 }; g.n++; g.c += it.cantidad;
+  });
+  const lista = Object.keys(grupos).map(k => '• ' + k + ': ' + fn(grupos[k].c) + ' ' + FD_RUBROS_[st.rubro].unidad.toLowerCase() + ' (' + grupos[k].n + ')').join('\n');
+  if (!confirm(msg + (lista ? '\n\n' + lista : ''))) return;
   const campanas = S.cache.campanas || [];
   const items = [];
   const comprasACrear = []; // v266 -- compras sin precio: se crean antes que todo
@@ -507,6 +516,7 @@ function attachImportarFielddataEvents() {
   document.querySelectorAll('.fd-campo-archivo').forEach(s => s.onchange = () => { st.archivos[Number(s.dataset.i)].campo_id = s.value; st.analizado = false; render(); });
   document.querySelectorAll('.fd-quitar').forEach(b => b.onclick = () => { st.archivos.splice(Number(b.dataset.i), 1); st.analizado = false; render(); });
   document.querySelectorAll('.fd-sec-toggle').forEach(b => b.onclick = ev => { ev.stopPropagation(); fdAbrirSeccion_(b.dataset.k); });
+  document.querySelectorAll('.fd-kg-ok').forEach(b => b.onclick = () => { st.kgOk = st.kgOk || {}; st.kgOk[b.dataset.h] = true; fdAnalizarTodo_(); render(); }); // n7
   const an = document.getElementById('fd-analizar');
   if (an) an.onclick = async () => {
     const sinCampo = st.archivos.filter(a => !a.campo_id);

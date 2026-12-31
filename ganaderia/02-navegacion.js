@@ -527,7 +527,7 @@ function pageSubtitle(p) {
     insumos: 'Compras y consumos de alimentación y veterinaria',
     margenbruto: 'Resultado económico consolidado de las tres actividades',
     config: 'Datos: copia de la planilla y respaldo',
-    importar_fielddata: 'Cruce de los exports de Fielddata contra el sistema — insumos (rollos, sales, concentrado, calostro, rumex) y hacienda',
+    importar_fielddata: 'Cruce de los exports de Fielddata contra el sistema — insumos (rollos, maíz, concentrado, sales, calostro, rumex) y hacienda',
     importar_facturas: 'Facturas PDF de veterinaria — medicamentos al stock con su precio y control de compras',
   };
   return subs[p] || '';

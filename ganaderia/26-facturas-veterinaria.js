@@ -256,7 +256,7 @@ function fvEquivProd_(desc) {
 function fvProdPorId_(id) { return ((S.catalogs && S.catalogs.productos) || []).find(p => String(p.producto_id) === String(id)) || null; }
 function fvEsStockFD_(p) {
   if (!p) return false;
-  return Object.keys(FD_RUBROS_).some(k => { const r = FD_RUBROS_[k]; return !r.hacienda && !r.trat && r.producto(p); });
+  return Object.keys(FD_RUBROS_).some(k => { const r = FD_RUBROS_[k]; return !r.hacienda && !r.trat && !r.kg && r.producto(p); });
 }
 function fvNombreNuevo_(desc) {
   // v282 -- el nombre es lo que está antes de la presentación ("DECTOMAX x 500 ml.Pfizer" -> "Dectomax")

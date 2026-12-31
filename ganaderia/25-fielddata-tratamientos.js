@@ -767,6 +767,27 @@ function fdEstadoPill_(e) {
 }
 
 // v276 -- Secciones de insumos (rollos, sales, concentrado, calostro, rumex): lo de siempre.
+// n7 -- Stock antes y después de grabar lo tildado, por campo (o total si es de stock común).
+function fdStockPrevio_(st) {
+  const prod = ((S.catalogs && S.catalogs.productos) || []).find(p => String(p.producto_id) === String(st.prodId));
+  if (!prod) return '';
+  const r = insStockAFecha_('')[String(st.prodId)] || { total: 0, porCampo: {} };
+  const porCampo = esPorCampo_(prod.por_campo), mov = {};
+  const m = c => (mov[c] = mov[c] || { sale: 0, entra: 0 });
+  st.items.filter(it => st.sel[it.id] && (it.estado === 'nuevo' || (it.estado === 'posible_dup' && it.grabable))).forEach(it => {
+    if (it.clase === 'traslado') { m(it.origen).sale += it.cantidad; m(it.destino).entra += it.cantidad; }
+    else if (it.clase === 'consumo') m(porCampo ? it.campo_id : 'total').sale += it.cantidad;
+  });
+  const filas = porCampo ? S.catalogs.campos.map(c => [c.nombre, r.porCampo[String(c.campo_id)] || 0, mov[String(c.campo_id)]]) : [['Todos los campos', r.total, mov.total]];
+  let falta = false;
+  const cuerpo = filas.filter(f => f[1] || f[2]).map(([n, s, x]) => {
+    const q = s + (x ? x.entra - x.sale : 0); if (q < 0) falta = true;
+    return `<tr><td>${fdEsc_(n)}</td><td class="tc">${fn(s)}</td><td class="tc">${x && x.entra ? fn(x.entra) : '—'}</td><td class="tc">${x && x.sale ? fn(x.sale) : '—'}</td><td class="tc" style="${q < 0 ? 'color:var(--red);font-weight:700' : ''}">${fn(q)}</td></tr>`;
+  }).join('');
+  return `<div style="overflow-x:auto;margin-bottom:12px"><table class="dt"><thead><tr><th>Stock en kilos</th><th class="tc">Hoy</th><th class="tc">Entra</th><th class="tc">Sale (tildado)</th><th class="tc">Queda</th></tr></thead><tbody>${cuerpo}</tbody></table>
+    ${falta ? '<p style="color:var(--red);font-size:12.5px;margin:6px 0 0">No alcanza el stock: falta cargar una compra, una cosecha o un traslado. Si grabás así, los últimos van a dar error.</p>' : ''}</div>`;
+}
+
 function fdBuildInsumos_(st, rub) {
   let h = '';
     // 2. Equivalencias de rodeo por nota
@@ -815,6 +836,7 @@ function fdBuildInsumos_(st, rub) {
         ${cuenta.otro_producto ? `<button class="btn btn-primary" id="fd-corregir" ${selCorregir && !st.grabando ? '' : 'disabled'}>Corregir producto (${selCorregir})</button>` : ''}
       </div>
       ${yaCargadosSinHuella ? `<p style="font-size:12px;color:var(--text3);margin:0 0 8px">Al grabar, los ${yaCargadosSinHuella} "Ya cargado" quedan registrados en la huella para no volver a ofrecerlos.</p>` : ''}
+      ${rub.kg ? fdStockPrevio_(st) : ''}
       <div style="overflow-x:auto"><table class="dt"><thead><tr><th class="tc"><input type="checkbox" id="fd-sel-todos"></th><th>Estado</th><th>Fecha</th><th>Tipo</th><th>Detalle</th><th class="tc">${fdEsc_(rub.unidad)}</th><th>Nota en Fielddata</th><th>Observación</th></tr></thead><tbody>` +
       (visibles.length ? visibles.map(it => {
         const seleccionable = ['nuevo', 'pendiente', 'revisar', 'otro_producto', 'posible_dup'].includes(it.estado);
@@ -826,7 +848,7 @@ function fdBuildInsumos_(st, rub) {
           <td>${fdEstadoPill_(it.estado)}</td><td>${fd(it.fecha)}</td><td>${it.clase === 'traslado' ? 'Traslado' : it.clase === 'consumo' ? 'Consumo' : (rub.compras && !it.revisar ? 'Compra' : 'Ingreso')}</td>
           <td>${detalle}</td><td class="tc">${fn(it.cantidad)}</td>
           <td style="white-space:normal;max-width:260px">${fdEsc_(it.fuentes.map(f => f.nota || '—').join(' / '))}</td>
-          <td style="white-space:normal;max-width:300px;font-size:12px;color:var(--text2)">${fdEsc_(it.motivo || '')}</td></tr>`;
+          <td style="white-space:normal;max-width:300px;font-size:12px;color:var(--text2)">${fdEsc_(it.motivo || '')}${it.sugerido && it.estado === 'revisar' ? `<br><button class="btn btn-secondary btn-sm fd-kg-ok" style="margin-top:4px" data-h="${fdEsc_(it.fuentes[0].huella)}">Sí, son ${fn(it.sugerido)} kg</button>` : ''}</td></tr>`;
       }).join('') : `<tr><td colspan="8" style="color:var(--text3)">No hay filas con este filtro.</td></tr>`) + `</tbody></table></div></div>`;
     // v263 -- Consumos del sistema sin par en Fielddata (solo se muestran)
     const solo = st.soloSistema || [];
