@@ -22,10 +22,10 @@ p{margin:8px 0}.s{color:var(--soft);font-size:15px}
 </head>
 <body>
 <style>
-header{background:var(--green);color:#fff}header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px}header b{font-size:20px}header button{background:none;border:1px solid #fff;color:#fff;border-radius:8px;min-height:44px;padding:0 12px}
+header{background:var(--green);color:#fff}header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px}header b{font-size:20px}header a{color:#fff;font-size:16px;min-height:44px;display:flex;align-items:center;white-space:nowrap}header button{background:none;border:1px solid #fff;color:#fff;border-radius:8px;min-height:44px;padding:0 12px}
 #se{background:var(--sun);color:#2b2000;text-align:center;font-weight:600;padding:6px}
 </style>
-<header><div class="w"><b>Camiones de cosecha</b></div></header>
+<header><div class="w" style="min-height:0" id="vs"><a href="../#sistema">‹ Volver al sistema</a></div><div class="w"><b>Camiones de cosecha</b></div></header>
 <div id="se" role="status" hidden>Sin señal: todo queda guardado en el teléfono</div>
 <style>
 main{padding-bottom:110px!important}
@@ -148,7 +148,7 @@ const V = {
   ca: () => `<div class="pa"><button data-ir="cu"><b>${esc(S.cu)}</b> cambiar</button></div><h1>¿En qué campo?</h1><div class="g">${Object.keys(C[S.cu]).sort().map(c => { const s = soDe([C[S.cu][c][0].uso_id]); return bt('ca', c, `${esc(c)}${s ? `<small>En sociedad con ${esc(socio(s))}</small>` : ''}`, S.ca === c) }).join('')}</div>`,
   lo: () => `<div class="pa"><button data-ir="cu"><b>${esc(S.cu)}</b> cambiar</button><button data-ir="ca"><b>${esc(S.ca)}</b> cambiar</button></div><h1>¿De qué lote sale?</h1><p class="s">Si el camión junta de más de uno, marcalos todos.</p><div class="g dos">${C[S.cu][S.ca].map(l => bt('lo', l.uso_id, `Lote ${esc(lote(l))}<small>${nq(l.hectareas)} ha${l.fin ? ', cosecha terminada' : ''}</small>`, S.us.includes(l.uso_id))).join('')}</div><button class="b" id="lk" ${S.us.length ? '' : 'disabled style="opacity:.5"'}>Listo</button>`,
   ini: () => { const T = todos(), H = T.filter(x => x.f === dia(0)), h = ha(S.us), kl = suma(T.flatMap(x => String(x.id)[0] === 'b' ? D.camiones.find(c => 'b' + c.id === x.id).camion_cargas : cargas(x)).filter(k => S.us.includes(k.uso_id)), k => k.kilos); return `${aviso ? `<p class="msg" style="margin-top:16px"><b>${esc(aviso)}</b></p>` : ''}${prob ? `<p class="msg oj">${esc(prob)}</p>` : ''}<h1>${esc(S.cu)}, ${esc(elLote(S.us))}</h1><div class="pa" style="margin:0"><button data-ir="lo">Cambiar de lote</button><button data-ir="cu">Cambiar de cultivo</button></div>${leToca(S.us)}<button class="b" id="nu">Cargar un camión</button>
-    <div class="to"><div><span class="s">Hoy, en total</span><b>${H.length} ${H.length === 1 ? 'camión' : 'camiones'}</b><span class="s">${nq(suma2(H))} kg</span></div><div><span class="s">${S.us.length > 1 ? 'Estos lotes' : 'Este lote'}</span><b>${nq(kl)} kg</b><span class="s">${n0(kl / h)} kg por ha, en ${nq(h)} ha</span></div></div><button class="q" data-ir="lis" style="color:var(--viva)">Ver los camiones enviados</button><br><a class="q" style="color:var(--soft)" href="${RAIZ}#sistema">Ir al sistema</a>` },
+    <div class="to"><div><span class="s">Hoy, en total</span><b>${H.length} ${H.length === 1 ? 'camión' : 'camiones'}</b><span class="s">${nq(suma2(H))} kg</span></div><div><span class="s">${S.us.length > 1 ? 'Estos lotes' : 'Este lote'}</span><b>${nq(kl)} kg</b><span class="s">${n0(kl / h)} kg por ha, en ${nq(h)} ha</span></div></div><button class="q" data-ir="lis" style="color:var(--viva)">Ver los camiones enviados</button>` },
   cam: () => { const s = soDe(E.us), q = cuenta(E.us), N = !!E.so, sg = sigue(), am = q?.p ? q.p.i : -1;
     return `<div class="pa"><button data-ir="ini"><b>${esc(cul(E.us))}, ${esc(elLote(E.us))}</b></button></div>${E.err ? `<p class="msg oj"><b>${esc(E.err)}</b></p>` : ''}
     <h1>¿Cuántos kilos?</h1><div class="num solo"><input id="kg" type="text" inputmode="numeric" autocomplete="off" aria-label="Kilos" placeholder="0" value="${E.kg ? nq(E.kg) : ''}"></div><div id="ay"></div>
@@ -164,7 +164,7 @@ const V = {
 function ayuda() { const a = $('#ay'); if (!a) return; a.innerHTML = E.kg && E.kg < 100 ? `<p class="msg oj">¿Son ${nq(E.kg)} kilos? <button class="q" id="mil">No, son ${nq(E.kg * 1000)}</button></p>` : E.kg > 45000 ? '<p class="msg oj">Es mucho para un camión: fijate que esté bien.</p>' : E.us.length > 1 && E.kg ? `<p class="s">Se reparten por hectárea: ${cargas(E).map(k => `lote ${esc(lote(L[k.uso_id]))}, ${nq(k.kilos)} kg`).join('; ')}.</p>` : ''; if ($('#mil')) $('#mil').onclick = () => { E.kg = Math.round(E.kg * 1000); dib() };
   if ($('#rp')) $('#rp').innerHTML = repe() ? '<p class="msg oj">Esa carta de porte ya está cargada en otro camión.</p>' : '' }
 function dib() {
-  $('#se').hidden = sen;
+  $('#se').hidden = sen; $('#vs').hidden = !sen;
   if (!D) { $('#pie').hidden = true; m.innerHTML = entrar ? `<h1>Hay que entrar al sistema</h1><p>Entrás una vez, con tu correo y tu contraseña, y después anda sin señal.</p><a class="b" style="display:grid;place-items:center;text-decoration:none" href="${RAIZ}#camion">Entrar</a>` : `<h1>${prob ? 'No se pudo cargar' : sen ? 'Cargando los lotes…' : 'Falta abrirla una vez con señal'}</h1>${prob ? `<p class="msg oj">${esc(prob)}</p><button class="b" id="re">Reintentar</button>` : sen ? '' : '<p>La primera vez necesita internet para traer los lotes. Después anda sin señal.</p>'}`; return }
   if (!Object.keys(C).length) { m.innerHTML = `<h1>No hay lotes para cosechar</h1><p>En la campaña ${esc(D.camp.nombre)} todavía no hay lotes con cultivo.</p>`; return }
   if (paso !== 'lis' && paso !== 'cam') { if (!S.cu) paso = 'cu'; else if (!S.ca && paso !== 'cu') paso = 'ca'; else if (!S.us.length && !['cu', 'ca'].includes(paso)) paso = 'lo' } if (paso === 'cam' && !E) paso = 'ini';

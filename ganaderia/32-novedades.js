@@ -48,7 +48,7 @@ function nvCuanto_(x) {
 function nvLeer_(n) {
   const d = nvDat_(n), ro = id => { const r = nvRod_(id); return r ? nvCorto_(r) : d.r || ''; }, ca = campoNombre(d.cid), c = Number(d.c) || 0, y = (k, a, b) => fn(k) + ' ' + (k === 1 ? a : b);
   const L = {
-    con: () => [`${d.p}: ${nvCuanto_(d)}`, `${ro(d.rid)}, ${ca}`],
+    con: () => [d.p === 'Rollos' ? `Comieron ${nvCuanto_(d)}` : `${d.p}: ${nvCuanto_(d)}`, `${ro(d.rid)}, ${ca}`],
     trt: () => [d.tt === 'Otro' ? 'Tratamiento' : d.tt, `${ro(d.rid)}, ${ca}`],
     lot: () => [`${ro(d.rid)} al lote ${d.lo}`, `${y(c, 'cabeza', 'cabezas')}${d.de ? d.de === 'De todos' ? ', de todos sus lotes' : ', del lote ' + d.de : ''}, ${String(d.cdid) === String(d.cid) ? ca : 'de ' + ca + ' a ' + campoNombre(d.cdid)}`],
     vta: () => [`Salida por venta: ${y(c, 'animal', 'animales')}, ${fn(d.kt)} kg`, `${ro(d.rid)}, ${ca}`],
