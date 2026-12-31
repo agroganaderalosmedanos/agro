@@ -1,5 +1,5 @@
 // El menú de Ganadería. Lo leen Sistema Agro (que lo muestra) y Ganadería (que abre las pantallas).
-const GAN_VERSION = 14;
+const GAN_VERSION = 15;
 const NAV = [
   // n14 -- lo que llega del campo
   { section: 'Novedades del campo', items: [
