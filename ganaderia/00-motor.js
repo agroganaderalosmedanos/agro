@@ -380,7 +380,7 @@ const ENTITIES = {
   },
   consumos_insumos: {
     sheet: 'Consumos Insumos',
-    cols: ['consumo_id', 'fecha', 'producto_id', 'campo_id', 'rodeo_id', 'cantidad', 'observaciones', 'campana', 'campana_id'],
+    cols: ['consumo_id', 'fecha', 'producto_id', 'campo_id', 'rodeo_id', 'cantidad', 'observaciones', 'campana', 'campana_id', 'silo_id'],
     idCol: 'consumo_id',
   },
   // v24 -- Traslado de un insumo (ej. rollos) de un campo a otro. Resta del
@@ -390,7 +390,7 @@ const ENTITIES = {
   // con estos mismos encabezados.
   traslados_insumos: {
     sheet: 'Traslados Insumos',
-    cols: ['traslado_id', 'fecha', 'producto_id', 'cantidad', 'campo_origen_id', 'campo_destino_id', 'observaciones', 'campana_id'],
+    cols: ['traslado_id', 'fecha', 'producto_id', 'cantidad', 'campo_origen_id', 'campo_destino_id', 'observaciones', 'campana_id', 'silo_id'],
     idCol: 'traslado_id',
   },
   // v25 -- Ajuste de stock de un insumo, en mas o en menos (cantidad puede

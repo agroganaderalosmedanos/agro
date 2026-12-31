@@ -338,6 +338,54 @@ function fdRegistroDeHuella_(it, h, usados) {
   return { entidad, id: reg[idCol], registro: reg };
 }
 
+// ══ n9 -- MAÍZ POR BOLSÓN (Crist, 30/12/2026) ═══════════════════════════
+// Cada consumo o traslado de maíz guarda de qué bolsón salió (silo_id) y la
+// base anota sola la salida en Sistema Agro, Cosecha, Silos. El maíz que vino
+// de otro campo ya se descontó en el traslado: ese consumo va con 'no'.
+async function maizSilosCargar_() {
+  try { S.silosMaiz = (await GAN.silos()).filter(s => s.grano === 'Maíz' && s.gan_campo_id); }
+  catch (e) { S.silosMaiz = null; } // sin el Paso 41 todo sigue como antes
+  return S.silosMaiz;
+}
+function maizSilosDe_(campoId) { return (S.silosMaiz || []).filter(s => String(s.gan_campo_id) === String(campoId)); }
+function maizEs_(productoId) { const p = ((S.catalogs && S.catalogs.productos) || []).find(x => String(x.producto_id) === String(productoId)); return !!p && fdNorm_(p.nombre) === 'maiz'; }
+function maizSiloOpciones_(campoId, elegido) {
+  const l = maizSilosDe_(campoId).filter(s => !s.terminado || String(s.id) === String(elegido));
+  return `<option value="">— Elegí el bolsón —</option>` + l.map(s => `<option value="${s.id}" ${String(s.id) === String(elegido) ? 'selected' : ''}>Bolsón ${fdEsc_(s.numero)} · ${fdEsc_(s.campana)} (quedan ${fn(s.queda)} kg)</option>`).join('')
+    + `<option value="no" ${elegido === 'no' ? 'selected' : ''}>No sale de un bolsón de este campo</option>`;
+}
+// Bolsón según la nota de Nacho: '' = no se sabe
+function maizSiloSugerido_(it, items) {
+  const notas = it.fuentes.map(f => f.nota).join(' / '), n = fdNorm_(notas);
+  if (it.clase === 'consumo' && fdCamposEnTexto_(it.nota, it.campo_id).length) return 'no';
+  const m = n.match(/\b(?:bol?son|b) ?(\d{1,2})\b/);
+  if (m) {
+    const s = maizSilosDe_(it.campo_id).filter(x => String(x.numero).trim() === m[1]);
+    const abiertos = s.filter(x => !x.terminado);
+    return (abiertos.length || s.length) === 1 ? String((abiertos[0] || s[0]).id) : '';
+  }
+  if (it.clase === 'consumo') {
+    const cerca = f => Math.abs(fdDias_(f, it.fecha)) <= FD_TOLERANCIA_DIAS_YA_CARGADO_;
+    const vino = items.some(x => x.clase === 'traslado' && x.destino === it.campo_id && x.cantidad === it.cantidad && cerca(x.fecha))
+      || (S.cache.traslados_insumos || []).some(t => maizEs_(t.producto_id) && String(t.campo_destino_id) === it.campo_id && Number(t.cantidad) === it.cantidad && cerca(t.fecha));
+    if (vino) return 'no';
+  }
+  return '';
+}
+function maizAsignarSilos_(items) {
+  const st = S.fd; st.silo = st.silo || {};
+  items.forEach(it => {
+    if ((it.clase !== 'consumo' && it.clase !== 'traslado') || !(it.estado === 'nuevo' || it.estado === 'pendiente' || it.estado === 'posible_dup')) return;
+    if (!maizSilosDe_(it.campo_id).length) return;
+    const el = st.silo[it.id];
+    it.conSilo = true; it.siloId = el !== undefined ? el : maizSiloSugerido_(it, items);
+    if (it.siloId) return;
+    const falta = 'Falta elegir de qué bolsón salió.';
+    it.motivo = (it.motivo ? it.motivo + ' ' : '') + falta;
+    if (it.estado === 'nuevo') it.estado = 'pendiente'; else if (it.estado === 'posible_dup') it.grabable = false;
+  });
+}
+
 // Arma la lista de movimientos (traslados y consumos de rollos) con su estado.
 function fdAnalizar_() {
   const st = S.fd;
@@ -655,6 +703,7 @@ function fdAnalizar_() {
     it.estado = 'nuevo'; it.motivo = it.clase === 'ingreso' ? 'Se graba como compra en ' + fdCampoNombre_(it.campo_id) + ', sin precio (queda marcada "Falta precio").' : (it.aviso || '');
   });
   items.filter(it => it.estado === 'nuevo').forEach(it => fdMarcarFechaVieja_(it, st.rubro)); // v350
+  if (st.rubro === 'maiz' && S.silosMaiz) maizAsignarSilos_(items); // n9
   // "Solo en el sistema": consumos del producto, desde la fecha elegida y en
   // los campos de los archivos subidos, que no se cruzaron con ninguna fila.
   st.soloSistema = consSis.filter(c => !usadosC.has(String(c.consumo_id)) && String(c.fecha || '') >= desde && camposCargados.has(String(c.campo_id)))

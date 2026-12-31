@@ -1911,6 +1911,10 @@ function attachCesionesRecriaEvents() {
       precio_kg_cesion: precio,
       observaciones: 'Regularización de traslado existente',
     }}});
+    // n9 -- El margen toma el precio del traslado: se guarda en los dos lados
+    await apiCall('update', { body: { entity: 'movimientos', id: m.movimiento_id, data: { precio_kg: precio } } });
+    invalidateCache('movimientos');
+    await loadEntity('movimientos', true);
     invalidateCache('egresos_recria');
     await loadEntity('egresos_recria', true);
     S.margenBruto = null; S._resultCria = null; S._resultRecria = null; S._resultEng = null;

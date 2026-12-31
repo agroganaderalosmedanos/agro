@@ -179,6 +179,11 @@ function openEditModal(entity, idCol, id) {
     : mismaActividadSinPrecio ? ['precio_cabeza', 'precio_kg'] : [];
   keys.forEach(k => {
     if (camposAOcultar.includes(k)) return;
+    if (k === 'silo_id') { // n9 -- bolsón: solo en el maíz
+      const campoSi = entity === 'traslados_insumos' ? item.campo_origen_id : item.campo_id;
+      if (S.silosMaiz && maizEs_(item.producto_id) && maizSilosDe_(campoSi).length) fieldsHtml += `<div class="fg"><label>Bolsón de donde sale</label><select id="edit-silo_id">${maizSiloOpciones_(campoSi, item[k] || 'no').replace('<option value="">— Elegí el bolsón —</option>', '').replace('value="no"', 'value=""')}</select></div>`;
+      return;
+    }
     const type = (entity === 'pariciones' && k === 'mellizos') ? 'number' : fieldInputType_(k, item[k]);
     const fid = 'edit-' + k;
     const labelText = FIELD_LABELS_[k] || k;

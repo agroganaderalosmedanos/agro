@@ -59,6 +59,7 @@ function buildInsumos() {
       <div class="fg" id="in-traslado-destino-wrap" style="display:none"><label>Campo destino</label>
         <select id="in-traslado-destino">${campos.map((c,i) => `<option value="${c.campo_id}" ${i===1?'selected':''}>${c.nombre}</option>`).join('')}</select>
       </div>
+      <div class="fg" id="in-silo-wrap" style="display:none;min-width:240px"><label>Bolsón de donde sale</label><select id="in-silo"></select></div>
       <div class="fg" id="in-ajuste-campo-wrap" style="display:none"><label>Campo <span class="opt">(este producto se guarda por separado en cada campo)</span></label>
         <select id="in-ajuste-campo">${campos.map(c => `<option value="${c.campo_id}">${c.nombre}</option>`).join('')}</select>
       </div>
@@ -819,6 +820,20 @@ function attachInsumosEvents() {
   });
   // v351 -- el formulario arranca con el último producto elegido (el de "Movimientos de…")
   { const selP = document.getElementById('in-producto'); const kp = insKardexProd351_(); if (selP && kp && [...selP.options].some(o => String(o.value) === String(kp))) selP.value = kp; }
+  // n9 -- Maíz: de qué bolsón sale (consumos y traslados)
+  const siloUI_ = () => {
+    const w = document.getElementById('in-silo-wrap'), s = document.getElementById('in-silo'); if (!w || !s) return;
+    const tipoS = document.querySelector('#in-tipo-group .selected')?.dataset.tipo;
+    const campoS = tipoS === 'Consumo' ? document.getElementById('in-campo')?.value : tipoS === 'Traslado' ? document.getElementById('in-traslado-origen')?.value : '';
+    const ver = !!campoS && maizEs_(document.getElementById('in-producto')?.value) && maizSilosDe_(campoS).length > 0;
+    w.style.display = ver ? 'flex' : 'none';
+    if (!ver) { s.innerHTML = ''; s.dataset.campo = ''; return; }
+    if (s.dataset.campo !== String(campoS)) { s.innerHTML = maizSiloOpciones_(campoS, ''); s.dataset.campo = String(campoS); }
+  };
+  ['in-producto', 'in-campo', 'in-traslado-origen'].forEach(i => document.getElementById(i)?.addEventListener('change', () => setTimeout(siloUI_, 0)));
+  document.querySelectorAll('#in-tipo-group .radio-pill').forEach(p => p.addEventListener('click', () => setTimeout(siloUI_, 0)));
+  maizSilosCargar_().then(() => { const s = document.getElementById('in-silo'); if (s) s.dataset.campo = ''; siloUI_(); });
+  const siloElegido_ = () => { siloUI_(); const s = document.getElementById('in-silo'); return !s || !s.dataset.campo ? { ok: true, id: '' } : { ok: !!s.value, id: Number(s.value) || '' }; };
   applyInsumoTipoUI('Consumo'); // default es Consumo — mostrar campo/rodeo desde el inicio
 
   const npSave = document.getElementById('np-save');
@@ -899,6 +914,8 @@ function attachInsumosEvents() {
           campo_origen_id: campoOrigenId, campo_destino_id: campoDestinoId,
           observaciones: document.getElementById('in-obs').value.trim(),
         };
+        const siT = siloElegido_(); if (!siT.ok) { toast('Elegí de qué bolsón sale el maíz.', 'err'); save.disabled = false; return; } // n9
+        data.silo_id = siT.id;
         opGuardar = { entity: 'traslados_insumos', data };
       } else if (esAjuste) {
         const producto = ((S.catalogs && S.catalogs.productos) || []).find(p => String(p.producto_id) === String(productoId));
@@ -940,6 +957,8 @@ function attachInsumosEvents() {
           campana_id: campanaIdSelC,
           campana: campanaObjSelC ? campanaObjSelC.nombre : '',
         };
+        const siC = siloElegido_(); if (!siC.ok) { toast('Elegí de qué bolsón sale el maíz.', 'err'); save.disabled = false; return; } // n9
+        data.silo_id = siC.id;
         opGuardar = { entity: 'consumos_insumos', data };
       }
       // v338 -- UN solo viaje: graba y trae el stock de insumos y la lista

@@ -760,7 +760,7 @@ async function fdTratCrearProducto_(k) {
 }
 
 function fdEstadoPill_(e) {
-  const m = { nuevo: ['pill-green', 'Nuevo'], pendiente: ['pill-gold', 'Falta rodeo'], revisar: ['pill-red', 'Revisar'],
+  const m = { nuevo: ['pill-green', 'Nuevo'], pendiente: ['pill-gold', 'Falta completar'], revisar: ['pill-red', 'Revisar'],
     ya_cargado: ['pill-gray', 'Ya cargado'], importado: ['pill-blue', 'Importado'], descartado: ['pill-gray', 'Descartado'], no_aplica: ['pill-gray', 'No se carga'], otro_producto: ['pill-gold', 'Corregir producto'], posible_dup: ['pill-red', 'Revisar'] };
   const x = m[e] || ['pill-gray', e];
   return `<span class="pill ${x[0]}">${x[1]}</span>`;
@@ -817,7 +817,7 @@ function fdBuildInsumos_(st, rub) {
     // 3. Movimientos
     const cuenta = {};
     st.items.forEach(it => { cuenta[it.estado] = (cuenta[it.estado] || 0) + 1; });
-    const filtros = { pendientes: 'Para resolver (nuevos, falta rodeo, revisar, corregir producto)', todos: 'Todos', nuevo: 'Nuevos', posible_dup: '¿Ya cargado? (revisar)', otro_producto: 'Corregir producto', pendiente: 'Falta rodeo', revisar: 'Revisar', ya_cargado: 'Ya cargados', importado: 'Importados', descartado: 'Descartados', no_aplica: 'No se cargan' };
+    const filtros = { pendientes: 'Para resolver (nuevos, falta completar, revisar, corregir producto)', todos: 'Todos', nuevo: 'Nuevos', posible_dup: '¿Ya cargado? (revisar)', otro_producto: 'Corregir producto', pendiente: 'Falta completar', revisar: 'Revisar', ya_cargado: 'Ya cargados', importado: 'Importados', descartado: 'Descartados', no_aplica: 'No se cargan' };
     const visibles = st.items.filter(it => st.filtro === 'todos' ? true : st.filtro === 'pendientes' ? ['nuevo', 'pendiente', 'revisar', 'otro_producto', 'posible_dup'].includes(it.estado) : it.estado === st.filtro);
     const selIds = Object.keys(st.sel).filter(k => st.sel[k]);
     const selGrabar = st.items.filter(it => st.sel[it.id] && it.estado === 'nuevo').length;
@@ -844,6 +844,7 @@ function fdBuildInsumos_(st, rub) {
         if (it.clase === 'traslado') detalle = fdEsc_(fdCampoNombre_(it.origen)) + ' → ' + (it.destino ? fdEsc_(fdCampoNombre_(it.destino)) : 'varios campos');
         else if (it.clase === 'consumo') { const eq = st.equiv[it.equivKey]; detalle = fdEsc_(fdCampoNombre_(it.campo_id)) + ' — ' + (eq && eq.rodeo_id ? fdEsc_(fdRodeoNombre_(eq.rodeo_id)) : '<i>sin rodeo</i>'); }
         else detalle = fdEsc_(fdCampoNombre_(it.campo_id));
+        if (it.conSilo && seleccionable) detalle += `<br><select class="fd-silo" data-id="${fdEsc_(it.id)}" style="margin-top:4px;max-width:260px;${it.siloId ? '' : 'border-color:var(--red)'}">${maizSiloOpciones_(it.campo_id, it.siloId)}</select>`; // n9
         return `<tr><td class="tc">${seleccionable ? `<input type="checkbox" class="fd-sel" data-id="${fdEsc_(it.id)}" ${st.sel[it.id] ? 'checked' : ''}>` : ''}</td>
           <td>${fdEstadoPill_(it.estado)}</td><td>${fd(it.fecha)}</td><td>${it.clase === 'traslado' ? 'Traslado' : it.clase === 'consumo' ? 'Consumo' : (rub.compras && !it.revisar ? 'Compra' : 'Ingreso')}</td>
           <td>${detalle}</td><td class="tc">${fn(it.cantidad)}</td>

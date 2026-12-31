@@ -477,7 +477,7 @@ function buildShell() {
   <div class="app-shell">
     <div class="sidebar ${S.sidebarOpen ? 'open' : ''}">
       <div class="sidebar-brand">
-        <div class="marca"><img src="https://agroganaderalosmedanos.github.io/isologo.png" alt=""><div><b>Sistema Agro</b><small>Ganadería · versión 8</small></div></div>
+        <div class="marca"><img src="https://agroganaderalosmedanos.github.io/isologo.png" alt=""><div><b>Sistema Agro</b><small>Ganadería · versión 9</small></div></div>
         <a href="../" class="btn-inicio-sidebar">← Volver a Sistema Agro</a>
         <button class="btn-logout-sidebar" onclick="loginClear()">Cerrar sesión</button>
       </div>

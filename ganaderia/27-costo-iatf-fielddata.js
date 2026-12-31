@@ -291,6 +291,7 @@ function buildImportarFielddata() {
 }
 
 async function fdRecargarDatos_() {
+  await maizSilosCargar_(); // n9
   // v276 -- Una sola pantalla: se recarga todo lo que se cruza (insumos, hacienda, destetes, cesiones)
   await Promise.all([
     loadEntity('compras_insumos', true).catch(() => {}),
@@ -352,12 +353,12 @@ async function fdGrabar_(modo) {
     if (it.clase === 'traslado') {
       items.push(Object.assign(base, { accion: 'crear', entity: 'traslados_insumos', data: {
         fecha: it.fecha, producto_id: st.prodId, cantidad: it.cantidad, campo_origen_id: it.origen, campo_destino_id: it.destino,
-        observaciones: 'Fielddata: ' + (it.fuentes[0].nota || ''), campana_id: camp ? camp.campana_id : '' } }));
+        observaciones: 'Fielddata: ' + (it.fuentes[0].nota || ''), campana_id: camp ? camp.campana_id : '', silo_id: Number(it.siloId) || '' } }));
     } else {
       const eq = st.equiv[it.equivKey];
       items.push(Object.assign(base, { accion: 'crear', entity: 'consumos_insumos', data: {
         fecha: it.fecha, producto_id: st.prodId, campo_id: it.campo_id, rodeo_id: eq.rodeo_id, cantidad: it.cantidad,
-        observaciones: 'Fielddata: ' + (it.nota || ''), campana_id: camp ? camp.campana_id : '', campana: camp ? camp.nombre : '' } }));
+        observaciones: 'Fielddata: ' + (it.nota || ''), campana_id: camp ? camp.campana_id : '', campana: camp ? camp.nombre : '', silo_id: Number(it.siloId) || '' } }));
     }
   });
   // Los "ya cargado" quedan en la huella junto con la grabación
@@ -516,6 +517,7 @@ function attachImportarFielddataEvents() {
   document.querySelectorAll('.fd-campo-archivo').forEach(s => s.onchange = () => { st.archivos[Number(s.dataset.i)].campo_id = s.value; st.analizado = false; render(); });
   document.querySelectorAll('.fd-quitar').forEach(b => b.onclick = () => { st.archivos.splice(Number(b.dataset.i), 1); st.analizado = false; render(); });
   document.querySelectorAll('.fd-sec-toggle').forEach(b => b.onclick = ev => { ev.stopPropagation(); fdAbrirSeccion_(b.dataset.k); });
+  document.querySelectorAll('.fd-silo').forEach(s => s.onchange = () => { st.silo = st.silo || {}; st.silo[s.dataset.id] = s.value; fdAnalizarTodo_(); render(); }); // n9
   document.querySelectorAll('.fd-kg-ok').forEach(b => b.onclick = () => { st.kgOk = st.kgOk || {}; st.kgOk[b.dataset.h] = true; fdAnalizarTodo_(); render(); }); // n7
   const an = document.getElementById('fd-analizar');
   if (an) an.onclick = async () => {
