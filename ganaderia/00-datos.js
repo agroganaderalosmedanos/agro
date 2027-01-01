@@ -254,7 +254,7 @@ window.GAN = (function () {
     if (!c) { c = document.createElement('div'); c.id = 'gan-cartel'; c.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;background:#7d6428;color:#fff;font:600 13px Segoe UI,Calibri,sans-serif;padding:6px 14px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;white-space:nowrap'; document.body.appendChild(c); }
     c.textContent = 'PRUEBA: lo que cargues acá no queda en tu app';
   }
-  return { sinMargen: () => !!(estado && estado.sin_margen), tiene: t => vistas.has(t), silos: () => api('rpc/gan_silos', { p_empresa: empresa.id }), lotes: () => api('rpc/gan_lotes', { p_empresa: empresa.id }), viejo: () => { ultima = 0; }, // n14
+  return { sinMargen: () => !!(estado && estado.sin_margen), tiene: t => vistas.has(t), silos: () => api('rpc/gan_silos', { p_empresa: empresa.id }), lotes: () => api('rpc/gan_lotes', { p_empresa: empresa.id }), pastoreo: () => api('rpc/pastoreo', { p_empresa: empresa.id }), viejo: () => { ultima = 0; }, // n14
     ejecutar, entrar, abrir, salir, clave, ponerClave: k => mem.set('agro_clave', k), haySesion: () => !!ses, copiarPlanilla, armarCopia, leerPlanilla,
     estado: () => estado, empezarAUsar: async () => { await api('rpc/gan_empezar_a_usar', { p_empresa: empresa.id }); await enCola(() => sincronizar(true)); } };
 })();

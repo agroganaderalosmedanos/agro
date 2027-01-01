@@ -1,5 +1,5 @@
 // El menú de Ganadería. Lo leen Sistema Agro (que lo muestra) y Ganadería (que abre las pantallas).
-const GAN_VERSION = 18;
+const GAN_VERSION = 19;
 // sm: también la ve quien tiene «Ganadería, sin márgenes»
 const NAV = [
   // n14 -- lo que llega del campo
@@ -59,6 +59,9 @@ const NAV = [
     { sm: 1, k: 'mortandad',            label: 'Mortandad' },
     { k: 'compras_hacienda',     label: 'Compras' },
     { k: 'ventas',               label: 'Ventas' },
+  ]},
+  { section: 'Pastoreo', items: [
+    { k: 'pastoreo', label: 'Costo por lote' },
   ]},
   { section: 'Alimentación y veterinaria', items: [
     { k: 'insumos', set: ['_insTab', 'cargar'],   label: 'Cargar insumos' },
