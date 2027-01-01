@@ -59,16 +59,14 @@ function ganCelular_() {
 // ============ DATOS Y RESPALDO ============
 function ganConfigHtml_() {
   const e = GAN.estado() || {}, f = x => x ? new Date(x).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : '';
-  const copia = GAN.ultimaCopia();
   return `
   ${e.en_uso ? `<div class="panel"><div class="panel-title">Ganadería en uso</div><p class="helper-text">Se carga acá desde el ${f(e.en_uso_desde)}. La planilla de Google quedó como respaldo de lo anterior.</p></div>` : `
   <div class="panel"><div class="panel-title">Copiar la planilla</div>
     <p class="helper-text" style="line-height:1.6">${e.copiada_el ? `Última copia: ${f(e.copiada_el)} (${String(e.archivo || '').replace(/</g, '&lt;')}). Podés copiarla de nuevo: reemplaza lo que haya acá.` : 'Todavía no hay datos. Elegí la planilla de ganadería que bajaste de Google en Excel.'} Tu app actual no se toca.</p>
     ${e.duena ? `<input type="file" id="gan-arch" accept=".xlsx" style="margin:10px 0;display:block"><button class="btn btn-primary" id="gan-copiar" disabled>Copiar a la base nueva</button>` : '<p class="helper-text">La copia la hace la dueña.</p>'}
     <div id="gan-res" role="status" style="margin-top:12px;font-size:13.5px;line-height:1.55"></div></div>`}
-  ${e.copiada_el ? `<div class="panel"><div class="panel-title">Bajar una copia</div>
-    <p class="helper-text">Baja todos los datos en un Excel, con las mismas hojas de antes.${copia ? ' La última que bajaste en esta computadora es del ' + fd(copia) + '.' : ''}</p>
-    <button class="btn btn-secondary" id="gan-bajar" style="margin-top:8px">Bajar la copia en Excel</button></div>` : ''}
+  ${e.copiada_el ? `<div class="panel"><div class="panel-title">Guardar una copia</div>
+    <p class="helper-text">${e.duena ? 'Tocá «Guardar copia de todo», arriba a la derecha. Baja Ganadería y Agricultura juntas, en un solo archivo con la fecha.' : 'La copia la baja la dueña, con el botón de arriba.'}</p></div>` : ''}
   ${e.copiada_el && !e.en_uso && e.duena ? `<div class="panel"><div class="panel-title">Cambio definitivo</div>
     <p class="helper-text" style="line-height:1.6">Tocalo recién cuando hayas comparado los números y copiado la planilla del día. Desde ese momento se carga acá y la planilla ya no puede reemplazar estos datos.</p>
     <button class="btn btn-secondary" id="gan-usar" style="margin-top:8px">Empezar a usar la base nueva</button></div>` : ''}`;
@@ -98,7 +96,6 @@ function ganConfigEventos_() {
     };
   }
   if (res && window.__ganRes) res.innerHTML = window.__ganRes; // el resultado de la última copia
-  if (g('gan-bajar')) g('gan-bajar').onclick = async () => { const b = g('gan-bajar'); b.disabled = true; try { await GAN.bajarCopia(); render(); } catch (e) { toast(e.message, 'err'); b.disabled = false; } };
   if (g('gan-usar')) g('gan-usar').onclick = async () => {
     const b = g('gan-usar');
     if (!b.dataset.ya) { b.dataset.ya = 1; b.textContent = 'Tocá otra vez para confirmar el cambio'; setTimeout(() => { if (b.isConnected) { delete b.dataset.ya; b.textContent = 'Empezar a usar la base nueva'; } }, 6000); return; }

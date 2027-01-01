@@ -227,14 +227,14 @@ window.GAN = (function () {
       return { tabla, avisos: p.avisos };
     });
   }
-  async function bajarCopia() {
+  // n18 -- devuelve el Excel; lo guarda el botón «Guardar copia de todo» de Sistema Agro
+  async function armarCopia() {
     await cargarXLSX(); await enCola(() => sincronizar(true));
     const X = window.XLSX, wb = X.utils.book_new();
     Object.keys(ESQ).forEach(t => { const h = hojas[ESQ[t].hoja]; X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([h.cols].concat(h.filas.map(f => f.map(v => v === '' ? null : v)))), ESQ[t].hoja); });
     const log = []; for (let d = 0; ; d += 1000) { const p = await api('gan_log?select=id,fecha,usuario,app,accion,detalle&order=id&empresa_id=eq.' + empresa.id + '&offset=' + d + '&limit=1000'); log.push(...p); if (p.length < 1000) break; }
     X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['log_id', 'fecha', 'usuario', 'app', 'accion', 'detalle']].concat(log.map(l => [l.id, String(l.fecha).replace('T', ' ').slice(0, 19), l.usuario, l.app, l.accion, l.detalle === null ? null : String(l.detalle).slice(0, 32000)]))), 'Log');
-    X.writeFile(wb, 'Ganaderia_copia_' + dia(new Date()) + '.xlsx');
-    mem.set('gan_copia', dia(new Date()));
+    return X.write(wb, { type: 'array', bookType: 'xlsx' });
   }
 
   // ---------- entrar ----------
@@ -255,6 +255,6 @@ window.GAN = (function () {
     c.textContent = 'PRUEBA: lo que cargues acá no queda en tu app';
   }
   return { sinMargen: () => !!(estado && estado.sin_margen), tiene: t => vistas.has(t), silos: () => api('rpc/gan_silos', { p_empresa: empresa.id }), lotes: () => api('rpc/gan_lotes', { p_empresa: empresa.id }), viejo: () => { ultima = 0; }, // n14
-    ejecutar, entrar, abrir, salir, clave, ponerClave: k => mem.set('agro_clave', k), haySesion: () => !!ses, copiarPlanilla, bajarCopia, leerPlanilla,
-    estado: () => estado, ultimaCopia: () => mem.get('gan_copia'), empezarAUsar: async () => { await api('rpc/gan_empezar_a_usar', { p_empresa: empresa.id }); await enCola(() => sincronizar(true)); } };
+    ejecutar, entrar, abrir, salir, clave, ponerClave: k => mem.set('agro_clave', k), haySesion: () => !!ses, copiarPlanilla, armarCopia, leerPlanilla,
+    estado: () => estado, empezarAUsar: async () => { await api('rpc/gan_empezar_a_usar', { p_empresa: empresa.id }); await enCola(() => sincronizar(true)); } };
 })();
