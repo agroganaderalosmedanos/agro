@@ -3,6 +3,9 @@ function productoOptionsHtml(productosList) {
   if (!productosList.length) return '<option value="">Sin productos cargados — creá uno con "+ nuevo producto"</option>';
   return productosList.map(p => `<option value="${p.producto_id}">${p.nombre} (${p.unidad || 'sin unidad'})</option>`).join('');
 }
+// n17 -- el pastoreo (unidad ha: centeno, sorgo, pasturas) no es un insumo para cargar: viene
+// de Agricultura (Crist, 01/01/2027). Lo ya cargado sigue en los costos, en Stock y en Precios.
+const insEsPastoreo_ = p => /^has?$|^hect/i.test(String((p && p.unidad) || '').trim());
 function productoFiltroOptionsHtml_(productosList) {
   // v301 -- activos primero (alfabético) y los inactivos al final, marcados
   const act = p => p.activo === true || String(p.activo).toUpperCase() === 'TRUE' || p.activo === undefined || p.activo === '';
@@ -34,7 +37,7 @@ function buildInsumos() {
     </div>
     <div class="fgrid">
       <div class="fg" style="min-width:240px"><label>Producto <a href="javascript:void(0)" onclick="toggleNuevoProducto()" style="font-size:11px;margin-left:8px;font-weight:600">+ Nuevo producto</a></label>
-        <select id="in-producto" onchange="actualizarCampoCompraInsumo_(); S._insKProd=this.value; insKardexRender351_()">${productoOptionsHtml(productos.filter(p => p.activo === true || String(p.activo).toUpperCase() === 'TRUE'))}</select>
+        <select id="in-producto" onchange="actualizarCampoCompraInsumo_(); S._insKProd=this.value; insKardexRender351_()">${productoOptionsHtml(productos.filter(p => !insEsPastoreo_(p) && (p.activo === true || String(p.activo).toUpperCase() === 'TRUE')))}</select>
       </div>
       <div class="fg"><label id="in-cantidad-label">Cantidad</label><input type="number" id="in-cantidad" placeholder="Ej: 500" min="0.01" step="0.01" oninput="inActualizarTotalCompra_()"></div>
       <div class="fg" id="in-costo-wrap">
@@ -851,7 +854,7 @@ function attachInsumosEvents() {
       await loadCatalogs();
       const sel = document.getElementById('in-producto');
       if (sel) {
-        sel.innerHTML = productoOptionsHtml(S.catalogs.productos || []);
+        sel.innerHTML = productoOptionsHtml((S.catalogs.productos || []).filter(p => !insEsPastoreo_(p) && (p.activo === true || String(p.activo).toUpperCase() === 'TRUE')));
         const nuevo = (S.catalogs.productos || []).find(p => p.nombre === nombre);
         if (nuevo) { sel.value = nuevo.producto_id; S._insKProd = nuevo.producto_id; }
       }
@@ -1319,7 +1322,7 @@ async function ip330DividirSospechosos_() {
 //   usan los dashboards (precio vigente a la fecha del consumo).
 // ═══════════════════════════════════════════════════════════════════════
 function insKardexProd351_() {
-  const prods = ((S.catalogs && S.catalogs.productos) || []).filter(p => p.activo === true || String(p.activo).toUpperCase() === 'TRUE');
+  const prods = ((S.catalogs && S.catalogs.productos) || []).filter(p => !insEsPastoreo_(p) && (p.activo === true || String(p.activo).toUpperCase() === 'TRUE'));
   if (S._insKProd && prods.some(p => String(p.producto_id) === String(S._insKProd))) return S._insKProd;
   const pr = prods.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'))[0];
   return pr ? pr.producto_id : '';
@@ -1505,7 +1508,7 @@ function insObsCorta352_(t) {
 // ═══════════════════════════════════════════════════════════════════════
 function insRecuentoFilas353_() {
   const R = S._rec || (S._rec = { cat: 'Veterinaria', fecha: today(), contado: {} });
-  const prods = ((S.catalogs && S.catalogs.productos) || []).filter(p => (!R.cat || p.categoria === R.cat));
+  const prods = ((S.catalogs && S.catalogs.productos) || []).filter(p => !insEsPastoreo_(p) && (!R.cat || p.categoria === R.cat));
   const campos = (S.catalogs && S.catalogs.campos) || [];
   const st = insStockAFecha_(R.fecha);
   const filas = [];
