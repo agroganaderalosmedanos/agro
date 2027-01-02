@@ -947,7 +947,7 @@ function buildEngorde() {
           ${(() => {
             const corteSel = S._corteEng || today();
             const stockSel = stockPorRodeoACorte_(corteSel);
-            let disponibles = rodeosEng.filter(r=>!S._engCampoFiltro||String(r.campo_id)===String(S._engCampoFiltro));
+            let disponibles = soloCorrales_(rodeosEng).filter(r=>!S._engCampoFiltro||String(r.campo_id)===String(S._engCampoFiltro));
             // Un corral cerrado (stock 0) no tiene nada que proyectar, así que
             // se oculta acá (Proyección de Salidas / Proyección de Costos).
             disponibles = disponibles.filter(r=>(stockSel[String(r.rodeo_id)]||0) > 0);
@@ -982,7 +982,7 @@ function buildEngorde() {
   // panel de Ingresos/Egresos/Margen que Dashboard, redundante ahí. Costos
   // arma su propio selector (Campaña + Campo) y contenido más abajo, en el
   // bloque compartido if (page === 'engorde' || page === 'engorde_costos').
-  else if (page === 'engorde_comparacion') h += buildEngordeComparacion_(rodeosEng, fm);
+  else if (page === 'engorde_comparacion') h += buildEngordeComparacion_(soloCorrales_(rodeosEng), fm);
   else if (page === 'engorde_proyeccion') h += buildEngordeProyeccion_(egGetCorralId(), fm);
   else if (page === 'engorde_cierre') h += buildEngordeCierre_(egGetCorralId(), fm);
   else if (page === 'engorde_historial') h += buildEngordeHistorial_(rodeosEng, fm);

@@ -997,7 +997,7 @@ function calcDetalleCorralEng_(r, corteComp, rodeosEngTodos) {
   // esto, un corral cerrado por traslado interno mostraba pérdida falsa.
   const cesEnv = egIngresoCesionEnviada_(rid, corteComp, 'ARS').total;
   // n25 -- (Crist, 02/01/2027) por cabezas y días de cada mes, no por cabezas ingresadas
-  const sueldoProrr = egSueldosPorCabezaDia_(corteComp, rodeosEngTodos)[String(rid)] || 0;
+  const sueldoProrr = egSueldosPorCabezaDia_(corteComp, rodeosEngordeValidos_())[String(rid)] || 0;
   const util = iv + ivStock + cesEnv - ca - cc - sueldoProrr;
   const dias = (fi && ultima) ? Math.round((new Date(ultima.fecha)-new Date(fi))/86400000) : null;
   const cerrado = stk === 0;
@@ -1246,7 +1246,7 @@ function egPrecioVentaProy319_(r, cfg, kg) {
 function buildEngordeProyeccion_(rodeoId, fm) {
   const corteProy = S._corteEng || today();
   const stockProy = stockPorRodeoACorte_(corteProy);
-  const rodeosEng = rodeosEngordeValidos_().filter(r => (stockProy[String(r.rodeo_id)] || 0) > 0);
+  const rodeosEng = soloCorrales_(rodeosEngordeValidos_()).filter(r => (stockProy[String(r.rodeo_id)] || 0) > 0);
   let h = '';
   (rodeoId ? [rodeosTodos().find(r => String(r.rodeo_id) === String(rodeoId))] : rodeosEng).filter(Boolean).forEach(r => {
     const rid = r.rodeo_id;
@@ -1339,7 +1339,7 @@ function buildEngordeCierre_(rodeoId, fm) {
   const corte = S._corteEng || today();
   const stockC = stockPorRodeoACorte_(corte);
   const todos = rodeosEngordeValidos_();
-  const rodeosEng = todos.filter(r => (stockC[String(r.rodeo_id)] || 0) > 0);
+  const rodeosEng = soloCorrales_(todos).filter(r => (stockC[String(r.rodeo_id)] || 0) > 0);
   const campFiltro = S._engCampoFiltro || '';
   const filt = campFiltro ? rodeosEng.filter(r => String(r.campo_id) === String(campFiltro)) : rodeosEng;
   const lista = rodeoId ? [rodeosTodos().find(r => String(r.rodeo_id) === String(rodeoId))].filter(Boolean) : filt;

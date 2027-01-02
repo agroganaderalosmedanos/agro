@@ -1195,6 +1195,12 @@ function valorMovimientoEntrada_(m, pesoOverride) {
   return { total: 0, precioLabel: null, metodo: null };
 }
 
+// n26 -- (Crist, 02/01/2027) un rodeo de Terminación a campo no es un corral (ej. «Novillos 2025»): no va en Comparación
+// ni en Proyecciones. Sigue sumando en el margen. Es corral el que lo dice en el nombre; si ninguno lo dice, van todos.
+function soloCorrales_(rodeos) {
+  const es = r => /corral/i.test(r.nombre || '');
+  return rodeosEngordeValidos_().some(es) ? rodeos.filter(es) : rodeos;
+}
 function rodeosEngordeValidos_() {
   const norm_ = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   return rodeosTodos().filter(r => {
