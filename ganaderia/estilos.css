@@ -325,3 +325,32 @@ html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
 .tg-t { height: 18px; border-radius: 0 4px 4px 0; background: #d3e2d1; overflow: hidden; } .tg-t i { display: block; height: 100%; background: #2c7437; }
 @media (max-width: 620px) { .tg-r { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .tg-r > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } }
 .camp-cel { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; } .camp-cel select { min-height: 44px; font-size: 16px; padding: 0 10px; border: 1px solid var(--border2); border-radius: 8px; background: var(--bg); color: var(--text); }
+
+/* n25 -- modo noche: lo prende el botón Día / Noche de Sistema Agro. No afecta lo que se imprime. */
+@media screen {
+  :root[data-noche] { color-scheme: dark;
+    --bg: #0f1a12; --bg2: #18271c; --bg3: #223529; --text: #eaf2ea; --text2: #a9baac; --text3: #93a597; --border: #2c3d30; --border2: #45594a;
+    --green: #7fcb88; --green-dark: #a5dcab; --green-bg: #1b3322; --green-text: #93d69b; --clay: #e98a66; --clay-dark: #e98a66; --clay-bg: #3a2319; --clay-text: #f0a486;
+    --gold: #dcb455; --gold-dark: #dcb455; --gold-bg: #332a14; --gold-text: #e3c274; --red: #f08a80; --red-bg: #3d1f1c; --red-text: #f5a39b;
+    --blue: #8fb0f5; --blue-bg: #1a2640; --blue-text: #a8c1f7; --navy: #a8b8ee; --navy-bg: #1c2440; --bordeaux: #e58ba0; --bordeaux-dark: #e58ba0; --ti: #cbb06c; }
+  /* un fondo lleno con letra blanca necesita el tono oscuro; el claro es para letras */
+  [data-noche] :is(.btn-primary, .radio-pill.selected, .toast.ok, [style*="background:var(--green)"], [style*="background: var(--green)"]) { --green: #2c7437; }
+  [data-noche] :is([style*="background:var(--blue)"], [style*="background: var(--blue)"]) { --blue: #2b4fa8; }
+  [data-noche] :is(.toast.err, [style*="background:var(--red)"], [style*="background: var(--red)"]) { --red: #a5322a; }
+  [data-noche] :is([style*="background:var(--clay)"], [style*="background: var(--clay)"]) { --clay: #9a4a2b; }
+  [data-noche] :is([style*="background:var(--gold)"], [style*="background: var(--gold)"]) { --gold: #7d6011; }
+  [data-noche] :is([style*="background:var(--navy)"], [style*="background: var(--navy)"]) { --navy: #2a3a78; }
+  [data-noche] :is([style*="background:var(--bordeaux)"], [style*="background: var(--bordeaux)"]) { --bordeaux: #7d2338; }
+  [data-noche] :is(.panel, .kpi-card, .modal, .nv, .nv-f select, .nv-f input, .fg input:focus, .fg select:focus, .fg textarea:focus) { background: #142119; }
+  [data-noche] .rodeo-chip:not(.active) { background: #142119; } [data-noche] .nv-seg button { --green: #2c7437; }
+  [data-noche] [style*="color:var(--sidebar-bg)"] { color: #eaf2ea !important; }
+  [data-noche] :is(.kpi-grid, .kpi) { border-color: var(--border2); }
+  [data-noche] .btn-danger:hover { background: #522621; }
+  [data-noche] .nv-o { background: #332a14; color: #f0dca6; }
+  [data-noche] :is(.tg-l i.v, .tg-t) { background: #2b4431; } [data-noche] :is(.tg-l i:not(.v), .tg-t i) { background: #62b56c; }
+  [data-noche] #gan-tapa { background: #0f1a12 !important; color: #a5dcab !important; }
+  [data-noche] :is([style*="background:#fff"], [style*="background: #fff"]) { background: #142119 !important; }
+  [data-noche] :is([style*="background:#fef3c7"], [style*="background: #fef3c7"]) { background: #332a14 !important; }
+  [data-noche] :is([style*=";color:#92400e"], [style^="color:#92400e"], [style*=" color:#92400e"]) { color: #e8bd6a !important; }
+  [data-noche] :is([style*=";color:#8c1d17"], [style^="color:#8c1d17"], [style*=" color:#8c1d17"]) { color: #f5a39b !important; }
+}
