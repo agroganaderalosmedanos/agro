@@ -137,7 +137,6 @@ function buildDestetes() {  let h = `<div class="page-header"><div class="page-t
   }
   h += '</div>';
 
-  h += histCampanaBarHtml_('destetes');
   // ── Historial con filtros de campo y rodeo ──
   h += `<div class="fgrid" style="margin-bottom:10px">
     <div class="fg"><label>Filtrar por campo</label>

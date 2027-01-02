@@ -452,13 +452,6 @@ function buildIndicesReproduccion() {
   let h = `<div class="page-header">
     <div class="page-title">Cría</div>
     <div style="margin-top:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center;gap:8px">
-        <label style="font-size:13px;font-weight:600;white-space:nowrap">Campaña:</label>
-        <select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:140px"
-          onchange="S._dashCampana=this.value;render()">
-          ${campanasCatIR.map(c=>`<option value="${c.campana_id}" ${String(c.campana_id)===String(campSelecIR)?'selected':''}>${c.nombre}${campEsActivaNombre314_(c.nombre)?' (activa)':''}</option>`).join('')}
-        </select>
-      </div>
       <button class="btn btn-primary" onclick="exportarIndicesReproduccionExcel_()" style="font-size:13px">
         📊 Exportar Reproducción por Rodeo (.xlsx)
       </button>

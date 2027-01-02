@@ -25,16 +25,6 @@ function buildEngordeDashboard_(rodeosEng, fm) {
   // ── Selectores campaña + campo ──────────────────────────────────────
   h += `<div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap">
     <div style="display:flex;align-items:center;gap:8px">
-      <label style="font-size:13px;font-weight:600;white-space:nowrap">Campaña:</label>
-      ${campanas.length
-        ? `<select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:140px"
-            onchange="S._dashEngCampana=this.value;render()">
-            ${campanas.map(c=>`<option value="${c}" ${c===campSelec?'selected':''}>${c}${campEsActivaNombre314_(c)?' (activa)':''}</option>`).join('')}
-          </select>`
-        : '<span style="font-size:13px;color:var(--text3)">Sin campañas</span>'
-      }
-    </div>
-    <div style="display:flex;align-items:center;gap:8px">
       <label style="font-size:13px;font-weight:600;white-space:nowrap">Campo:</label>
       <select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:160px"
         onchange="S._dashEngCampo=this.value;render()">

@@ -33,13 +33,6 @@ function buildEstadoVientres() {
         onchange="S._corteCria=this.value;render()">
       ${corteCria!==today()?`<button class="btn btn-ghost btn-sm" onclick="S._corteCria=null;render()" title="Volver a hoy">↺ Hoy</button>`:''}
     </div>
-    <div style="display:flex;align-items:center;gap:8px">
-      <label style="font-size:13px;font-weight:600;white-space:nowrap">Campaña:</label>
-      <select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:130px"
-        onchange="S._evCamp=this.value;render()">
-        ${(S.cache.campanas||[]).slice().sort((a,b)=>String(b.fecha_inicio||'').localeCompare(String(a.fecha_inicio||''))).map(c=>`<option value="${c.campana_id}" ${String(c.campana_id)===String(S._evCamp || evCampanaDefault_())?'selected':''}>${c.nombre}</option>`).join('')}
-      </select>
-    </div>
     <button class="btn btn-secondary btn-sm" onclick="exportarAuditoriaReproductivaExcel_()" title="Descarga un Excel con el estado de vientres de la campaña elegida: recuento físico (para completar a mano en el campo) y reconciliación reproductiva por rodeo">📊 Exportar Estado de Vientres a Excel</button>
   </div>`;
 
@@ -244,7 +237,6 @@ function buildServicios() {  let h = `<div class="page-header"><div class="page-
   // registros separados. Ahora cada fila se muestra tal cual está guardada,
   // con Cantidad y Toro como columnas propias (así estaba en los datos desde
   // siempre, el problema era solo de visualización).
-  h += histCampanaBarHtml_('servicios');
   const itemsConCampana = items.filter(it => histEnCampana_('servicios', it)).map(it => {
     let nombreCampana;
     if (it.campana_id) {
@@ -453,13 +445,11 @@ function buildTactos() {  let h = `<div class="page-header"><div class="page-tit
 
   return h;
 }
-// Gráfico de tactadas y preñadas, total y por rodeo, con la campaña elegida en el mismo cuadro
-// (vale también para el historial de abajo). Un rodeo con varios
+// Gráfico de tactadas y preñadas, total y por rodeo, de la campaña elegida arriba. Un rodeo con varios
 // tactos del mismo tipo (uno por toro) se suma en una sola barra.
 function tactosGrafico_(items) {
-  const sel = String(histCampanaSel_('tactos')), marco = (otro, c) => `<div class="panel tg"><div class="panel-title">Vacas tactadas y preñadas</div><div class="tg-f">
-    <div class="fg"><label for="tg-camp">Campaña</label><select id="tg-camp" onchange="S._campHist=S._campHist||{};S._campHist['tactos']=this.value;render()"><option value="" ${sel === '' ? 'selected' : ''}>Todas</option>${histCampanasOrden_().map(x => `<option value="${x.campana_id}" ${String(x.campana_id) === sel ? 'selected' : ''}>${x.nombre}${campEsActivaNombre314_(x.nombre) ? ' (activa)' : ''}</option>`).join('')}</select></div>${otro}</div>${c}</div>`;
-  if (!sel) return marco('', '<p>El gráfico es de una sola campaña: elegí cuál. Abajo están los tactos de todas.</p>');
+  const marco = (otro, c) => `<div class="panel tg"><div class="panel-title">Vacas tactadas y preñadas</div><div class="tg-f">
+${otro}</div>${c}</div>`;
   const tipos = ['Tacto final', 'Tacto IATF'].filter(t => items.some(x => x.tipo_tacto === t && Number(x.total_tacteadas) > 0));
   if (!tipos.length) return marco('', '<p>Esta campaña no tiene tactos cargados.</p>');
   const tipo = tipos.includes(S._tgTipo) ? S._tgTipo : tipos[0], g = {};
@@ -619,7 +609,6 @@ function buildAbortos() {  let h = `<div class="page-header"><div class="page-ti
     </div>
     <button class="btn btn-primary" id="ab-save" style="margin-top:10px">Registrar aborto(s)</button>
   </div>`;
-  h += histCampanaBarHtml_('abortos');
   // Historial con filtros de campo y rodeo — usa rodeosConServicio/PorCampo
   // (mismo criterio que el formulario de arriba) en vez de TODOS los rodeos
   // del catálogo, que traía Toros/Novillos/etc. sin sentido para Abortos.
@@ -849,7 +838,6 @@ function buildPariciones() {  let h = `<div class="page-header"><div class="page
     <button class="btn btn-secondary btn-sm" onclick="window.paBuscarHuerfanos_()">🔍 Buscar huérfanos</button>
     <div id="pa-huerfanos-resultado" style="margin-top:12px"></div>
   </div>`;
-  h += histCampanaBarHtml_('pariciones');
   h += `<div class="fgrid" style="margin-bottom:10px">
     <div class="fg"><label>Filtrar por campo</label>
       <select id="pa-hist-campo" onchange="paCampoHistorialCambio_(this.value)">

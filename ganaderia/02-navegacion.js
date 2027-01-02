@@ -1,14 +1,6 @@
 
 
 async function goto(page) {
-  // v298 -- si se sale del Dashboard de Cría, las pantallas proponen su campaña
-  if (S.page === 'dashboard' || S.page === 'dashboard_costos') {
-    const cA = (S.cache.campanas || []).find(c => c.activa === true || String(c.activa).toUpperCase() === 'TRUE');
-    S._campHistDesdeDash = { camp: S._dashCampana || (cA ? cA.campana_id : ''), page }; // v301 -- vale solo para esta pantalla
-    S._campHist = {};
-  } else if (page !== S.page) {
-    S._campHistDesdeDash = null; // v301 -- al pasar a otra pantalla deja de proponer la del Dashboard
-  }
   S.page = page;
   S.sidebarOpen = false;
   render(); // render inmediato para que el ítem del menú se ponga activo
@@ -313,6 +305,7 @@ function smMirar_() {
 let smObs_ = null;
 function smVigila_() { if (smObs_ || !GAN.sinMargen()) return; let t = 0; smObs_ = new MutationObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(smMirar_); }); smObs_.observe(document.getElementById('root'), { childList: true, subtree: true }); }
 function render() {
+  campAplicar_();
   if (S.page && S.page !== 'setup' && !S._loading && window.__lmSession) { if (smPuede_()) S._smPag = S.page; else { const otra = S._smPag || 'stock_hacienda'; if (S._smPag) toast('Esa pantalla no está habilitada para tu usuario.', 'err'); S.page = otra; } smVigila_(); }
   const root = document.getElementById('root');
 
@@ -434,6 +427,7 @@ function ganAvisar_() {
   const h = document.querySelector('.topbar h1'), t = document.querySelector('#content .page-title');
   if (h && t && h.textContent.trim() === t.textContent.trim()) t.style.display = 'none';
   try { parent.ganEn(navActivas_()); } catch (e) {}
+  campAvisar_();
 }
 // La pide el menú. Si ya se está viendo, no se toca: puede haber algo a medio cargar
 window.ganIr = (k, set, otraVez) => {
@@ -467,6 +461,7 @@ function buildShell() {
             ${S.page !== 'home' ? `<div class="topbar-sub">${pageSubtitle(S.page)}</div>` : ''}
           </div>
         </div>
+        <label class="camp-cel">Campaña<select id="camp-cel" onchange="ganCampana(this.value)"></select></label>
       </div>
       <div class="content" id="content"${S.page === 'importar_fielddata' ? ' style="max-width:none"' : ''}>${buildPage(S.page)}</div>
     </div>

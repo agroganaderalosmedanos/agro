@@ -643,42 +643,42 @@ function campanaNombreDe_(id) {
   const c = (S.cache.campanas || []).find(x => String(x.campana_id) === String(id));
   return c ? c.nombre : '—';
 }
-function histCampanaDefault_(p) {
-  if (p === 'cesiones') { // v301 -- Cesiones: la campaña activa
-    const a = (S.cache.campanas || []).find(c => c.activa === true || String(c.activa).toUpperCase() === 'TRUE');
-    return a ? String(a.campana_id) : '';
-  }
-  const ids = (p === 'servicios' || p === 'tactos')
-    ? new Set((S.cache.servicios || []).map(x => campanaEfectiva_(x.fecha_inicio, x.campana_id)))
-    : new Set((S.cache.pariciones || []).map(x => campanaEfectiva_(x.fecha, x.campana_id)));
-  const c = histCampanasOrden_().find(x => ids.has(String(x.campana_id)));
-  return c ? String(c.campana_id) : '';
-}
-function histCampanaSel_(p) {
-  S._campHist = S._campHist || {};
-  if (S._campHist[p] !== undefined) return S._campHist[p];
-  // v301 -- la campaña del Dashboard se propone SOLO en la pantalla a la que se
-  // entró directo desde el Dashboard (antes quedaba "pegada" al seguir navegando)
-  if (S._campHistDesdeDash && S._campHistDesdeDash.page === S.page) return String(S._campHistDesdeDash.camp);
-  return histCampanaDefault_(p);
-}
+function histCampanaSel_(p) { return campGlobal_(); }
 function histCampanaDe_(p, x) {
   if (p === 'servicios') return campanaEfectiva_(x.fecha_inicio, x.campana_id);
   if (p === 'tactos') return tactoCampanaId_(x);
   return campanaEfectiva_(x.fecha, x.campana_id);
 }
 function histEnCampana_(p, x) { const c = histCampanaSel_(p); return !c || histCampanaDe_(p, x) === String(c); }
-function histCampanaBarHtml_(p, texto) {
-  const sel = histCampanaSel_(p);
-  return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px">
-    <label style="font-size:13px;font-weight:600;white-space:nowrap">Campaña:</label>
-    <select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);min-width:130px"
-      onchange="S._campHist=S._campHist||{};S._campHist['${p}']=this.value;render()">
-      <option value="" ${sel === '' ? 'selected' : ''}>Todas</option>
-      ${histCampanasOrden_().map(c => `<option value="${c.campana_id}" ${String(c.campana_id) === String(sel) ? 'selected' : ''}>${c.nombre}${campEsActivaNombre314_(c.nombre) ? ' (activa)' : ''}</option>`).join('')}
-    </select>
-    <span style="font-size:11.5px;color:var(--text3)">${texto || 'Filtra el historial de esta pantalla.'}</span>
-  </div>`;
+// n22 -- UNA SOLA CAMPAÑA PARA TODA GANADERÍA. Se elige en el encabezado de Sistema Agro (en el celular,
+// arriba de cada pantalla). Arranca en la activa y queda al pasar de una pantalla a otra. Antes cada
+// pantalla tenía su selector; las variables de cada una siguen existiendo y se completan acá.
+function campGlobal_() {
+  const cs = histCampanasOrden_(); if (!cs.length) return '';
+  const c = cs.find(x => String(x.campana_id) === String(S._camp)) || cs.find(x => x.activa === true || String(x.activa).toUpperCase() === 'TRUE') || cs[0];
+  return String(c.campana_id);
+}
+function campAplicar_(siempre) {
+  const id = campGlobal_(); if (!id || !siempre && S._campPuesta === id) return;
+  const c = (S.cache.campanas || []).find(x => String(x.campana_id) === id);
+  S._camp = S._campPuesta = id;
+  S._dashCampana = S.rcDashCampana = S._evCamp = S._ipCamp = S._supCamp = S._mbCampana = S.ciCamp = S._paCamp = id;
+  S._dashEngCampana = c.nombre;
+  S._maCampana = id; S._maDesde = c.fecha_inicio || ''; S._maHasta = c.fecha_fin || today();
+  if (S._insK && S._insK.periodo !== 'fechas') S._insK.periodo = id;
+}
+const campOpciones_ = () => { const id = campGlobal_(); return histCampanasOrden_().map(c => ({ id: String(c.campana_id), n: c.nombre, a: campEsActivaNombre314_(c.nombre), e: String(c.campana_id) === id })); };
+// La llama el encabezado. Devuelve la campaña que quedó puesta
+window.ganCampana = id => {
+  const a = [...document.querySelectorAll('#content input[type=text],#content input[type=number],#content input:not([type]),#content textarea')].some(i => i.value !== i.defaultValue && i.offsetParent);
+  if (String(id) === campGlobal_() || a && !confirm('Lo que escribiste en esta pantalla no se guardó. ¿Cambiar de campaña igual?')) { campAvisar_(); return; }
+  S._camp = String(id); campAplicar_(); render(); scrollTo(0, 0);
+};
+function campAvisar_() {
+  const o = campOpciones_(), f = document.getElementById('camp-cel'), w = f && f.closest('label');
+  if (w) { let pc = false; try { pc = parent !== window && parent.matchMedia('(min-width:1000px)').matches; } catch (e) {} w.style.display = pc || !o.length ? 'none' : ''; }
+  if (f) f.innerHTML = o.map(c => `<option value="${c.id}" ${c.e ? 'selected' : ''}>${c.n}${c.a ? ' (activa)' : ''}</option>`).join('');
+  try { parent.ganCamps(o); } catch (e) {}
 }
 // v294 -- ESTADO DE VIENTRES POR CAMPAÑA. Antes la cuenta tomaba el último
 // Tacto final del rodeo y TODAS sus pariciones, sin mirar la campaña: cuando

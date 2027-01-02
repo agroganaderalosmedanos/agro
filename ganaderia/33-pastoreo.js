@@ -78,13 +78,13 @@ function paDetalle_(x, camp) {
 }
 function buildPastoreo() {
   if (!S.pasto) return `<div class="page-header"><div class="page-title">Pastoreo</div></div><div class="panel"><p>${mgEsc_(S.pastoErr || 'Cargando…')}</p></div>`;
-  const camps = (S.cache.campanas || []).slice().sort((a, b) => String(b.fecha_inicio).localeCompare(String(a.fecha_inicio))).filter(c => c.fecha_inicio <= today() && c.fecha_fin >= '2026-05-01'), camp = camps.find(c => String(c.campana_id) === String(S._paCamp)) || camps[0];
-  if (!camp) return '<div class="panel"><p>No hay campañas cargadas.</p></div>';
+  const camps = (S.cache.campanas || []).slice().sort((a, b) => String(b.fecha_inicio).localeCompare(String(a.fecha_inicio))).filter(c => c.fecha_inicio <= today() && c.fecha_fin >= '2026-05-01'), camp = camps.find(c => String(c.campana_id) === String(S._paCamp));
+  if (!camp) { const g = (S.cache.campanas || []).find(c => String(c.campana_id) === campGlobal_()); return `<div class="page-header"><div class="page-title">Pastoreo</div></div><div class="panel"><p>${!g ? 'No hay campañas cargadas.' : g.fecha_inicio > today() ? `La campaña ${mgEsc_(g.nombre)} todavía no empezó: no hay pastoreo para mostrar.` : `De la campaña ${mgEsc_(g.nombre)} no hay cambios de lote anotados. Hay desde el 1/5/2026.`}</p></div>`; }
   const T = paCalcular_(S.pasto, camp, paDia_(today())), campos = [...new Set(T.filter(x => x.da || x.sin).map(x => x.c))].sort(), V = T.filter(x => !S._paC || x.c === S._paC), R = {}; V.forEach(x => Object.entries(x.g).forEach(([a, v]) => { R[a] = (R[a] || 0) + v; }));
   const con = V.filter(x => x.da && (x.U.length || S._paTodos || x.falta.length)).sort((a, b) => b.da / b.ha - a.da / a.ha), sin = V.filter(x => x.sin > .5), total = paS_(Object.values(R));
   return `<div class="page-header"><div class="page-title">Pastoreo</div></div>
   ${camp.fecha_inicio < PA_AUTO_ ? '<div class="panel"><p style="margin:0"><b>Solo para comparar.</b> El margen de esta campaña sigue con el pasto que ya estaba cargado: lo de acá no se suma.</p></div>' : ''}
-  <div class="panel"><div class="fgrid"><div class="fg"><label>Campaña</label><select id="pa-camp">${camps.map(c => `<option value="${c.campana_id}"${c === camp ? ' selected' : ''}>${mgEsc_(c.nombre)}</option>`).join('')}</select></div><div class="fg"><label>Campo</label><select id="pa-c"><option value="">Todos</option>${campos.map(c => `<option${c === S._paC ? ' selected' : ''}>${mgEsc_(c)}</option>`).join('')}</select></div>
+  <div class="panel"><div class="fgrid"><div class="fg"><label>Campo</label><select id="pa-c"><option value="">Todos</option>${campos.map(c => `<option${c === S._paC ? ' selected' : ''}>${mgEsc_(c)}</option>`).join('')}</select></div>
     <div class="fg" style="justify-content:flex-end"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="pa-t" style="width:auto"${S._paTodos ? ' checked' : ''}> Mostrar también los rastrojos</label></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px 36px;margin:12px 0 4px"><div><b style="font-size:23px;display:block">${paU_(total)}</b><span style="color:var(--text2)">repartido hasta hoy</span></div>${PA_ACT_.filter(([a]) => R[a] >= 1).map(([a, c]) => `<div><b style="font-size:23px;display:block">${paU_(R[a])}</b><span style="color:var(--text2)"><i style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${c};margin-right:6px"></i>${a}</span></div>`).join('')}</div>
     <p class="helper-text">El costo de cada lote sale de las órdenes de trabajo y se reparte entre los rodeos que entraron, por cabezas y días. No cuenta los terneros al pie ni los corrales. Tocá un lote para ver la cuenta.</p></div>
@@ -93,6 +93,6 @@ function buildPastoreo() {
 }
 function attachPastoreo() {
   const $ = i => document.getElementById(i), Y = () => { const y = scrollY; render(); scrollTo(0, y); }; if (!$('pa-camp')) return;
-  $('pa-camp').onchange = e => { S._paCamp = e.target.value; Y(); }; $('pa-c').onchange = e => { S._paC = e.target.value; Y(); }; $('pa-t').onchange = e => { S._paTodos = e.target.checked; Y(); };
+  $('pa-c').onchange = e => { S._paC = e.target.value; Y(); }; $('pa-t').onchange = e => { S._paTodos = e.target.checked; Y(); };
   document.querySelectorAll('[data-pa]').forEach(b => { b.onclick = () => { const k = Number(b.dataset.pa); S._paV = S._paV === k ? null : k; Y(); const n = document.querySelector(`[data-pa="${k}"]`); if (n) n.focus({ preventScroll: true }); }; });
 }

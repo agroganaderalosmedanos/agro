@@ -324,3 +324,4 @@ html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
 .tg-r > :last-child { text-align: right; } .tg-r b { font-size: 16px; } .tg-r small { display: block; font-size: 14px; color: var(--text2); }
 .tg-t { height: 18px; border-radius: 0 4px 4px 0; background: #d3e2d1; overflow: hidden; } .tg-t i { display: block; height: 100%; background: #2c7437; }
 @media (max-width: 620px) { .tg-r { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .tg-r > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } }
+.camp-cel { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; } .camp-cel select { min-height: 44px; font-size: 16px; padding: 0 10px; border: 1px solid var(--border2); border-radius: 8px; background: var(--bg); color: var(--text); }

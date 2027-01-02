@@ -71,13 +71,6 @@ function buildRecriaDashboard() {
   const campSelecCampanaObjRec = campanasCatRec.find(c => String(c.campana_id) === String(campSelecCampanaRec));
   const esCampanaActivaRecria = !!(campSelecCampanaObjRec && (campSelecCampanaObjRec.activa===true || String(campSelecCampanaObjRec.activa).toUpperCase()==='TRUE'));
 
-  h += `<div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;margin-top:-8px">
-    <label style="font-size:13px;font-weight:600">Campaña (Existencia):</label>
-    <select style="font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text)"
-      onchange="S.rcDashCampana=this.value;render()">
-      ${campanasCatRec.map(c=>`<option value="${c.campana_id}" ${String(campSelecCampanaRec)===String(c.campana_id)?'selected':''}>${c.nombre}${(c.activa===true||String(c.activa).toUpperCase()==='TRUE')?' (activa)':''}</option>`).join('')}
-    </select>
-  </div>`;
 
 
   // Rodeos de Recría para esta sección — TODOS, incluyendo inactivos (un
@@ -1309,7 +1302,6 @@ function buildCesionesCria() {
 
   // Historial
   h += `<div class="section-label">Historial de cesiones Cría → Recría</div>`;
-  h += histCampanaBarHtml_('cesiones'); // v301
   if (!cesiones.length) {
     h += `<div class="empty-state"><span class="ico">◌</span><div class="msg">Sin cesiones registradas aún.</div></div>`;
   } else {

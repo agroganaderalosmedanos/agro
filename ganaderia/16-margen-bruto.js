@@ -97,7 +97,6 @@ function buildSuperficie333_() {
   const val = (cid, act) => { const r = rows.find(x => String(x.campo_id) === String(cid) && actNorm333_(x.actividad) === act); if (r) return Number(r.hectareas) || ''; if (!hayGuardado && def) { const c = campos.find(x => String(x.campo_id) === String(cid)); const d = c ? def[String(c.nombre).toLowerCase().trim()] : null; return d && d[act] ? d[act] : ''; } return ''; };
   let h = `<div class="panel"><div class="panel-title">🗺 Hectáreas por actividad</div>
     <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Hectáreas que usa cada actividad en cada campo, por campaña (pueden cambiar de un año a otro). Se usan para los resultados por hectárea y la carga animal en los dashboards, el Margen Bruto y el Informe al Directorio.</div>
-    <div class="fgrid"><div class="fg"><label>Campaña</label><select onchange="S._supCamp=this.value;render()">${camps.map(c => `<option value="${c.campana_id}" ${String(c.campana_id) === String(S._supCamp) ? 'selected' : ''}>${c.nombre}</option>`).join('')}</select></div></div>
     ${!hayGuardado ? `<div style="font-size:12px;color:var(--gold-text,#a67c00);margin-bottom:8px">Esta campaña todavía no tiene hectáreas guardadas${def ? ': te propongo las que me pasaste, revisalas y tocá Guardar' : ''}.</div>` : ''}
     <div class="tw"><table class="dt"><thead><tr><th>Campo</th>${ACTS333_.map(a => `<th class="tc">${a[1]} (ha)</th>`).join('')}<th class="tc">Total</th></tr></thead><tbody>`;
   const tot = { cria: 0, recria: 0, terminacion: 0 };
@@ -1284,15 +1283,6 @@ function buildMargenBruto() {
   // Filtros: Campaña (única, para las 3 actividades) + fecha de corte
   h += `<div class="panel no-print" style="padding:14px 16px;margin-bottom:16px">
     <div class="fgrid" style="margin:0;align-items:flex-end;gap:16px;flex-wrap:wrap;display:flex">
-      <div class="fg" style="max-width:240px;min-width:0;flex:0 0 auto">
-        <label>Campaña <span style="font-size:11px;color:var(--text3)">(Cría + Recría + Terminación)</span></label>
-        ${campanasCatMB.length
-          ? `<select style="max-width:240px" onchange="S._mbCampana=this.value;render()">
-              ${campanasCatMB.map(c=>`<option value="${c.campana_id}" ${String(c.campana_id)===String(campSelecMB)?'selected':''}>${c.nombre}${campEsActivaNombre314_(c.nombre)?' (activa)':(!c.fecha_fin?' (en curso)':'')}</option>`).join('')}
-            </select>`
-          : '<span style="font-size:13px;color:var(--text3)">Sin campañas cargadas</span>'
-        }
-      </div>
       <div class="fg" style="max-width:220px;min-width:0;flex:0 0 auto">
         <label>Fecha de corte <span style="font-size:11px;color:var(--text3)">(solo aplica si la campaña está en curso)</span></label>
         <input type="date" id="mb-corte" value="${corteGlobal}" style="max-width:220px"

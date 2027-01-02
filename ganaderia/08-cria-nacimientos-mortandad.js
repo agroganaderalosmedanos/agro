@@ -22,7 +22,6 @@ function buildCurvaNacimientos() {
   const rodeosDisponibles = rodeosAll.filter(r => !campFiltro || String(r.campo_id) === String(campFiltro));
 
   // v296 -- el Excel de auditoría reproductiva se pasó a Estado de Vientres (era el mismo tema)
-  h += histCampanaBarHtml_('curva', 'Pariciones y mortandad de esa campaña.');
   h += `<div class="panel">
     <div class="panel-title">🐣 Curva de nacimientos y mortandad, por semana</div>
     <p class="helper-text" style="margin-bottom:14px">Nacidos vivos, nacidos muertos (Pariciones) y mortandad — agrupados por semana, para ver de un vistazo si un pico de muertes coincide con un pico de nacimientos. La mortandad mostrada es de rodeos de vacas y vaquillonas de Cría y de terneros/as — no de otras categorías (novillos, vaquillonas de Recría, etc.) que puedan estar en el mismo campo.</p>
@@ -294,16 +293,6 @@ function buildMortandadAnalisis() {
     <div class="panel-title">☠ Análisis de Mortandad — nacidos muertos, terneros muertos y abortos</div>
     <p class="helper-text" style="margin-bottom:14px">Separa las tres causas de pérdida que se suelen mezclar: <strong>nacidos muertos</strong> (mortinatos cargados en Pariciones), <strong>terneros muertos después de nacer</strong> (Mortandad cargada en el rodeo propio del ternero, ya con su alta) y <strong>abortos</strong> (vacas/vaquillonas que perdieron la preñez, tabla Abortos). Separado por rodeo de vientre.</p>
     <div class="fgrid" style="margin-bottom:6px">
-      <div class="fg"><label>Campaña</label>
-        <select onchange="
-          const c=(S.cache.campanas||[]).find(x=>String(x.campana_id)===this.value);
-          S._maCampana=this.value;
-          if (c) { S._maDesde=c.fecha_inicio||''; S._maHasta=c.fecha_fin||today(); }
-          render()">
-          <option value="">Todas (usar Desde/Hasta manual)</option>
-          ${campanasAll.map(c=>`<option value="${c.campana_id}" ${String(campanaFiltro)===String(c.campana_id)?'selected':''}>${c.nombre}${campEsActivaNombre314_(c.nombre)?' (activa)':(!c.fecha_fin?' (en curso)':'')}</option>`).join('')}
-        </select>
-      </div>
       <div class="fg"><label>Campo</label>
         <select onchange="S._maCampo=this.value;S._maRodeo='';render()">
           <option value="">Todos los campos</option>
@@ -323,7 +312,7 @@ function buildMortandadAnalisis() {
       <input type="checkbox" ${incluirOtros?'checked':''} onchange="S._maIncluirOtros=this.checked;render()">
       Incluir rodeos de terneros "pooled" sin vínculo a un rodeo madre por nombre (ej. "Terneros 2026") en el total — recomendado dejarlo desmarcado; si ya filtraste por Campaña, el filtro de fecha ya separa correctamente los animales de otra campaña aunque compartan rodeo
     </label>
-    ${(desde||hasta||campFiltro||rodeoFiltro||campanaFiltro) ? `<button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="S._maCampo='';S._maRodeo='';S._maDesde='';S._maHasta='';S._maCampana='';render()">✕ Limpiar filtros</button>` : ''}
+    ${(desde||hasta||campFiltro||rodeoFiltro||campanaFiltro) ? `<button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="S._maCampo='';S._maRodeo='';campAplicar_(1);render()">✕ Limpiar filtros</button>` : ''}
   </div>`;
 
   const { filas, otros, totalNacidosMuertos, totalTernerosMuertos, totalAbortos, totalTrasladas, totalNacidosVivosScope, totalMuertasPrenadas,

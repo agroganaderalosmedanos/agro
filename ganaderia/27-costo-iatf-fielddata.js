@@ -99,8 +99,6 @@ function buildCostoIatf() {
   const kpi = (lbl, val, sub) => `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;min-width:170px;flex:1"><div style="font-size:11.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.03em">${lbl}</div><div style="font-size:22px;font-weight:800;margin-top:4px">${val}</div>${sub ? `<div style="font-size:11.5px;color:var(--text3);margin-top:2px">${sub}</div>` : ''}</div>`;
   let h = `<div class="panel">
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
-      <label style="font-size:13px">Campaña</label>
-      <select id="ci-camp">${campanas.map(c => `<option value="${c.campana_id}" ${String(c.campana_id) === cid ? 'selected' : ''}>${fdEsc_(c.nombre)}</option>`).join('')}</select>
       <span style="font-size:12px;color:var(--text3)">Campaña de los <b>nacimientos</b>, igual que Servicios y Tactos: la IATF de octubre 2026 es de 2027/2028. Suma pajuelas, dispositivos, los remedios usados en la inseminación y los honorarios y gastos marcados como IATF. Es una vista aparte: el margen de Cría sigue cargando estos importes en la campaña en que se usan o se pagan.</span>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">

@@ -1187,7 +1187,6 @@ function buildInsumosPrecios330_() {
     <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Elegí el producto y la campaña: ves el precio guardado de cada mes, cuánto se consumió y cuánto costó. Cargá o corregí el precio de cada mes acá mismo. El costo de cada consumo usa el último precio cargado <strong>antes o en</strong> su fecha.</div>
     <div class="fgrid">
       <div class="fg" style="min-width:240px"><label>Producto</label><select onchange="S._ipProd=this.value;render()">${(() => { let o = '', cat = null; prods.forEach(p => { if (p.categoria !== cat) { if (cat !== null) o += '</optgroup>'; cat = p.categoria; o += `<optgroup label="${cat || 'Sin categoría'}">`; } o += `<option value="${p.producto_id}" ${String(p.producto_id) === String(S._ipProd) ? 'selected' : ''}>${p.nombre} (${p.unidad || 'unidad'})</option>`; }); return o + (cat !== null ? '</optgroup>' : ''); })()}</select></div>
-      <div class="fg"><label>Campaña</label><select onchange="S._ipCamp=this.value;render()">${D ? D.camps.map(c => `<option value="${c.campana_id}" ${String(c.campana_id) === String(D.camp && D.camp.campana_id) ? 'selected' : ''}>${c.nombre}</option>`).join('') : ''}</select></div>
       ${D && D.esKg ? `<div class="fg"><label>Cargar el precio</label><div class="radio-group"><div class="radio-pill ${(S._ipUnidad || 'kg') === 'kg' ? 'selected' : ''}" onclick="S._ipUnidad='kg';render()">por kg</div><div class="radio-pill ${(S._ipUnidad || 'kg') === 'tn' ? 'selected' : ''}" onclick="S._ipUnidad='tn';render()">por tonelada</div></div></div>` : ''}
     </div>`;
   if (!D) return h + '<div class="empty-state"><div class="msg">No hay productos cargados.</div></div></div>';
@@ -1330,7 +1329,7 @@ function insKardexProd351_() {
 function insKardexCtx351_() {
   const k = S._insK || (S._insK = {});
   const camps = (S.cache.campanas || []).slice().sort((a, b) => String(b.fecha_inicio || '').localeCompare(String(a.fecha_inicio || '')));
-  if (!k.periodo) { const act = (typeof campanaActivaGet_ === 'function' && campanaActivaGet_()) || camps[0]; k.periodo = act ? String(act.campana_id) : 'fechas'; }
+  if (!k.periodo) { k.periodo = campGlobal_() || 'fechas'; }
   const camp = k.periodo === 'fechas' ? null : camps.find(c => String(c.campana_id) === String(k.periodo)) || null;
   if (!camp && k.periodo !== 'fechas') k.periodo = 'fechas';
   const desde = camp ? String(camp.fecha_inicio || '') : (k.desde || '');
@@ -1443,7 +1442,7 @@ function insKardex351_(productoId, donde) {
   </div>
   <div class="fgrid" style="margin-bottom:10px">
     <div class="fg" style="min-width:240px"><label>Período</label><select onchange="insKardexSet351_('periodo', this.value)">
-      ${camps.map(c => `<option value="${c.campana_id}" ${sel(k.periodo, c.campana_id)}>Campaña ${c.nombre}${esPorCampo_(c.activa) ? ' (activa)' : ''}</option>`).join('')}
+      ${camps.filter(c => String(c.campana_id) === campGlobal_()).map(c => `<option value="${c.campana_id}" ${sel(k.periodo, c.campana_id)}>Campaña ${c.nombre}</option>`).join('')}
       <option value="fechas" ${sel(k.periodo, 'fechas')}>Entre fechas…</option></select></div>
     ${k.periodo === 'fechas' ? `<div class="fg"><label>Desde</label><input type="date" value="${k.desde || ''}" onchange="insKardexSet351_('desde', this.value)"></div>
     <div class="fg"><label>Hasta</label><input type="date" value="${k.hasta || ''}" onchange="insKardexSet351_('hasta', this.value)"></div>` : `<div class="fg"><label>Fechas</label><div style="font-size:13px;padding:8px 0">${fd(desde)} al ${fd(hasta)}</div></div>`}
