@@ -1035,6 +1035,37 @@ window.exportarComparacionEngordeExcel_ = async function () {
     xlFormatoMiles326_(wb); X.writeFile(wb, 'Comparacion_corrales_' + String(d.campana).replace('/', '-') + '.xlsx');
   } catch (err) { toast(err.message, 'err'); }
 };
+// n28 -- Gráficos de Comparación: ganancia de cada corral, los mismos corrales lado a lado en cada indicador, y de dónde
+// sale la ganancia de uno. Usan los corrales elegidos y los mismos números que la tabla de abajo.
+window.cgCambiar_ = (k, v, ver) => { S[k] = v; document.getElementById('cg').innerHTML = corralesGrafico_(); if (ver) { const e = document.getElementById('cg-det'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } };
+function corralesGrafico_() {
+  const { rows, fm } = S._cg, mon = v => (v < 0 ? '−' : '') + fm(Math.abs(v)), nom = d => d.r.nombre.replace(/^novillos\s+/i, ''), cab = d => d.util / d.cantIng, cb = S._cgVer === 'c';
+  const suma = f => rows.reduce((a, d) => a + (Number(f(d)) || 0), 0), G = rows.filter(d => d.cantIng).map(d => ({ d, v: cb ? cab(d) : d.util })).sort((a, b) => b.v - a.v);
+  if (!G.length) return '';
+  const mx = Math.max(0, ...G.map(x => x.v)), mn = Math.max(0, ...G.map(x => -x.v)), izq = mn ? Math.max(mn / (mx + mn), 0.12) : 0, tot = cb ? suma(d => d.util) / suma(d => d.cantIng) : suma(d => d.util), nuevos = G.filter(x => x.d.stk && !x.d.ultima).map(x => nom(x.d));
+  let h = `<div class="panel tg"><div class="panel-title">Ganancia de cada corral</div>
+    <div class="tg-f"><div class="fg"><label for="cg-ver">Ver</label><select id="cg-ver" onchange="cgCambiar_('_cgVer',this.value)"><option value="">Ganancia total</option><option value="c" ${cb ? 'selected' : ''}>Por cabeza que entró</option></select></div></div>
+    <div class="tg-n${tot < 0 ? ' cg-neg' : ''}">${mon(tot)}</div><p>${cb ? 'Por cabeza, en promedio' : 'Ganancia'} ${G.length === 1 ? 'del corral elegido' : 'entre los ' + G.length + ' corrales elegidos'}. La hacienda que queda está valuada al precio del mes: todavía no se vendió.</p>
+    ${G.map(({ d, v }) => `<div class="tg-r cg-r"><span><button type="button" class="cg-b" title="Ver de dónde sale" onclick="cgCambiar_('_cgDet','${d.rid}',1)">${nom(d)}</button><small>${d.stk ? `Entraron ${fn(d.cantIng)}, quedan ${fn(d.stk)}` : `Cerrado, entraron ${fn(d.cantIng)}`}${d.diasCorral317 ? ' · ' + fn(d.diasCorral317) + ' días' : ''}</small></span>
+      <div class="cg-g" style="grid-template-columns:${izq * 100}% minmax(0,1fr)"><span>${v < 0 ? `<i class="x" style="width:${-v / (mx + mn) / izq * 100}%"></i>` : ''}</span><span>${v > 0 ? `<i style="width:${v / mx * 100}%"></i>` : ''}</span></div>
+      <span><b class="${v < 0 ? 'cg-neg' : ''}">${mon(v)}</b><small>${cb ? 'por cabeza' : mon(cab(d)) + ' por cabeza'}</small></span></div>`).join('')}
+    ${nuevos.length ? `<p class="helper-text" style="margin-top:12px">${nuevos.join(', ')}: sin pesada todavía, no se cuenta ningún kilo ganado.</p>` : ''}</div>`;
+  // los mismos corrales, en el mismo orden, en cada indicador
+  const prods = (S.catalogs && S.catalogs.productos) || S.cache.productos || [], maiz = new Set(prods.filter(p => /^ma[ií]z/i.test(p.nombre || '')).map(p => String(p.producto_id))), corte = S._corteEng || today(), porKg = f => d => d.kgG > 0 ? f(d) / d.kgG : null, kg = (x, n) => fn(x, n) + ' kg';
+  const I = [['Aumento por día', 'kilos por animal', d => d.gd || null, v => kg(v, 2), 1], ['Kilos ganados por cabeza', 'de las que entraron', d => d.kgG > 0 ? d.kgG / d.cantIng : null, v => kg(v, 0), 1],
+    ['Maíz por cabeza', 'de las que entraron', d => { const q = egConsumos_(d.rid, corte).filter(c => maiz.has(String(c.producto_id))).reduce((a, c) => a + (Number(c.cantidad) || 0), 0); return q ? q / d.cantIng : null; }, v => kg(v, 0), 0],
+    ['Comida por kilo ganado', 'hasta la última pesada', d => d.caXkg > 0 ? d.caXkg : null, mon, -1], ['Costo por kilo ganado', 'comida, veterinaria y sueldos', porKg(d => d.ca + d.sueldoProrr), mon, -1], ['Ganancia por kilo ganado', '', porKg(d => d.util), mon, 1]];
+  if (G.length > 1) h += `<div class="panel tg"><div class="panel-title">Comparar los corrales</div><div class="cg-c">${I.map(([t, s, f, fmt, mejor]) => {
+    const V = rows.map(d => ({ d, v: f(d) })), ok = V.filter(x => x.v !== null && isFinite(x.v)); if (!ok.length) return '';
+    const m = Math.max(...ok.map(x => Math.abs(x.v))) || 1, b = mejor && ok.length > 1 ? (mejor > 0 ? Math.max : Math.min)(...ok.map(x => x.v)) : null;
+    return `<div><h3>${t}${s ? `<small>${s}</small>` : ''}</h3>${V.map(x => `<div class="cg-f${x.v !== null && x.v === b ? ' b' : ''}"><span>${nom(x.d)}</span><b class="${x.v < 0 ? 'cg-neg' : ''}">${x.v === null ? 'Sin dato' : fmt(x.v)}${x.v !== null && x.v === b ? '<em>el mejor</em>' : ''}</b><div><i class="${x.v < 0 ? 'x' : ''}" style="width:${Math.abs(x.v || 0) / m * 100}%"></i></div></div>`).join('')}</div>`; }).join('')}</div></div>`;
+  const d = rows.find(x => String(x.rid) === String(S._cgDet) && x.cantIng) || G[0].d, vet = egCostoAlim_(d.rid, corte, 'Veterinaria', 'ARS');
+  const E = [['Ventas', d.iv], [`Hacienda que queda (${fn(d.stk)} cabezas)`, d.ivStock, d.stk], ['Animales pasados a otro corral', d.cesEnv]].filter(x => x[1] > 0), C = [[`Entrada (${fn(d.cantIng)} cabezas)`, d.cc, d.cantIng], ['Comida', d.ca - vet, d.cantIng], ['Sueldos', d.sueldoProrr, d.cantIng], ['Veterinaria', vet, d.cantIng]].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), su = L => L.reduce((a, x) => a + x[1], 0), M = Math.max(1, ...E.concat(C).map(x => x[1]));
+  const fila = (x, c) => `<div class="tg-r cg-r"><span>${x[0]}</span><div class="cg-g"><span style="border:0"><i class="${c ? 'x d' : ''}" style="width:${x[1] / M * 100}%"></i></span></div><span><b>${c ? '−' : ''}${fm(x[1])}</b>${x[2] ? `<small>${fm(x[1] / x[2])} por cabeza</small>` : ''}</span></div>`;
+  return h + `<div class="panel tg"><div class="panel-title">De dónde sale</div><div class="tg-f"><div class="fg" style="flex-basis:280px"><label for="cg-det">Corral</label><select id="cg-det" onchange="cgCambiar_('_cgDet',this.value)">${rows.filter(x => x.cantIng).map(x => `<option value="${x.rid}" ${x === d ? 'selected' : ''}>${nom(x)}</option>`).join('')}</select></div></div>
+    <h3>Lo que entra</h3>${E.map(x => fila(x, 0)).join('')}<h3 style="margin-top:22px">Lo que cuesta</h3>${C.map(x => fila(x, 1)).join('')}
+    <div class="tg-r cg-r cg-t"><span><b>Ganancia</b></span><span class="helper-text">${fm(su(E))} menos ${fm(su(C))}</span><span><b class="${d.util < 0 ? 'cg-neg' : ''}">${mon(d.util)}</b><small>${mon(cab(d))} por cabeza</small></span></div></div>`;
+}
 function buildEngordeComparacion_(rodeosEngTodos, fm) {
   if (!rodeosEngTodos.length) return '<div class="empty-state"><span class="ico">◌</span><div class="msg">No hay corrales de Engorde.</div></div>';
   const moneda = S.engordeMoneda || 'ARS';
@@ -1101,7 +1132,8 @@ function buildEngordeComparacion_(rodeosEngTodos, fm) {
   // del mejor NO puede filtrar los valores ≤0 como hace best() para el resto.
   const bUtil = rows.map(r=>r.util).filter(v=>v!==null).length ? Math.max(...rows.map(r=>r.util).filter(v=>v!==null)) : null;
 
-  let h = chips319_ + '<div class="tw"><table class="dt"><thead><tr><th>Indicador</th>' + rows.map(r=>`<th class="tc">${r.r.nombre}${r.cerrado?' <span style="font-size:10px;font-weight:600;color:var(--text3)">(cerrado)</span>':''}</th>`).join('') + '</tr></thead><tbody>';
+  S._cg = { rows, fm };
+  let h = chips319_ + '<div id="cg">' + corralesGrafico_() + '</div><div class="tw"><table class="dt"><thead><tr><th>Indicador</th>' + rows.map(r=>`<th class="tc">${r.r.nombre}${r.cerrado?' <span style="font-size:10px;font-weight:600;color:var(--text3)">(cerrado)</span>':''}</th>`).join('') + '</tr></thead><tbody>';
   // v318 -- lo mismo que se muestra queda guardado para el Excel (S._cmpExport318)
   const exp318 = [];
   const expMon318 = v => (moneda === 'USD' ? convertirAMoneda_(v, corteComp, 'USD') : v);
