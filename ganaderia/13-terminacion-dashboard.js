@@ -937,6 +937,26 @@ function buildDetalleInsumosFiltrable_(filas, titulo, fm, mostrarCorral, idSuffi
     <td class="tr" style="color:var(--clay-text);font-size:15px">${fm(tot)}</td></tr>`;
   return t + '</tbody></table></div></div>';
 }
+// n25 -- Sueldos de Terminación de cada corral. El sueldo de cada mes y campo se reparte entre los corrales de
+// ese campo según sus cabezas por los días que estuvieron ese mes: un corral recién abierto no paga los meses
+// anteriores. El mes en que no hubo hacienda en ningún corral del campo no se le carga a ninguno.
+let _egSueldoMemo = null;
+function egSueldosPorCabezaDia_(corte, rodeos) {
+  const k = [S.cache.movimientos, S.cache.ventas, S.cache.mortandad, sueldosGetAll_().map(s => [s.periodo, s.campo_id, sueldoImporteActividad_(s, 'engorde')].join()).join('|'), corte, rodeos.map(r => r.rodeo_id + ':' + r.campo_id).join()];
+  if (_egSueldoMemo && _egSueldoMemo.k.every((x, i) => x === k[i])) return _egSueldoMemo.v;
+  const v = {}, mes = {}, porDia = {}, dia = d => d.toISOString().slice(0, 10);
+  sueldosGetAll_().forEach(s => { const m = String(s.periodo).slice(0, 7); if (m <= String(corte).slice(0, 7)) { const q = m + '|' + s.campo_id; mes[q] = (mes[q] || 0) + sueldoImporteActividad_(s, 'engorde'); } });
+  // el stock solo cambia los días con movimientos: entre medio se repite
+  const cambios = new Set([...(S.cache.movimientos || []).map(m => m.fecha), ...(S.cache.ventas || []).map(x => x.fecha_salida), ...(S.cache.mortandad || []).map(m => m.fecha)].map(x => String(x || '').slice(0, 10)));
+  const meses = Object.keys(mes).map(q => q.slice(0, 7)).sort(); if (!meses.length) { _egSueldoMemo = { k, v }; return v; }
+  let st = null;
+  for (let d = new Date(meses[0] + '-01T00:00:00Z'); dia(d) <= corte; d.setUTCDate(d.getUTCDate() + 1)) {
+    const f = dia(d); if (!st || cambios.has(f)) st = stockPorRodeoACorte_(f);
+    rodeos.forEach(r => { const c = Math.max(0, st[String(r.rodeo_id)] || 0), q = f.slice(0, 7) + '|' + r.campo_id; if (c && mes[q]) (porDia[q] = porDia[q] || {})[r.rodeo_id] = ((porDia[q] || {})[r.rodeo_id] || 0) + c; });
+  }
+  Object.keys(porDia).forEach(q => { const t = Object.values(porDia[q]).reduce((a, x) => a + x, 0); Object.keys(porDia[q]).forEach(id => { v[id] = (v[id] || 0) + mes[q] * porDia[q][id] / t; }); });
+  _egSueldoMemo = { k, v }; return v;
+}
 // Calcula el detalle económico/productivo completo de UN corral, a una fecha
 // de corte dada. Extraído de buildEngordeComparacion_ para poder reusarlo
 // también en el detalle expandible de Historial (ver buildEngordeHistorial_)
@@ -976,13 +996,8 @@ function calcDetalleCorralEng_(r, corteComp, rodeosEngTodos) {
   // Cesión enviada a otro corral (ej: se cerró consolidando en otro) — sin
   // esto, un corral cerrado por traslado interno mostraba pérdida falsa.
   const cesEnv = egIngresoCesionEnviada_(rid, corteComp, 'ARS').total;
-  const sueldoEngCampo = sueldoTotalActividad_('engorde', s =>
-    String(s.campo_id) === String(r.campo_id) &&
-    String(s.periodo).slice(0,7) <= String(corteComp).slice(0,7)
-  );
-  const corralesMismoCampo = rodeosEngTodos.filter(rr => String(rr.campo_id) === String(r.campo_id));
-  const totalAnimCampo = corralesMismoCampo.reduce((s, rr) => s + egCantIngresada_(rr.rodeo_id), 0);
-  const sueldoProrr = totalAnimCampo > 0 ? sueldoEngCampo * (cantIng / totalAnimCampo) : 0;
+  // n25 -- (Crist, 02/01/2027) por cabezas y días de cada mes, no por cabezas ingresadas
+  const sueldoProrr = egSueldosPorCabezaDia_(corteComp, rodeosEngTodos)[String(rid)] || 0;
   const util = iv + ivStock + cesEnv - ca - cc - sueldoProrr;
   const dias = (fi && ultima) ? Math.round((new Date(ultima.fecha)-new Date(fi))/86400000) : null;
   const cerrado = stk === 0;
@@ -1127,7 +1142,7 @@ function buildEngordeComparacion_(rodeosEngTodos, fm) {
   h += row('Cesión/compra externa (Recría o compra directa)', r=>r.ccExterno, fm);
   h += row('Cesión interna recibida (de otro corral)', r=>r.ccInterno>0?r.ccInterno:null, fm);
   h += row('Costo alimentación (hasta el corte)', r=>r.ca, fm);
-  h += row('Sueldos (prorrateado por campo)', r=>r.sueldoProrr>0?r.sueldoProrr:null, fm);
+  h += row('Sueldos (por cabezas y días)', r=>r.sueldoProrr>0?r.sueldoProrr:null, fm);
   h += row('Costo total', r=>r.ca+r.cc+r.sueldoProrr, fm);
   h += rowTag('Alim. / kg ganado (hasta última pesada)', r=>r.caXkg, fm, bCaXkg, true);
   exp318.push(['RESULTADOS' + (moneda === 'USD' ? ' (U$S)' : ' ($)')]);
@@ -1470,7 +1485,7 @@ function buildEngordeHistorial_(rodeosEng, fm) {
         <div><span style="color:var(--text3)">Cesión/compra externa</span><br><strong>${fm(d.ccExterno)}</strong></div>
         ${d.ccInterno>0?`<div><span style="color:var(--text3)">Cesión interna recibida</span><br><strong>${fm(d.ccInterno)}</strong></div>`:''}
         <div><span style="color:var(--text3)">Costo alimentación</span><br><strong>${fm(d.ca)}</strong></div>
-        <div><span style="color:var(--text3)">Sueldos (prorrateado)</span><br><strong>${fm(d.sueldoProrr)}</strong></div>
+        <div><span style="color:var(--text3)">Sueldos (por cabezas y días)</span><br><strong>${fm(d.sueldoProrr)}</strong></div>
         <div><span style="color:var(--text3)">Ingreso ventas</span><br><strong>${fm(d.iv)}</strong></div>
         ${d.cesEnv>0?`<div><span style="color:var(--text3)">Cesión enviada (a otro corral)</span><br><strong>${fm(d.cesEnv)}</strong></div>`:''}
         <div><span style="color:var(--text3)">Alim. / kg ganado</span><br><strong>${d.caXkg!==null?fm(d.caXkg):'—'}</strong></div>
