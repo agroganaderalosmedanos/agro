@@ -668,10 +668,11 @@ function campAplicar_(siempre) {
   if (S._insK && S._insK.periodo !== 'fechas') S._insK.periodo = id;
 }
 const campOpciones_ = () => { const id = campGlobal_(); return histCampanasOrden_().map(c => ({ id: String(c.campana_id), n: c.nombre, a: campEsActivaNombre314_(c.nombre), e: String(c.campana_id) === id })); };
-// La llama el encabezado. Devuelve la campaña que quedó puesta
+// ¿Hay algo escrito sin guardar?
+window.ganSucio = () => [...document.querySelectorAll('#content input[type=text],#content input[type=number],#content input:not([type]),#content textarea')].some(i => i.value !== i.defaultValue && i.offsetParent);
+// La llama el selector del encabezado
 window.ganCampana = id => {
-  const a = [...document.querySelectorAll('#content input[type=text],#content input[type=number],#content input:not([type]),#content textarea')].some(i => i.value !== i.defaultValue && i.offsetParent);
-  if (String(id) === campGlobal_() || a && !confirm('Lo que escribiste en esta pantalla no se guardó. ¿Cambiar de campaña igual?')) { campAvisar_(); return; }
+  if (String(id) === campGlobal_() || ganSucio() && !confirm('Lo que escribiste en esta pantalla no se guardó. ¿Cambiar de campaña igual?')) { campAvisar_(); return; }
   S._camp = String(id); campAplicar_(); render(); scrollTo(0, 0);
 };
 function campAvisar_() {

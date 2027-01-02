@@ -126,7 +126,7 @@ body.imp{overflow:hidden}body.imp>#hoja{display:block;position:fixed;inset:0;z-i
 <nav id="nav" aria-label="Menú" hidden></nav>
 <div class="in vb" id="vb" hidden><button class="b l" id="bv">‹ Volver</button><button class="b l" id="bp">Pantalla principal</button><span class="mig"></span><span class="k" id="sv" hidden>Solo para mirar</span></div>
 <main id="m" aria-live="polite"></main>
-<script src="ganaderia/00-menu.js?v=n22"></script>
+<script src="ganaderia/00-menu.js?v=n23"></script>
 <script>
 /* ============ CONEXION: lo unico que cambia si la base se muda ============ */
 const BASE_URL = 'https://ogklbhjvwtzdiwhgxedq.supabase.co';
@@ -203,7 +203,7 @@ async function cargar(cual) {
   if (!emp.length || !camps.length) throw new Err('Este usuario todavía no tiene acceso a ninguna empresa.');
   const h = hoy(), suyas = camps.filter(x => x.empresa_id === emp[0].id), agr = suyas.filter(x => x.tipo === 'agricola'), act = agr.find(x => x.inicio <= h && x.fin >= h) || agr[0] || suyas[0] || camps[0], c = suyas.find(x => x.id === cual) || act;
   const vieja = c.id !== act.id && !(c.tipo === 'ganadera' && c.inicio <= h && c.fin >= h);
-  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 97'; D.emp1 = $('#emp').textContent; $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); D.vieja = vieja; cabCamp(); if (D.gan) { if (vista === 'inicio' || vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
+  D = { emp:emp[0], camp:c, camps:suyas, actual:act.id, gan:c.tipo === 'ganadera', socios, prods, labs, conts }; const conLogo = /m[eé]danos/i.test(D.emp.nombre); $('#logo').hidden = !conLogo; $('#emp').textContent = (conLogo ? '' : D.emp.nombre + ' · ') + 'Versión 98'; D.emp1 = $('#emp').textContent; $('#fcam').innerHTML = suyas.map(x => `<option value="${x.id}" ${x.id === c.id ? 'selected' : ''}>${x.tipo === 'ganadera' ? 'Ganadera' : 'Agrícola'} ${esc(x.nombre)}${x.estado === 'finalizada' ? ' (finalizada)' : ''}</option>`).join(''); D.vieja = vieja; cabCamp(); if (D.gan) { if (vista === 'inicio' || vista === 'sociedad' || SOLO_AGR.includes(vista)) vista = 'costos'; if (ULT.cosecha) ULT.cosecha = 'rollos'; ULT.g_costos = 'costos' }
   D.per = await api('rpc/mis_permisos', { method:'POST', body:JSON.stringify({ p_empresa:D.emp.id }) }).catch(x => { if (noEsta(x)) return null; throw x }); if (D.per && !D.per.duena && !D.per.p) throw new Err('Este usuario no tiene acceso a la empresa.'); $('#copia').hidden = !!D.per && !D.per.duena;
   await refrescar();
 }
@@ -1436,7 +1436,7 @@ function formularios(base, texto, datos, hist, nombre, volver) {
   document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!b.dataset.si) { b.dataset.si = 1; b.textContent = '¿Seguro? Tocá de nuevo'; return } b.disabled = true; try { await borrar(b.dataset.del, b.dataset.id); await (b.dataset.del === 'tarifas' ? refrescarLab() : refrescarIns()); volver(); aviso1('Precio borrado.') } catch (x) { volver(x.message) } });
 }
 // las actividades solo se abren o se cierran; en la computadora, al abrir una opción se entra a la última pantalla usada
-$('#nav').onclick = e => { const { s, g, v, gs, gi } = e.target.closest('button')?.dataset || {}; if (gs) { abGN = abGN === gs ? null : gs; return dibNav() } if (gi) { const [a, n] = gi.split('|'); return irGan(a, +n) } if (s) { abS = abS === s ? null : s; return dibNav() } if (g && (abG === g || !PC.matches)) { abG = abG === g ? null : g; return dibNav() } if (g || v) irA(g || v) };
+$('#nav').onclick = e => { const { s, g, v, gs, gi } = e.target.closest('button')?.dataset || {}; if (gs) { if (abGN === gs || !PC.matches) { abGN = abGN === gs ? null : gs; return dibNav() } if (vista === 'd_gan' && ganF?.contentWindow.ganSucio?.() && !confirm('Lo que escribiste en esta pantalla no se guardó. ¿Salir igual?')) return; return irGan(gs, 0) } if (gi) { const [a, n] = gi.split('|'); return irGan(a, +n) } if (s) { abS = abS === s ? null : s; return dibNav() } if (g && (abG === g || !PC.matches)) { abG = abG === g ? null : g; return dibNav() } if (g || v) irA(g || v) };
 const irV = async v => { if (SUB[v]) v = subDe(v).some(x => x[0] === ULT[v]) ? ULT[v] : subDe(v)[0][0]; vista = v; F.ot = null; F.ver = 'faltan'; F.q = ''; F.nuevo = null;
   if (['costos', 'sociedad', 'camiones', 'plan', 'facturas', 'compras'].includes(v) && D.viejo) { m.innerHTML = '<p class="s">Recalculando los costos…</p>'; try { await refrescar() } catch (x) { m.innerHTML = `<div class="msg e">${esc(x.message)}</div>`; return } if (vista !== v) return }
   pintar(); scrollTo(0, 0) };
@@ -2501,7 +2501,7 @@ function zip(A) {
   return new Blob([...P, ...C, new Uint8Array([...n4z(0x06054b50), ...n2(0, 0, A.length, A.length), ...n4z(tc, pos), ...n2(0)])], { type:'application/zip' }) }
 // el Excel de Ganadería lo arma ganaderia/copia.html, con su misma conexión y sin abrir sus pantallas
 function copiaGan() { return new Promise((ok, mal) => { const f = document.createElement('iframe'), t = setTimeout(() => fin(mal, new Err('Ganadería no respondió. Revisá internet y probá de nuevo.')), 120000), fin = (q, x) => { clearTimeout(t); f.remove(); q(x) };
-  f.hidden = true; f.title = 'Copia de Ganadería'; f.onload = async () => { try { const w = f.contentWindow; if (!w.copiar) throw new Err('No se pudo abrir Ganadería.'); const b = new Uint8Array(await w.copiar()); fin(ok, b) } catch (x) { fin(mal, new Err('Ganadería: ' + x.message)) } }; f.src = 'ganaderia/copia.html?v=n22'; document.body.append(f) }) }
+  f.hidden = true; f.title = 'Copia de Ganadería'; f.onload = async () => { try { const w = f.contentWindow; if (!w.copiar) throw new Err('No se pudo abrir Ganadería.'); const b = new Uint8Array(await w.copiar()); fin(ok, b) } catch (x) { fin(mal, new Err('Ganadería: ' + x.message)) } }; f.src = 'ganaderia/copia.html?v=n23'; document.body.append(f) }) }
 $('#copia').onclick = async () => { const b = $('#copia'), rot = b.innerHTML; b.disabled = true; b.textContent = 'Copiando…';
   try { const t = {}, faltan = []; // una tabla que todavía no existe en la base se saltea; si otra no se puede leer, se avisa
     for (const n of TABLAS) try { t[n] = await todo(`${n}?select=*&order=${ORDEN[n] || 'id'}`) } catch (x) { if (noEsta(x)) continue; if (!ses || /conectar|conexión|respondió/i.test(x.message)) throw x; faltan.push(n) }
