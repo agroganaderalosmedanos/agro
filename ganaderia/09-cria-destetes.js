@@ -136,6 +136,7 @@ function buildDestetes() {  let h = `<div class="page-header"><div class="page-t
     h += '</tbody></table></div>';
   }
   h += '</div>';
+  h += destetesGrafico_(filasConDatos);
 
   // ── Historial con filtros de campo y rodeo ──
   h += `<div class="fgrid" style="margin-bottom:10px">
@@ -155,6 +156,31 @@ function buildDestetes() {  let h = `<div class="page-header"><div class="page-t
   <button class="btn btn-secondary btn-sm" id="de-confirmar-campanas-btn" onclick="confirmarCampanasBloque_('destetes', 'Destetes', 'de-confirmar-campanas-btn')" style="margin-bottom:10px;font-size:12px">🔄 Confirmar campañas por fecha (masivo)</button>
   <div id="de-hist-tabla">` + buildDestetesTabla_(items.filter(d => histEnCampana_('destetes', d))) + `</div>`;
   return h;
+}
+// Gráfico de la preñada al ternero: mismos números que el comparativo de arriba. Logrados = al pie + destetados.
+// El total incluye los rodeos que ya no tienen animales, que no se muestran en la lista.
+function destetesGrafico_(filas) {
+  const F = filas.filter(f => f.prenadas > 0 && (f.alPie != null || !(f.stockActual > 0))).map(f => ({ ...f, log: (f.alPie || 0) + f.destetados }));
+  if (!F.length) return '';
+  const su = (L, k) => L.reduce((a, f) => a + (Number(f[k]) || 0), 0), pc = (a, b) => (a / b * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%';
+  const G = F.filter(f => f.stockActual > 0).sort((a, b) => b.log / b.prenadas - a.log / a.prenadas), sin = F.filter(f => !(f.stockActual > 0)), p = su(F, 'prenadas'), t = su(F, 'log'), de = su(F, 'destetados'), fa = su(F, 'faltan'), mx = Math.max(...F.map(f => f.prenadas));
+  S._deGraf = F; if (!G.some(f => f.nombre + '|' + f.campo === S._deRod)) S._deRod = '';
+  return `<div class="panel tg"><div class="panel-title">De la vaca preñada al ternero</div>
+    <div class="tg-n">${pc(t, p)}</div><p>${fn(t)} terneros logrados de ${fn(p)} vacas preñadas: ${fn(t - de)} al pie y ${fn(de)} destetados.${fa ? ` La parición no terminó: faltan parir ${fn(fa)}.` : ''}</p>
+    <div class="tg-l"><span><i></i>Terneros logrados</span><span><i class="v"></i>Preñadas sin ternero</span></div>
+    ${G.map(f => `<div class="tg-r"><span>${f.nombre}<small>${f.campo}</small></span><div><div class="tg-t" style="width:${f.prenadas / mx * 100}%"><i style="width:${Math.max(0, Math.min(100, f.log / f.prenadas * 100))}%"></i></div></div><span><b>${pc(f.log, f.prenadas)}</b><small>${fn(f.log)} de ${fn(f.prenadas)}</small></span></div>`).join('')}
+    ${sin.length ? `<p class="helper-text" style="margin-top:12px">El total suma ${fn(su(sin, 'prenadas'))} preñadas de ${sin.map(f => f.nombre).join(', ')}, que ya no tiene animales.</p>` : ''}
+    <div class="panel-title" style="margin-top:28px">Por qué se perdieron</div>
+    <div class="tg-f"><div class="fg"><label for="de-graf-rodeo">Rodeo</label><select id="de-graf-rodeo" onchange="S._deRod=this.value;document.getElementById('de-graf-per').innerHTML=destetesPerdidas_()"><option value="">Todos</option>${G.map(f => `<option value="${f.nombre}|${f.campo}" ${f.nombre + '|' + f.campo === S._deRod ? 'selected' : ''}>${f.nombre}</option>`).join('')}</select></div></div>
+    <div id="de-graf-per" aria-live="polite">${destetesPerdidas_()}</div></div>`;
+}
+// Se cambia solo este cuadro, sin volver a dibujar la pantalla, para no borrar un destete a medio cargar.
+function destetesPerdidas_() {
+  const L = (S._deGraf || []).filter(f => !S._deRod || f.nombre + '|' + f.campo === S._deRod), s = k => L.reduce((a, f) => a + (Number(f[k]) || 0), 0), p = s('prenadas'), dif = s('dif'), mel = s('mellizos'), fa = s('faltan');
+  const R = [['Terneros que murieron después de nacer', s('muertosPost')], ['Vacas que salieron sin parir', s('salieron')], ['Nacidos muertos', s('nacM')], ['Abortos', s('abortos')], ['Vacas muertas', s('muertas')]].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  if (!R.length) return '<p>No hay pérdidas cargadas.</p>';
+  return R.map(x => `<div class="tg-r"><span>${x[0]}</span><div><div class="tg-t" style="background:none"><i style="width:${x[1] / R[0][1] * 100}%"></i></div></div><span><b>${fn(x[1])}</b><small>${(x[1] / p * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 })}%</small></span></div>`).join('')
+    + `<p class="helper-text" style="margin-top:12px">El porcentaje es sobre las preñadas. Suman ${fn(R.reduce((a, x) => a + x[1], 0))}.${mel ? ` Se ${mel === 1 ? 'descuenta 1 mellizo' : `descuentan ${fn(mel)} mellizos`}.` : ''}${fa ? ` Faltan parir ${fn(fa)}.` : ''}${dif < 0 ? ` Parieron ${fn(-dif)} más de las que da la cuenta: falta revisarlo.` : dif > 0 ? ` Hay ${fn(dif)} sin explicar.` : ''} Quedan ${fn(p - s('alPie') - s('destetados'))} terneros menos que vacas preñadas.</p>`;
 }
 // Columnas + armado de la tabla de historial de Destetes — separado para
 // reusarlo en el render inicial y en el refiltrado por campo/rodeo.
