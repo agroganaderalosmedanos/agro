@@ -664,16 +664,6 @@ function buildABMCorrales_() {
           ${(cfg.precioCompra && precioCabMov && Math.round(Number(cfg.precioCompra))!==Math.round(precioCabMov))?`<div style="font-size:10px;font-weight:700;color:#92400e;background:#fef3c7;border-radius:4px;padding:2px 6px;margin-top:3px;display:flex;align-items:center;gap:6px">⚠ Reemplaza al movimiento ($ ${fn(Math.round(precioCabMov))}/cab.) <button type="button" class="abm-corral-revert" data-rid="${rid}" data-field="precioCompra" title="Volver a usar el valor del movimiento" style="font-size:10px;padding:2px 6px;cursor:pointer;border:1px solid #92400e;border-radius:4px;background:#fff;color:#92400e">↺ usar movimiento</button></div>`:''}
         </div>
 
-        <div class="fg"><label style="font-size:11px">Peso objetivo (kg)</label>
-          <input type="number" class="abm-corral-input" data-rid="${rid}" data-field="pesoObjetivo"
-            value="${cfg.pesoObjetivo||''}" placeholder="Ej: 480" style="font-size:13px;padding:4px 6px;width:90px">
-        </div>
-
-        <div class="fg"><label style="font-size:11px">$/kg estimado de venta <span style="font-size:10px;color:var(--text3)">(tu hipótesis)</span></label>
-          <input type="number" class="abm-corral-input" data-rid="${rid}" data-field="precioProyectado"
-            value="${cfg.precioProyectado||''}" placeholder="Ej: 3500" style="font-size:13px;padding:4px 6px;width:110px">
-        </div>
-
       </div>
     </div>`;
   });

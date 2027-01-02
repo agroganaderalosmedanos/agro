@@ -328,8 +328,8 @@ html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
 
 /* n28 -- gráficos de Comparación de corrales */
 .cg-r { grid-template-columns: 220px minmax(0, 1fr) 190px; } .cg-r small { white-space: normal; } .cg-neg { color: var(--red); } .cg-t { border-bottom: 0; border-top: 2px solid var(--border2); }
-.cg-g { display: grid; align-items: center; } .cg-g > span { display: flex; align-items: center; height: 26px; } .cg-g > span:first-child { justify-content: flex-end; border-right: 2px solid var(--border2); } .cg-g > span:only-child { justify-content: flex-start; }
-.cg-g i { display: block; height: 18px; background: #2c7437; border-radius: 0 4px 4px 0; } .cg-g i.x { background: #b3261e; border-radius: 4px 0 0 4px; } .cg-g i.d { border-radius: 0 4px 4px 0; }
+.cg-g { display: grid; align-items: center; } .cg-g > span { display: flex; align-items: center; height: 26px; } .cg-g > span:first-child { justify-content: flex-end; border-right: 2px solid var(--border2); } .cg-g > span:only-child { justify-content: flex-start; border-right: 0; }
+.cg-g i { display: block; height: 18px; background: #2c7437; border-radius: 0 4px 4px 0; } .cg-g i.x { background: #b3261e; border-radius: 4px 0 0 4px; } .cg-g i.p, .tg-l i.p { background: repeating-linear-gradient(135deg, #2c7437 0 5px, #8fbd95 5px 9px); } .cg-g i.x.p { background: repeating-linear-gradient(135deg, #b3261e 0 5px, #e0a39f 5px 9px); } .tg-f input { width: 100%; min-height: 44px; font-size: 16px; } .cg-g i.d { border-radius: 0 4px 4px 0; }
 .cg-b { border: 0; background: none; padding: 4px 0; font: inherit; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .tg h3 { margin: 0 0 6px; font-size: 16px; font-weight: 600; } .tg h3 small { display: block; font-size: 13.5px; font-weight: 400; color: var(--text2); min-height: 1.4em; }
 .cg-c { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 28px 32px; }
@@ -359,7 +359,7 @@ html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
   [data-noche] .btn-danger:hover { background: #522621; }
   [data-noche] .nv-o { background: #332a14; color: #f0dca6; }
   [data-noche] :is(.tg-l i.v, .tg-t) { background: #2b4431; } [data-noche] :is(.tg-l i:not(.v), .tg-t i) { background: #62b56c; }
-  [data-noche] :is(.cg-g i, .cg-f.b i) { background: #62b56c; } [data-noche] .cg-f i { background: #3c6646; } [data-noche] .cg-f.b i { background: #62b56c; } [data-noche] :is(.cg-g i.x, .cg-f i.x) { background: #e07a70; }
+  [data-noche] :is(.cg-g i:not(.p), .cg-f.b i) { background: #62b56c; } [data-noche] :is(.cg-g i.p, .tg-l i.p) { background: repeating-linear-gradient(135deg, #62b56c 0 5px, #2f5638 5px 9px) !important; } [data-noche] .cg-f i { background: #3c6646; } [data-noche] .cg-f.b i { background: #62b56c; } [data-noche] :is(.cg-g i.x:not(.p), .cg-f i.x) { background: #e07a70; }
   [data-noche] #gan-tapa { background: #0f1a12 !important; color: #a5dcab !important; }
   [data-noche] :is([style*="background:#fff"], [style*="background: #fff"]) { background: #142119 !important; }
   [data-noche] :is([style*="background:#fef3c7"], [style*="background: #fef3c7"]) { background: #332a14 !important; }

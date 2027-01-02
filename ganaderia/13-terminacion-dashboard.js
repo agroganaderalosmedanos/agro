@@ -1036,35 +1036,52 @@ window.exportarComparacionEngordeExcel_ = async function () {
   } catch (err) { toast(err.message, 'err'); }
 };
 // n28 -- Gráficos de Comparación: ganancia de cada corral, los mismos corrales lado a lado en cada indicador, y de dónde
-// sale la ganancia de uno. Usan los corrales elegidos y los mismos números que la tabla de abajo.
-window.cgCambiar_ = (k, v, ver) => { S[k] = v; document.getElementById('cg').innerHTML = corralesGrafico_(); if (ver) { const e = document.getElementById('cg-det'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } };
+// sale la ganancia de uno. Usan los corrales elegidos y los mismos números que la tabla de abajo y Proyección de costos.
+// (Crist, 02/01/2027) un corral terminado no se compara con uno a medio camino: el que tiene hacienda va proyectado
+// hasta la venta; «A hoy» muestra lo de la tabla.
+window.cgCambiar_ = (k, v, ver) => { if (k) S[k] = v; document.getElementById('cg').innerHTML = corralesGrafico_(); if (ver) { const e = document.getElementById('cg-det'); e.scrollIntoView({ block: 'center' }); e.focus({ preventScroll: true }); } };
 function corralesGrafico_() {
-  const { rows, fm } = S._cg, mon = v => (v < 0 ? '−' : '') + fm(Math.abs(v)), nom = d => d.r.nombre.replace(/^novillos\s+/i, ''), cab = d => d.util / d.cantIng, cb = S._cgVer === 'c';
-  const suma = f => rows.reduce((a, d) => a + (Number(f(d)) || 0), 0), G = rows.filter(d => d.cantIng).map(d => ({ d, v: cb ? cab(d) : d.util })).sort((a, b) => b.v - a.v);
-  if (!G.length) return '';
-  const mx = Math.max(0, ...G.map(x => x.v)), mn = Math.max(0, ...G.map(x => -x.v)), izq = mn ? Math.max(mn / (mx + mn), 0.12) : 0, tot = cb ? suma(d => d.util) / suma(d => d.cantIng) : suma(d => d.util), nuevos = G.filter(x => x.d.stk && !x.d.ultima).map(x => nom(x.d));
+  const { rows, fm } = S._cg, hoy = S._cgHoy === '1', cb = S._cgVer === 'c', corte = S._corteEng || today(), todos = rodeosEngordeValidos_();
+  const mon = v => (v < 0 ? '−' : '') + fm(Math.abs(v)), nom = d => d.r.nombre.replace(/^novillos\s+/i, ''), kg = (x, n) => fn(x, n) + ' kg';
+  const prods = (S.catalogs && S.catalogs.productos) || S.cache.productos || [], maiz = new Set(prods.filter(p => /^ma[ií]z/i.test(p.nombre || '')).map(p => String(p.producto_id)));
+  // x: lo que se muestra de cada corral, a hoy o proyectado
+  const X = rows.filter(d => d.cantIng).map(d => {
+    const vet = egCostoAlim_(d.rid, corte, 'Veterinaria', 'ARS'), mz = egConsumos_(d.rid, corte).filter(c => maiz.has(String(c.producto_id))).reduce((a, c) => a + (Number(c.cantidad) || 0), 0);
+    const x = { d, rid: d.rid, n: nom(d), stk: d.stk, u: d.util, queda: d.ivStock, kgV: null, comida: d.ca - vet, vet, sueldo: d.sueldoProrr, kgG: d.kgG, mz, gd: d.gd, proy: false };
+    if (!d.stk || hoy) return x;
+    const c = egCierreCorral319_(d.r, corte, todos); if (c.util === null) { x.sin = true; return x; }
+    Object.assign(x, { proy: true, est: !!c.p.est, dias: c.dias, u: c.util, queda: c.ivStockProy, kgV: c.kgSalida, porKg: c.pv.porKg, comida: x.comida + c.alimProy, vet: vet + c.vetProy, sueldo: x.sueldo + c.sueldoProy, kgG: d.kgG + d.stk * Math.max(0, c.kgSalida - c.p.kgPesada), mz: mz + c.ins.filter(q => maiz.has(String(q.pid))).reduce((a, q) => a + q.cantProy, 0), gd: c.p.est ? null : d.gd });
+    return x;
+  });
+  if (!X.length) return '';
+  const cab = x => x.u / x.d.cantIng, V = x => cb ? cab(x) : x.u, G = X.slice().sort((a, b) => V(b) - V(a)), su = (L, f) => L.reduce((a, x) => a + (Number(f(x)) || 0), 0), px = X.filter(x => x.proy), est = X.filter(x => x.est), sin = X.filter(x => x.sin);
+  const mx = Math.max(0, ...G.map(V)), mn = Math.max(0, ...G.map(x => -V(x))), izq = mn ? Math.max(mn / (mx + mn), 0.12) : 0, tot = cb ? su(X, x => x.u) / su(X, x => x.d.cantIng) : su(X, x => x.u);
+  const op = (v, t, on) => `<option value="${v}" ${on ? 'selected' : ''}>${t}</option>`, estado = x => !x.stk ? 'Terminado' : x.proy ? 'Proyectado' + (x.dias ? `, faltan unos ${fn(x.dias)} días` : ', listo para vender') : 'A hoy, sin terminar';
   let h = `<div class="panel tg"><div class="panel-title">Ganancia de cada corral</div>
-    <div class="tg-f"><div class="fg"><label for="cg-ver">Ver</label><select id="cg-ver" onchange="cgCambiar_('_cgVer',this.value)"><option value="">Ganancia total</option><option value="c" ${cb ? 'selected' : ''}>Por cabeza que entró</option></select></div></div>
-    <div class="tg-n${tot < 0 ? ' cg-neg' : ''}">${mon(tot)}</div><p>${cb ? 'Por cabeza, en promedio' : 'Ganancia'} ${G.length === 1 ? 'del corral elegido' : 'entre los ' + G.length + ' corrales elegidos'}. La hacienda que queda está valuada al precio del mes: todavía no se vendió.</p>
-    ${G.map(({ d, v }) => `<div class="tg-r cg-r"><span><button type="button" class="cg-b" title="Ver de dónde sale" onclick="cgCambiar_('_cgDet','${d.rid}',1)">${nom(d)}</button><small>${d.stk ? `Entraron ${fn(d.cantIng)}, quedan ${fn(d.stk)}` : `Cerrado, entraron ${fn(d.cantIng)}`}${d.diasCorral317 ? ' · ' + fn(d.diasCorral317) + ' días' : ''}</small></span>
-      <div class="cg-g" style="grid-template-columns:${izq * 100}% minmax(0,1fr)"><span>${v < 0 ? `<i class="x" style="width:${-v / (mx + mn) / izq * 100}%"></i>` : ''}</span><span>${v > 0 ? `<i style="width:${v / mx * 100}%"></i>` : ''}</span></div>
-      <span><b class="${v < 0 ? 'cg-neg' : ''}">${mon(v)}</b><small>${cb ? 'por cabeza' : mon(cab(d)) + ' por cabeza'}</small></span></div>`).join('')}
-    ${nuevos.length ? `<p class="helper-text" style="margin-top:12px">${nuevos.join(', ')}: sin pesada todavía, no se cuenta ningún kilo ganado.</p>` : ''}</div>`;
+    <div class="tg-f"><div class="fg" style="flex-basis:270px"><label for="cg-hoy">Corrales con hacienda</label><select id="cg-hoy" onchange="cgCambiar_('_cgHoy',this.value)">${op('', 'Proyectados hasta la venta', !hoy)}${op('1', 'A hoy, sin terminar', hoy)}</select></div>
+      <div class="fg"><label for="cg-ver">Ver</label><select id="cg-ver" onchange="cgCambiar_('_cgVer',this.value)">${op('', 'Ganancia total', !cb)}${op('c', 'Por cabeza que entró', cb)}</select></div>
+      ${hoy ? '' : `<div class="fg" style="flex-basis:120px"><label for="cg-pv">Vender a (kg)</label><input type="number" id="cg-pv" min="300" max="900" step="5" value="${egPesoVenta_()}" onchange="if(egPonerPesoVenta_(this.value))cgCambiar_();else this.value=${egPesoVenta_()}"></div>`}</div>
+    <div class="tg-n${tot < 0 ? ' cg-neg' : ''}">${mon(tot)}</div><p>${cb ? 'Por cabeza, en promedio' : 'Ganancia'} ${X.length === 1 ? 'del corral elegido' : 'entre los ' + X.length + ' corrales elegidos'}. ${px.length ? `Los que tienen hacienda, vendidos a ${fn(egPesoVenta_())} kg o a lo que pesan hoy si ya se pasaron, al precio del mes: ${[...new Set(px.map(x => mon(x.porKg)))].join(' y ')} por kg.` : hoy && X.some(x => x.stk) ? 'La hacienda que queda está valuada al precio del mes: todavía no se vendió.' : ''}</p>
+    ${G.map(x => { const v = V(x), d = x.d; return `<div class="tg-r cg-r"><span><button type="button" class="cg-b" title="Ver de dónde sale" onclick="cgCambiar_('_cgDet','${x.rid}',1)">${x.n}</button><small>${estado(x)}</small><small>${d.stk ? `Entraron ${fn(d.cantIng)}, quedan ${fn(d.stk)}` : `Entraron ${fn(d.cantIng)}`}</small></span>
+      <div class="cg-g" style="grid-template-columns:${izq * 100}% minmax(0,1fr)"><span>${v < 0 ? `<i class="x${x.proy ? ' p' : ''}" style="width:${-v / (mx + mn) / izq * 100}%"></i>` : ''}</span><span>${v > 0 ? `<i class="${x.proy ? 'p' : ''}" style="width:${v / mx * 100}%"></i>` : ''}</span></div>
+      <span><b class="${v < 0 ? 'cg-neg' : ''}">${mon(v)}</b><small>${cb ? 'por cabeza' : mon(cab(x)) + ' por cabeza'}</small>${x.proy ? `<small>hoy ${mon(cb ? d.util / d.cantIng : d.util)}</small>` : ''}</span></div>`; }).join('')}
+    ${px.length ? '<div class="tg-l" style="margin-top:12px"><span><i></i>Terminado</span><span><i class="p"></i>Proyectado</span></div>' : ''}
+    ${est.length ? `<p class="helper-text" style="margin-top:8px">${est.map(x => x.n).join(', ')}: todavía sin pesada. Se estima con el aumento diario y la comida de los otros corrales; con la primera pesada usa sus propios datos.</p>` : ''}
+    ${sin.length ? `<p class="helper-text" style="margin-top:8px">${sin.map(x => x.n).join(', ')}: no se puede proyectar todavía, falta una pesada. Se muestra a hoy.</p>` : ''}</div>`;
   // los mismos corrales, en el mismo orden, en cada indicador
-  const prods = (S.catalogs && S.catalogs.productos) || S.cache.productos || [], maiz = new Set(prods.filter(p => /^ma[ií]z/i.test(p.nombre || '')).map(p => String(p.producto_id))), corte = S._corteEng || today(), porKg = f => d => d.kgG > 0 ? f(d) / d.kgG : null, kg = (x, n) => fn(x, n) + ' kg';
-  const I = [['Aumento por día', 'kilos por animal', d => d.gd || null, v => kg(v, 2), 1], ['Kilos ganados por cabeza', 'de las que entraron', d => d.kgG > 0 ? d.kgG / d.cantIng : null, v => kg(v, 0), 1],
-    ['Maíz por cabeza', 'de las que entraron', d => { const q = egConsumos_(d.rid, corte).filter(c => maiz.has(String(c.producto_id))).reduce((a, c) => a + (Number(c.cantidad) || 0), 0); return q ? q / d.cantIng : null; }, v => kg(v, 0), 0],
-    ['Comida por kilo ganado', 'hasta la última pesada', d => d.caXkg > 0 ? d.caXkg : null, mon, -1], ['Costo por kilo ganado', 'comida, veterinaria y sueldos', porKg(d => d.ca + d.sueldoProrr), mon, -1], ['Ganancia por kilo ganado', '', porKg(d => d.util), mon, 1]];
-  if (G.length > 1) h += `<div class="panel tg"><div class="panel-title">Comparar los corrales</div><div class="cg-c">${I.map(([t, s, f, fmt, mejor]) => {
-    const V = rows.map(d => ({ d, v: f(d) })), ok = V.filter(x => x.v !== null && isFinite(x.v)); if (!ok.length) return '';
-    const m = Math.max(...ok.map(x => Math.abs(x.v))) || 1, b = mejor && ok.length > 1 ? (mejor > 0 ? Math.max : Math.min)(...ok.map(x => x.v)) : null;
-    return `<div><h3>${t}${s ? `<small>${s}</small>` : ''}</h3>${V.map(x => `<div class="cg-f${x.v !== null && x.v === b ? ' b' : ''}"><span>${nom(x.d)}</span><b class="${x.v < 0 ? 'cg-neg' : ''}">${x.v === null ? 'Sin dato' : fmt(x.v)}${x.v !== null && x.v === b ? '<em>el mejor</em>' : ''}</b><div><i class="${x.v < 0 ? 'x' : ''}" style="width:${Math.abs(x.v || 0) / m * 100}%"></i></div></div>`).join('')}</div>`; }).join('')}</div></div>`;
-  const d = rows.find(x => String(x.rid) === String(S._cgDet) && x.cantIng) || G[0].d, vet = egCostoAlim_(d.rid, corte, 'Veterinaria', 'ARS');
-  const E = [['Ventas', d.iv], [`Hacienda que queda (${fn(d.stk)} cabezas)`, d.ivStock, d.stk], ['Animales pasados a otro corral', d.cesEnv]].filter(x => x[1] > 0), C = [[`Entrada (${fn(d.cantIng)} cabezas)`, d.cc, d.cantIng], ['Comida', d.ca - vet, d.cantIng], ['Sueldos', d.sueldoProrr, d.cantIng], ['Veterinaria', vet, d.cantIng]].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]), su = L => L.reduce((a, x) => a + x[1], 0), M = Math.max(1, ...E.concat(C).map(x => x[1]));
-  const fila = (x, c) => `<div class="tg-r cg-r"><span>${x[0]}</span><div class="cg-g"><span style="border:0"><i class="${c ? 'x d' : ''}" style="width:${x[1] / M * 100}%"></i></span></div><span><b>${c ? '−' : ''}${fm(x[1])}</b>${x[2] ? `<small>${fm(x[1] / x[2])} por cabeza</small>` : ''}</span></div>`;
-  return h + `<div class="panel tg"><div class="panel-title">De dónde sale</div><div class="tg-f"><div class="fg" style="flex-basis:280px"><label for="cg-det">Corral</label><select id="cg-det" onchange="cgCambiar_('_cgDet',this.value)">${rows.filter(x => x.cantIng).map(x => `<option value="${x.rid}" ${x === d ? 'selected' : ''}>${nom(x)}</option>`).join('')}</select></div></div>
-    <h3>Lo que entra</h3>${E.map(x => fila(x, 0)).join('')}<h3 style="margin-top:22px">Lo que cuesta</h3>${C.map(x => fila(x, 1)).join('')}
-    <div class="tg-r cg-r cg-t"><span><b>Ganancia</b></span><span class="helper-text">${fm(su(E))} menos ${fm(su(C))}</span><span><b class="${d.util < 0 ? 'cg-neg' : ''}">${mon(d.util)}</b><small>${mon(cab(d))} por cabeza</small></span></div></div>`;
+  const porKg = f => x => x.kgG > 0 ? f(x) / x.kgG : null;
+  const I = [['Ganancia por kilo ganado', '', porKg(x => x.u), mon, 1], ['Costo por kilo ganado', 'comida, veterinaria y sueldos', porKg(x => x.comida + x.vet + x.sueldo), mon, -1], ['Comida por kilo ganado', '', porKg(x => x.comida), mon, -1],
+    ['Maíz por kilo ganado', '', porKg(x => x.mz || null), v => kg(v, 1), -1], ['Aumento por día', 'por animal, hasta hoy', x => x.gd || null, v => kg(v, 2), 1], ['Kilos ganados por cabeza', 'depende del peso de entrada', x => x.kgG > 0 ? x.kgG / x.d.cantIng : null, v => kg(v, 0), 0]];
+  if (X.length > 1) h += `<div class="panel tg"><div class="panel-title">Comparar los corrales</div>${px.length ? '<p>Los que tienen hacienda, proyectados hasta la venta.</p>' : ''}<div class="cg-c">${I.map(([t, s, f, fmt, mejor]) => {
+    const L = X.map(x => ({ x, v: f(x) })), ok = L.filter(y => y.v !== null && isFinite(y.v) && y.v !== 0); if (!ok.length) return '';
+    const m = Math.max(...ok.map(y => Math.abs(y.v))) || 1, b = mejor && ok.length > 1 ? (mejor > 0 ? Math.max : Math.min)(...ok.map(y => y.v)) : null;
+    return `<div><h3>${t}<small>${s}</small></h3>${L.map(y => { const hay = ok.includes(y), es = hay && y.v === b; return `<div class="cg-f${es ? ' b' : ''}"><span>${y.x.n}</span><b class="${y.v < 0 ? 'cg-neg' : ''}">${hay ? fmt(y.v) : 'Sin dato'}${es ? '<em>el mejor</em>' : ''}</b><div><i class="${y.v < 0 ? 'x' : ''}" style="width:${hay ? Math.abs(y.v) / m * 100 : 0}%"></i></div></div>`; }).join('')}</div>`; }).join('')}</div></div>`;
+  const x = X.find(y => String(y.rid) === String(S._cgDet)) || G[0], d = x.d;
+  const E = [['Ventas hechas', d.iv], [x.proy ? `Vender las ${fn(d.stk)} que quedan, a ${fn(x.kgV)} kg` : `Hacienda que queda (${fn(d.stk)} cabezas)`, x.queda, d.stk], ['Animales pasados a otro corral', d.cesEnv]].filter(y => y[1] > 0), C = [[`Entrada (${fn(d.cantIng)} cabezas)`, d.cc, d.cantIng], ['Comida', x.comida, d.cantIng, x.proy && x.dias ? d.ca - egCostoAlim_(d.rid, corte, 'Veterinaria', 'ARS') : 0], ['Sueldos', x.sueldo, d.cantIng, x.proy && x.dias ? d.sueldoProrr : 0], ['Veterinaria', x.vet, d.cantIng]].filter(y => y[1] > 0).sort((a, b) => b[1] - a[1]), M = Math.max(1, ...E.concat(C).map(y => y[1]));
+  const fila = (y, c) => `<div class="tg-r cg-r"><span>${y[0]}${y[3] ? `<small>gastado hasta hoy ${fm(y[3])}</small>` : ''}</span><div class="cg-g"><span><i class="${c ? 'x d' : ''}" style="width:${y[1] / M * 100}%"></i></span></div><span><b>${c ? '−' : ''}${fm(y[1])}</b>${y[2] ? `<small>${fm(y[1] / y[2])} por cabeza</small>` : ''}</span></div>`;
+  return h + `<div class="panel tg"><div class="panel-title">De dónde sale</div><div class="tg-f"><div class="fg" style="flex-basis:280px"><label for="cg-det">Corral</label><select id="cg-det" onchange="cgCambiar_('_cgDet',this.value)">${X.map(y => op(y.rid, y.n, y === x)).join('')}</select></div></div>
+    <p>${estado(x)}.</p><h3>Lo que entra</h3>${E.map(y => fila(y, 0)).join('')}<h3 style="margin-top:22px">Lo que cuesta</h3>${C.map(y => fila(y, 1)).join('')}
+    <div class="tg-r cg-r cg-t"><span><b>Ganancia${x.proy ? ' proyectada' : ''}</b></span><span class="helper-text">${fm(su(E, y => y[1]))} menos ${fm(su(C, y => y[1]))}</span><span><b class="${x.u < 0 ? 'cg-neg' : ''}">${mon(x.u)}</b><small>${mon(cab(x))} por cabeza</small></span></div></div>`;
 }
 function buildEngordeComparacion_(rodeosEngTodos, fm) {
   if (!rodeosEngTodos.length) return '<div class="empty-state"><span class="ico">◌</span><div class="msg">No hay corrales de Engorde.</div></div>';
@@ -1219,25 +1236,43 @@ function buildEngordeComparacion_(rodeosEngTodos, fm) {
 //  · lo que falta se proyecta con el consumo de los últimos 30 días de los
 //    productos activos del corral, al último precio de compra; remedios aparte.
 // ═══════════════════════════════════════════════════════════════════════
+// n28 -- (Crist, 02/01/2027) todas las proyecciones van a 550 kg y al precio del mes. El peso se puede probar con otro
+// valor en pantalla (no se guarda).
+function egPesoVenta_() { const v = Number(S._egPesoVenta); return v >= 300 && v <= 900 ? v : 550; }
+window.egPonerPesoVenta_ = v => { const n = Number(v); if (!(n >= 300 && n <= 900)) { toast('Poné un peso entre 300 y 900 kg', 'err'); return false; } S._egPesoVenta = n; return true; };
+function egPesoVentaCtl_(luego) { return `<div style="display:flex;align-items:center;gap:8px"><label for="eg-pv" style="font-size:13px;font-weight:600;white-space:nowrap">Vender a (kg):</label><input type="number" id="eg-pv" value="${egPesoVenta_()}" min="300" max="900" step="5" onchange="if(egPonerPesoVenta_(this.value)){${luego}}" style="width:84px;min-height:36px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:14px"></div>`; }
+// Un corral sin pesada se proyecta con los otros: el promedio de su aumento diario, y lo que comen por cabeza y por
+// día en los últimos 90 días.
+function egReferencia_(rid, corte) {
+  const otros = soloCorrales_(rodeosEngordeValidos_()).filter(r => String(r.rodeo_id) !== String(rid)), G = otros.map(r => egGanDiaria_(r.rodeo_id)).filter(g => g > 0);
+  const d0 = new Date(corte + 'T00:00:00Z'); d0.setUTCDate(d0.getUTCDate() - 89); const desde = d0.toISOString().slice(0, 10), cant = {}; let dias = 0;
+  otros.forEach(r => egConsumos_(r.rodeo_id, corte).filter(c => (c.fecha || '') >= desde).forEach(c => { cant[c.producto_id] = (cant[c.producto_id] || 0) + (Number(c.cantidad) || 0); }));
+  for (const d = new Date(d0); d.toISOString().slice(0, 10) <= corte; d.setUTCDate(d.getUTCDate() + 1)) { const st = stockPorRodeoACorte_(d.toISOString().slice(0, 10)); otros.forEach(r => { dias += Math.max(0, st[String(r.rodeo_id)] || 0); }); }
+  return { gd: G.length ? G.reduce((a, g) => a + g, 0) / G.length : null, porDia: dias ? Object.fromEntries(Object.entries(cant).map(([k, v]) => [k, v / dias])) : {} };
+}
 function egProyeccion319_(rid, pesoObj, corte) {
   const hoy = corte || today();
   const pes = egPesadas_(rid).filter(p => (p.fecha || '') <= hoy);
   const ultima = pes.length ? pes[pes.length - 1] : null;
   const gd = egGanDiaria_(rid);
   const r = { ultima, gd, kgPesada: ultima ? Number(ultima.peso_prom_kg) || 0 : null, fechaPesada: ultima ? String(ultima.fecha).slice(0, 10) : null, kgHoy: null, yaAlcanzo: false, fechaAlcanzo: null, diasRest: null, fechaSalida: null };
-  if (!ultima || !r.kgPesada) return r;
+  if (!ultima || !r.kgPesada) {
+    const fi = String(egFechaIngreso_(rid) || '').slice(0, 10), kgI = egKgIngreso_(rid) || pesoIngresoRodeoAFecha_(rid, hoy).peso, ref = fi && kgI ? egReferencia_(rid, hoy) : null;
+    if (!ref || !ref.gd) return r;
+    r.est = ref; r.gd = ref.gd; r.kgPesada = Number(kgI); r.fechaPesada = fi;
+  }
   const diasDesdePesada = Math.max(0, Math.round((new Date(hoy + 'T00:00:00') - new Date(r.fechaPesada + 'T00:00:00')) / 86400000));
-  r.kgHoy = r.kgPesada + (gd && gd > 0 ? gd * diasDesdePesada : 0);
+  r.kgHoy = r.kgPesada + (r.gd && r.gd > 0 ? r.gd * diasDesdePesada : 0);
   if (r.kgHoy >= pesoObj) {
     r.yaAlcanzo = true; r.diasRest = 0;
-    if (gd && gd > 0 && r.kgPesada < pesoObj) {
-      const d = new Date(r.fechaPesada + 'T00:00:00'); d.setDate(d.getDate() + Math.ceil((pesoObj - r.kgPesada) / gd));
+    if (r.gd && r.gd > 0 && r.kgPesada < pesoObj) {
+      const d = new Date(r.fechaPesada + 'T00:00:00'); d.setDate(d.getDate() + Math.ceil((pesoObj - r.kgPesada) / r.gd));
       r.fechaAlcanzo = d.toISOString().slice(0, 10);
     } else r.fechaAlcanzo = r.fechaPesada;
     return r;
   }
-  if (gd && gd > 0) {
-    r.diasRest = Math.ceil((pesoObj - r.kgHoy) / gd);
+  if (r.gd && r.gd > 0) {
+    r.diasRest = Math.ceil((pesoObj - r.kgHoy) / r.gd);
     const d = new Date(hoy + 'T00:00:00'); d.setDate(d.getDate() + r.diasRest);
     r.fechaSalida = d.toISOString().slice(0, 10);
   }
@@ -1245,7 +1280,7 @@ function egProyeccion319_(rid, pesoObj, corte) {
 }
 // Consumo de los últimos 30 días por producto (solo productos activos del corral),
 // separado en alimento / veterinaria, proyectado a N días al último precio.
-function egInsumosProyeccion319_(rid, dias, corte) {
+function egInsumosProyeccion319_(rid, dias, corte, est) {
   const hoy = corte || today();
   const d30 = new Date(hoy + 'T00:00:00'); d30.setDate(d30.getDate() - 30);
   const f30 = d30.toISOString().slice(0, 10);
@@ -1259,8 +1294,10 @@ function egInsumosProyeccion319_(rid, dias, corte) {
     q.acum += cant * egPrecioVigenteProducto_(pid, c.fecha);
     if ((c.fecha || '') >= f30) q.cant30 += cant;
   });
+  const stkEst = est ? Math.max(0, stockPorRodeoACorte_(hoy)[String(rid)] || 0) : 0;
+  if (est) Object.keys(est.porDia).forEach(pid => { const prod = prods.find(p => String(p.producto_id) === pid) || {}; if (!ciEsVet_(prod) && !porProd[pid]) porProd[pid] = { pid, nombre: prod.nombre || ('Producto ' + pid), unidad: prod.unidad || '', esVet: false, acum: 0, cant30: 0, activo: true }; });
   const filas = Object.values(porProd).map(q => {
-    q.diaria = q.activo ? q.cant30 / 30 : 0;
+    q.diaria = est ? (q.esVet ? 0 : (est.porDia[q.pid] || 0) * stkEst) : q.activo ? q.cant30 / 30 : 0;
     q.precio = egPrecioVigenteProducto_(q.pid, hoy);
     q.cantProy = Math.round(q.diaria * (dias || 0) * 100) / 100;
     q.costoProy = q.cantProy * q.precio;
@@ -1268,9 +1305,7 @@ function egInsumosProyeccion319_(rid, dias, corte) {
   }).sort((a, b) => (a.esVet - b.esVet) || (b.acum - a.acum));
   return filas;
 }
-function egPrecioVentaProy319_(r, cfg, kg) {
-  const p = Number(cfg.precioProyectado || 0) || Number(cfg.precioStock || 0);
-  if (p > 0) return { porKg: p, origen: 'precio estimado del corral' };
+function egPrecioVentaProy319_(r, kg) {
   const v = kg > 0 ? valorizarRodeo_(r, 1, kg) / kg : 0;
   return { porKg: v, origen: 'precio del mes de la categoría' };
 }
@@ -1286,26 +1321,20 @@ function buildEngordeProyeccion_(rodeoId, fm) {
     const stk = Math.max(0, stockProy[String(rid)] || 0);
     const fi = egFechaIngreso_(rid);
     const dias = fi ? Math.round((new Date(corteProy + 'T00:00:00') - new Date(String(fi).slice(0, 10) + 'T00:00:00')) / 86400000) : null;
-    const pesoObj = Number(cfg.pesoObjetivo || 520);
-    const precioP = Number(cfg.precioProyectado || 0);
+    const pesoObj = egPesoVenta_();
     const p = egProyeccion319_(rid, pesoObj, corteProy);
+    const precioP = egPrecioVentaProy319_(r, p.yaAlcanzo ? p.kgHoy : pesoObj).porKg;
     const border = p.yaAlcanzo ? 'var(--green)' : (p.fechaSalida ? 'var(--blue-text)' : 'var(--border)');
     h += `<div class="panel" style="border-left:4px solid ${border};margin-bottom:12px">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
         <div><div style="font-weight:700;font-size:15px">${r.nombre}</div><div style="font-size:12px;color:var(--muted)">${fn(stk, 0)} animales${dias !== null ? ' · ' + dias + ' días en corral' : ''}</div></div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
-          <label>Peso objetivo (kg):</label>
-          <input type="number" id="eg-proj-peso-${rid}" value="${pesoObj}" min="1" step="1" style="width:80px;padding:4px 8px;border:1px solid var(--border);border-radius:6px">
-          <label>Precio estimado $/kg:</label>
-          <input type="number" id="eg-proj-precio-${rid}" value="${precioP || ''}" placeholder="$ / kg" min="0" step="1" style="width:100px;padding:4px 8px;border:1px solid var(--border);border-radius:6px">
-          <button class="btn btn-secondary" id="eg-proj-save-${rid}" data-rodeo="${rid}" style="padding:4px 12px;font-size:12px">✓</button>
-        </div>
+        <div style="font-size:13px;color:var(--text2)">Hasta ${fn(pesoObj, 0)} kg, a ${fm(precioP)} por kg (precio del mes)</div>
       </div>`;
-    if (!p.ultima) {
+    if (!p.ultima && !p.est) {
       h += `<div class="empty-state">Sin pesadas. Registrá al menos una para calcular la proyección.</div></div>`;
       return;
     }
-    const pesoTxt = `<div class="kpi"><div class="kpi-icon">⚖️</div><div class="kpi-label">Peso estimado hoy</div><div class="kpi-val">${fn(p.kgHoy, 0)} kg</div><div class="kpi-sub">última pesada ${fn(p.kgPesada, 0)} kg el ${fd(p.fechaPesada)}${p.gd ? ' + ' + fn(p.gd, 3) + ' kg/día' : ''}</div></div>`;
+    const pesoTxt = `<div class="kpi"><div class="kpi-icon">⚖️</div><div class="kpi-label">Peso estimado hoy</div><div class="kpi-val">${fn(p.kgHoy, 0)} kg</div><div class="kpi-sub">${p.est ? 'sin pesada: entró con' : 'última pesada'} ${fn(p.kgPesada, 0)} kg el ${fd(p.fechaPesada)}${p.gd ? ' + ' + fn(p.gd, 3) + ' kg/día' : ''}${p.est ? ' (promedio de los otros corrales)' : ''}</div></div>`;
     if (p.yaAlcanzo) {
       const kgV = stk * p.kgHoy;
       h += `<div style="background:var(--green-bg);border-radius:8px;padding:12px;margin-bottom:10px"><div style="font-weight:700;color:var(--green-text)">✅ Ya alcanzó el peso objetivo de ${fn(pesoObj, 0)} kg${p.fechaAlcanzo ? ' — aprox. desde el ' + fd(p.fechaAlcanzo) : ''}</div>
@@ -1322,7 +1351,7 @@ function buildEngordeProyeccion_(rodeoId, fm) {
         <div class="kpi"><div class="kpi-icon">🐄</div><div class="kpi-label">Kg totales al vender</div><div class="kpi-val">${fn(stk * pesoObj, 0)} kg</div></div>
         ${precioP > 0 ? `<div class="kpi"><div class="kpi-icon">💵</div><div class="kpi-label">Ingreso proyectado</div><div class="kpi-val kpi-pos">${fm(stk * pesoObj * precioP)}</div></div>` : ''}
       </div>`;
-      h += buildProyeccionInsumos_(rid, p.diasRest, fm);
+      h += buildProyeccionInsumos_(rid, p.diasRest, fm, p.est);
     } else {
       h += `<div class="kpi-grid">${pesoTxt}</div><div class="empty-state">No se puede proyectar la fecha: falta la ganancia diaria (hace falta una pesada después del ingreso).</div>`;
     }
@@ -1331,11 +1360,11 @@ function buildEngordeProyeccion_(rodeoId, fm) {
   return h || '<div class="empty-state"><span class="ico">◌</span><div class="msg">No hay corrales con hacienda.</div></div>';
 }
 
-function buildProyeccionInsumos_(rodeoId, diasRestantes, fm) {
-  const filas = egInsumosProyeccion319_(rodeoId, diasRestantes).filter(q => !q.esVet && q.activo && q.cantProy > 0);
+function buildProyeccionInsumos_(rodeoId, diasRestantes, fm, est) {
+  const filas = egInsumosProyeccion319_(rodeoId, diasRestantes, null, est).filter(q => !q.esVet && q.activo && q.cantProy > 0);
   if (!filas.length) return `<div style="font-size:12px;color:var(--text3);margin-top:8px">Sin consumos de alimento en los últimos 30 días para proyectar.</div>`;
   let h = `<div class="section-label" style="margin-top:14px">🌿 Alimento necesario para llegar al peso objetivo (${diasRestantes} días)</div>
-    <div class="tw"><table class="dt"><thead><tr><th>Alimento</th><th class="tc">Consumo diario<br><span style="font-weight:400;font-size:10px">(prom. últimos 30 días)</span></th><th class="tc">Cantidad necesaria</th><th class="tc">Precio (última compra)</th><th class="tc">Costo proyectado</th></tr></thead><tbody>`;
+    <div class="tw"><table class="dt"><thead><tr><th>Alimento</th><th class="tc">Consumo diario<br><span style="font-weight:400;font-size:10px">(${est ? 'lo que comen los otros corrales' : 'prom. últimos 30 días'})</span></th><th class="tc">Cantidad necesaria</th><th class="tc">Precio (última compra)</th><th class="tc">Costo proyectado</th></tr></thead><tbody>`;
   let tot = 0;
   filas.forEach(q => { tot += q.costoProy; h += `<tr><td><span class="pill pill-green" style="font-size:11px">${q.nombre}</span></td><td class="tc">${fn(q.diaria, 1)} ${q.unidad}/día</td><td class="tc" style="color:var(--gold-text);font-weight:600">${fn(q.cantProy, 0)} ${q.unidad}</td><td class="tc">${fm(q.precio)}/${q.unidad || 'u.'}</td><td class="tc"><strong>${fm(q.costoProy)}</strong></td></tr>`; });
   h += `<tr style="background:var(--bg2);font-weight:700"><td>Total</td><td></td><td></td><td></td><td class="tc">${fm(tot)}</td></tr></tbody></table></div>
@@ -1348,18 +1377,18 @@ function egCierreCorral319_(r, corte, rodeosEngTodos) {
   const rid = r.rodeo_id;
   const cfg = egConfig_(rid);
   const stk = Math.max(0, stockPorRodeoACorte_(corte)[String(rid)] || 0); // mismo stock que la Comparación
-  const pesoObj = Number(cfg.pesoObjetivo || 520);
+  const pesoObj = egPesoVenta_();
   const p = egProyeccion319_(rid, pesoObj, corte);
   const d = calcDetalleCorralEng_(r, corte, rodeosEngTodos);   // ya gastado = mismo número que la Comparación
   const dias = p.diasRest;                                        // 0 si ya llegó, null si no se puede proyectar
-  const ins = egInsumosProyeccion319_(rid, dias || 0, corte);
+  const ins = egInsumosProyeccion319_(rid, dias || 0, corte, p.est);
   const alimProy = ins.filter(q => !q.esVet).reduce((s, q) => s + q.costoProy, 0);
   const vetProy = ins.filter(q => q.esVet).reduce((s, q) => s + q.costoProy, 0);
   const fi = egFechaIngreso_(rid);
   const diasHechos = fi ? Math.max(1, Math.round((new Date(corte + 'T00:00:00') - new Date(String(fi).slice(0, 10) + 'T00:00:00')) / 86400000)) : 1;
   const sueldoProy = dias ? d.sueldoProrr / diasHechos * dias : 0;
   const kgSalida = p.yaAlcanzo ? (p.kgHoy || pesoObj) : pesoObj;
-  const pv = egPrecioVentaProy319_(r, cfg, kgSalida);
+  const pv = egPrecioVentaProy319_(r, kgSalida);
   const ivStockProy = stk * kgSalida * pv.porKg;
   const costoYa = d.cc + d.ca + d.sueldoProrr;
   const costoFalta = alimProy + vetProy + sueldoProy;
@@ -1381,10 +1410,10 @@ function buildEngordeCierre_(rodeoId, fm) {
   calcs.forEach(c => {
     const { r, p, d } = c;
     const border = c.util === null ? 'var(--border)' : (c.util >= 0 ? 'var(--green)' : 'var(--red)');
-    const salidaTxt = !p.ultima ? 'sin pesadas' : p.yaAlcanzo ? `ya alcanzó ${fn(c.pesoObj, 0)} kg${p.fechaAlcanzo ? ' (aprox. ' + fd(p.fechaAlcanzo) + ')' : ''} — salida inmediata` : p.fechaSalida ? `${fd(p.fechaSalida)} (en ${p.diasRest} días)` : 'sin ganancia diaria';
+    const salidaTxt = !p.ultima && !p.est ? 'sin pesadas' : p.yaAlcanzo ? `ya alcanzó ${fn(c.pesoObj, 0)} kg${p.fechaAlcanzo ? ' (aprox. ' + fd(p.fechaAlcanzo) + ')' : ''} — salida inmediata` : p.fechaSalida ? `${fd(p.fechaSalida)} (en ${p.diasRest} días)` : 'sin ganancia diaria';
     h += `<div class="panel" style="border-left:4px solid ${border};margin-bottom:12px">
       <div style="font-weight:700;font-size:15px;margin-bottom:4px">${r.nombre}</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${fn(c.stk, 0)} animales · peso estimado hoy ${p.kgHoy ? fn(p.kgHoy, 0) + ' kg' : '—'} · salida: <strong>${salidaTxt}</strong></div>`;
+      <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${fn(c.stk, 0)} animales · peso estimado hoy ${p.kgHoy ? fn(p.kgHoy, 0) + ' kg' : '—'} · salida: <strong>${salidaTxt}</strong>${p.est ? ' · estimado con el aumento y la comida de los otros corrales, porque todavía no tiene pesada' : ''}</div>`;
     if (c.dias === null) {
       h += `<div class="empty-state">No se puede proyectar: ${!p.ultima ? 'cargá una pesada' : 'falta la ganancia diaria (una pesada después del ingreso)'}.</div></div>`;
       return;

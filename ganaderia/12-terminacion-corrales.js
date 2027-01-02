@@ -121,20 +121,6 @@ function attachEngordeEvents() {
     } catch(err) { toast(err.message,'err'); } finally { peSave.disabled=false; }
   };
 
-  // Proyección — guardar peso objetivo y precio
-  document.querySelectorAll('[id^="eg-proj-save-"]').forEach(btn => {
-    btn.onclick = async () => {
-      const rid = btn.dataset.rodeo;
-      btn.disabled = true;
-      await egSaveConfig_(rid, {
-        pesoObjetivo: document.getElementById('eg-proj-peso-'+rid)?.value||'',
-        precioProyectado: document.getElementById('eg-proj-precio-'+rid)?.value||'',
-      });
-      btn.disabled = false;
-      toast('Guardado','ok'); render();
-    };
-  });
-
   // Cerrar lote (historial) — ahora se guarda en Sheets (entidad engorde_lotes)
   document.querySelectorAll('[id^="eg-cerrar-"]').forEach(btn => {
     btn.onclick = async () => {
@@ -963,6 +949,7 @@ function buildEngorde() {
           })()}
         </select>
       </div>
+      ${egPesoVentaCtl_('render()')}
     </div>`;
   }
 
