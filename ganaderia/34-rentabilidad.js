@@ -82,7 +82,7 @@ const renMeses_ = d => { const m = Math.round(d / 30.4); return d < 15 ? renN_(d
 const renLista_ = a => a.filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' y $1');
 
 function renResumen_(id, D) {
-  const u = S._renU === 'u', al = !!S._renAl, v = renValores_(id), T = REN_ACT_.map(x => x[0]), t = renResultado_(D, v, T, al, u), M = Math.max(Math.abs(t.g), t.al, t.es, Math.abs(t.r)), me = renMeses_(D.dias), sb = t.g / (t.k || 1);
+  const u = S._renU === 'u', al = !!S._renAl, v = renValores_(id), T = REN_ACT_.map(x => x[0]), t = renResultado_(D, v, T, al, u), me = renMeses_(D.dias), G = REN_ACT_.map(([a, n]) => ({ n, g: renResultado_(D, v, [a], false, u).g })), M = Math.max(...G.map(x => Math.abs(x.g)), t.al, t.es), sb = t.g / (t.k || 1);
   const fa = renLista_([t.al ? '' : 'el alquiler de la tierra', t.es ? '' : 'la estructura', 'los impuestos']), ha = renSum_(T, a => D.A[a].ha);
   const A = REN_ACT_.map(([a, n]) => ({ a, n, c: renResultado_(D, v, [a], al, u), ha: D.A[a].ha })).filter(x => x.c.k > 0).sort((a, b) => b.c.p - a.c.p), mx = Math.max(...A.map(x => Math.abs(x.c.p)), 0), cr = A.find(x => x.a === 'cria'), z = A[0], l = A[A.length - 1];
   const util = renSum_(T, a => D.A[a].util), c1 = renResultado_(D, v, T, true, u), q = util > 0 ? D.caja / util : 0, n0 = renSum_(T, a => D.A[a].cab0), n1 = renSum_(T, a => D.A[a].cab1), resta = renDia_(D.fin) - renDia_(D.corte), neg = x => x < 0 ? ' class="ren-neg"' : '';
@@ -95,8 +95,8 @@ function renResumen_(id, D) {
     `<b>${resta > 15 ? 'Todavía no es un año completo.' : 'Para tener en cuenta:'}</b> ${resta > 15 ? `${resta > 45 ? 'Faltan' : 'Falta'} ${renMeses_(resta)} de campaña. ` : ''}No están contados ${fa}.`].filter(Boolean);
   const pl = util > 0 && q > 0 && q < 1;
   return `<div class="panel"><div class="ren-big${t.p < 0 ? ' ren-neg' : ''}">${renPc_(t.p)}</div><p>en ${me}, sobre la hacienda${t.al || t.es ? `. Antes de descontar ${renLista_([t.al ? 'el alquiler' : '', t.es ? 'la estructura' : ''])}, ${renPc_(sb)}` : ''}.</p>
-    ${renFila3_(u ? 'Ganancia, con el cambio de precios' : 'Ganancia, sin la suba de precios', '', t.g, M, B(t.g), t.g < 0 ? 'x' : '')}${t.al ? renFila3_(`Alquiler de ${renN_(ha)} ha`, me, t.al, M, `<b>−${renMo_(t.al, u)}</b>`, 'x') : ''}${t.es ? renFila3_('Estructura y administración', me, t.es, M, `<b>−${renMo_(t.es, u)}</b>`, 'x') : ''}
-    <div class="ren-r"><span>Queda</span><span class="ren-s">sobre ${renMo_(t.k, u)} de hacienda promedio</span><span>${B(t.r)}</span></div></div>
+    <p class="ren-s">De dónde sale${u ? ', con el cambio de precios' : ', sin la suba de precios'}:</p>${G.map(x => renFila3_(x.n, '', x.g, M, B(x.g), x.g < 0 ? 'x' : '')).join('')}${t.al || t.es ? `<div class="ren-r"><span>Ganancia de las tres</span><span></span><span>${B(t.g)}</span></div>` : ''}${t.al ? renFila3_(`Alquiler de ${renN_(ha)} ha`, me, t.al, M, `<b>−${renMo_(t.al, u)}</b>`, 'x') : ''}${t.es ? renFila3_('Estructura y administración', me, t.es, M, `<b>−${renMo_(t.es, u)}</b>`, 'x') : ''}
+    <div class="ren-r"><span>${t.al || t.es ? 'Queda' : 'Ganancia de las tres'}</span><span class="ren-s">sobre ${renMo_(t.k, u)} de hacienda promedio</span><span>${B(t.r)}</span></div></div>
   <div class="panel ren-an"><div class="panel-title">Análisis</div>${ana.map(x => `<p>${x}</p>`).join('')}</div>
   <div class="panel"><div class="panel-title">Por actividad</div><p class="ren-s">Cada una con su propia hacienda. La que pasa de una a otra se cuenta al valor de la cesión.</p>${A.map(x => renFila3_(x.n, x.ha ? renN_(x.ha) + ' ha' : 'sin hectáreas cargadas', x.c.p, mx, `<b${neg(x.c.p)}>${renPc_(x.c.p)}</b><small>${renMo_(x.c.r, u)} sobre ${renMo_(x.c.k, u)}</small>`, x.c.p < 0 ? 'x' : '')).join('')}</div>
   <div class="panel"><div class="panel-title">Dónde quedó la ganancia</div><p>${util >= 0 ? 'De la utilidad' : 'Pérdida'} de las tres actividades, contando la suba de precios: <b>${renMo_(util)}</b>.</p>
