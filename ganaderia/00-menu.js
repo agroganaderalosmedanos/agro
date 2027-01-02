@@ -82,6 +82,11 @@ const NAV = [
     { k: 'margenbruto', set: ['mbTab', 'control'],    label: 'Control' },
     { k: 'ia',          label: 'Análisis IA' },
   ]},
+  // n29
+  { section: 'Rentabilidad', items: [
+    { k: 'rentabilidad',  label: 'Cuánto rinde' },
+    { k: 'rent_terneros', label: 'Destete o terminar' },
+  ]},
   { section: 'Importar', items: [
     { k: 'manga',                label: 'Planilla de la balanza' },
     { k: 'importar_fielddata',   label: 'Fielddata' },

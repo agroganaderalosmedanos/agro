@@ -380,6 +380,7 @@ window.guardarCierre313_ = async function (campId) {
     await loadEntity('cierres_campana', true);
     S._cierrePanel = { camp: campId, modo: 'ver' };
     S.dashboard = null; S._resultCria = null; S._resultRecria = null; S._resultEng = null; S.margenBruto = null;
+    await renFijar_(campId); // n29
     toast('Campaña ' + c.camp.nombre + ' cerrada', 'ok');
     render();
   } catch (err) { toast(err.message, 'err'); }
@@ -393,6 +394,7 @@ window.reabrirCampana313_ = async function (campId) {
     await loadEntity('cierres_campana', true);
     S._cierrePanel = null;
     S.dashboard = null; S._resultCria = null; S._resultRecria = null; S._resultEng = null; S.margenBruto = null;
+    await renFijar_(campId, true); // n29
     toast('Campaña reabierta', 'ok');
     render();
   } catch (err) { toast(err.message, 'err'); }

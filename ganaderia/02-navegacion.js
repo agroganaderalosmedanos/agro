@@ -116,6 +116,7 @@ async function goto(page) {
     if (!S.cache.servicios)   evLoads.push(loadEntity('servicios').catch(()=>{}));
     if (evLoads.length) { S.loading = true; render(); await Promise.all(evLoads); S.loading = false; }
   }
+  if (page === 'rentabilidad' || page === 'rent_terneros') { S.loading = true; render(); await renCargar_(); S.loading = false; } // n29
   if (page === 'pastoreo') { S.loading = true; render(); await paCargar_(); S.loading = false; } // n19
   if (NV_PAG_[page]) { S.loading = true; render(); await nvCargar_(page); S.loading = false; } // n14
   if (page === 'cambio_caravana') { // n12
@@ -363,6 +364,7 @@ const NAV_DIB = {
   'Alimentación y veterinaria': '<path d="M12 21V10M12 13C6 13 4 9 4 5c5 0 8 3 8 8zM12 10c0-4 3-7 8-7 0 5-3 7-8 7z"/>',
   'Precios': '<path d="M12 3v18M16 7c-1-1-2-2-4-2-3 0-4 2-4 3 0 5 9 2 9 7 0 2-2 4-5 4-2 0-4-1-5-3"/>',
   'Resultados': '<path d="M4 20h16M7 20v-7M12 20V5M17 20v-11"/>',
+  'Rentabilidad': '<path d="M4 17l6-6 4 4 6-8M15 7h5v5"/>',
   'Importar': '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
   'Configuración': '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/>',
 };
@@ -473,7 +475,7 @@ function pageTitle(p) {
   const titles = {
     dashboard: 'Resultados Económicos Cría', dashboard_costos: 'Alimentación y Veterinaria', indices_reproduccion: 'Índices de Reproducción', costo_iatf: 'Costo IATF', estado_vientres: 'Estado de Vientres', precios_valorizacion: 'Precios para Valorización de Stock', servicios: 'Servicios', tactos: 'Tactos',
     abortos: 'Abortos', pariciones: 'Pariciones', mortandad: 'Mortandad',
-    home: '', pastoreo: 'Pastoreo', recria_dashboard: 'Dashboard Recría', recria_dashboard_costos: 'Dashboard Recría', campanas: 'Campañas', cesiones_cria: 'Cesiones — Cría a Recría', cesiones_recria: 'Cesiones — Recría a Terminación', destetes: 'Destetes', movimientos: 'Movimientos de Hacienda', ventas: 'Ventas de Hacienda', stock_hacienda: 'Stock de Hacienda', compras_hacienda: 'Compras de Hacienda', insumos: 'Insumos', margenbruto: 'Margen Bruto Ganadero', config: 'Configuración', abm: 'ABM — Catálogos', precios_valorizacion: 'Hacienda — Precios del mes', cotizacion: 'Cotización U$S', sueldos: 'Sueldos', pesadas: 'Pesadas', engorde: 'Resultado Económico Terminación', engorde_costos: 'Resultado Económico Terminación', engorde_comparacion: 'Resultado Económico Terminación', engorde_proyeccion: 'Resultado Económico Terminación', engorde_cierre: 'Resultado Económico Terminación', engorde_historial: 'Resultado Económico Terminación', engorde_pesadas: 'Pesadas — Engorde', importar_fielddata: 'Importar Fielddata', importar_facturas: 'Importar facturas veterinaria', manga: 'Planilla de la balanza', cambio_caravana: 'Cambio de caravana', ...NV_PAG_, insumos_precios: 'Insumos — Precios del mes', superficie_actividad: 'Hectáreas por actividad y EV',
+    home: '', pastoreo: 'Pastoreo', rentabilidad: 'Rentabilidad', rent_terneros: 'Rentabilidad', recria_dashboard: 'Dashboard Recría', recria_dashboard_costos: 'Dashboard Recría', campanas: 'Campañas', cesiones_cria: 'Cesiones — Cría a Recría', cesiones_recria: 'Cesiones — Recría a Terminación', destetes: 'Destetes', movimientos: 'Movimientos de Hacienda', ventas: 'Ventas de Hacienda', stock_hacienda: 'Stock de Hacienda', compras_hacienda: 'Compras de Hacienda', insumos: 'Insumos', margenbruto: 'Margen Bruto Ganadero', config: 'Configuración', abm: 'ABM — Catálogos', precios_valorizacion: 'Hacienda — Precios del mes', cotizacion: 'Cotización U$S', sueldos: 'Sueldos', pesadas: 'Pesadas', engorde: 'Resultado Económico Terminación', engorde_costos: 'Resultado Económico Terminación', engorde_comparacion: 'Resultado Económico Terminación', engorde_proyeccion: 'Resultado Económico Terminación', engorde_cierre: 'Resultado Económico Terminación', engorde_historial: 'Resultado Económico Terminación', engorde_pesadas: 'Pesadas — Engorde', importar_fielddata: 'Importar Fielddata', importar_facturas: 'Importar facturas veterinaria', manga: 'Planilla de la balanza', cambio_caravana: 'Cambio de caravana', ...NV_PAG_, insumos_precios: 'Insumos — Precios del mes', superficie_actividad: 'Hectáreas por actividad y EV',
   };
   return titles[p] !== undefined ? titles[p] : ({ curva_nacimientos: 'Curva de Nacimientos', mortandad_analisis: 'Análisis de Mortandad', ia: 'Análisis IA' }[p] || p);
 }
@@ -555,6 +557,8 @@ function buildPage(page) {
     case 'silo_picado': return buildSiloPicado();
     case 'lluvias': return buildLluvias();
     case 'pastoreo': return buildPastoreo(); // n19
+    case 'rentabilidad': return buildRentabilidad(); // n29
+    case 'rent_terneros': return buildRentTerneros();
     case 'notas_campo': return buildNotasCampo();
     case 'importar_fielddata': return buildImportarFielddata();
     case 'importar_facturas': return buildImportarFacturas();
@@ -577,7 +581,7 @@ function attachPageEvents(page) {
   const fns = {
     dashboard: attachDashboardEvents, dashboard_costos: attachDashboardEvents, servicios: attachServiciosEvents, tactos: attachTactosEvents,
     abortos: attachAbortosEvents, pariciones: attachParicionesEvents, mortandad: attachMortandadEvents,
-    manga: attachMangaEvents, cambio_caravana: attachCambioCaravana, novedades: attachNovedades, hacienda_lotes: attachHaciendaLotes, calendario_vet: attachCalendarioVet, lluvias: attachLluvias, pastoreo: attachPastoreo, notas_campo: attachNotasCampo, insumos_precios: attachPreciosCuadro_, destetes: attachDestetesEvents, movimientos: attachMovimientosEvents, ventas: attachVentasEvents, insumos: attachInsumosEvents, recria_dashboard: attachRecriaDashboardEvents, recria_dashboard_costos: attachRecriaDashboardEvents, cesiones_cria: attachCesionesCriaEvents, cesiones_recria: attachCesionesRecriaEvents, engorde: attachEngordeEvents, engorde_pesadas: attachEngordePesadasEvents, engorde_costos: attachEngordeEvents, engorde_comparacion: attachEngordeEvents, engorde_proyeccion: attachEngordeEvents, engorde_cierre: attachEngordeEvents, engorde_historial: attachEngordeEvents, margenbruto: attachMargenBrutoEvents, ia: attachIAEvents, stock_hacienda: attachStockHaciendaEvents, pesadas: attachPesadasEvents, cotizacion: attachCotizacionEvents, config: attachConfigEvents, abm: attachABMEvents, campanas: attachCampanasEvents, sueldos: attachSueldosEvents, indices_reproduccion: attachIndicesReproduccionEvents, costo_iatf: attachCostoIatfEvents, compras_hacienda: attachComprasHaciendaEvents, precios_valorizacion: attachPreciosValEvents, importar_fielddata: attachImportarFielddataEvents, importar_facturas: attachImportarFacturasEvents,
+    manga: attachMangaEvents, cambio_caravana: attachCambioCaravana, novedades: attachNovedades, hacienda_lotes: attachHaciendaLotes, calendario_vet: attachCalendarioVet, lluvias: attachLluvias, pastoreo: attachPastoreo, rentabilidad: attachRentabilidad, rent_terneros: attachRentabilidad, notas_campo: attachNotasCampo, insumos_precios: attachPreciosCuadro_, destetes: attachDestetesEvents, movimientos: attachMovimientosEvents, ventas: attachVentasEvents, insumos: attachInsumosEvents, recria_dashboard: attachRecriaDashboardEvents, recria_dashboard_costos: attachRecriaDashboardEvents, cesiones_cria: attachCesionesCriaEvents, cesiones_recria: attachCesionesRecriaEvents, engorde: attachEngordeEvents, engorde_pesadas: attachEngordePesadasEvents, engorde_costos: attachEngordeEvents, engorde_comparacion: attachEngordeEvents, engorde_proyeccion: attachEngordeEvents, engorde_cierre: attachEngordeEvents, engorde_historial: attachEngordeEvents, margenbruto: attachMargenBrutoEvents, ia: attachIAEvents, stock_hacienda: attachStockHaciendaEvents, pesadas: attachPesadasEvents, cotizacion: attachCotizacionEvents, config: attachConfigEvents, abm: attachABMEvents, campanas: attachCampanasEvents, sueldos: attachSueldosEvents, indices_reproduccion: attachIndicesReproduccionEvents, costo_iatf: attachCostoIatfEvents, compras_hacienda: attachComprasHaciendaEvents, precios_valorizacion: attachPreciosValEvents, importar_fielddata: attachImportarFielddataEvents, importar_facturas: attachImportarFacturasEvents,
   };
   if (fns[page]) fns[page]();
 }

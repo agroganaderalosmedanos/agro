@@ -366,3 +366,14 @@ html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
   [data-noche] :is([style*=";color:#92400e"], [style^="color:#92400e"], [style*=" color:#92400e"]) { color: #e8bd6a !important; }
   [data-noche] :is([style*=";color:#8c1d17"], [style^="color:#8c1d17"], [style*=" color:#8c1d17"]) { color: #f5a39b !important; }
 }
+
+/* n29 -- Rentabilidad */
+.ren { --ren: #2c7437; --ren2: #d3e2d1; max-width: 1000px; font-size: 15px; line-height: 1.45; } [data-noche] .ren { --ren: #62b56c; --ren2: #2b4431; }
+.ren [hidden] { display: none; } .ren p { margin: 6px 0; } .ren-s, .ren .ren-s { color: var(--text2); font-size: 14px; } .ren-neg { color: var(--red); } .ren-big { font-size: 30px; font-weight: 650; line-height: 1.15; }
+.ren .fg label { font-size: 13.5px; } .ren .fg input, .ren .fg select { min-height: 44px; font-size: 16px; width: 100%; } .ren .fgrid .fg { flex: 0 1 300px; } .ren-ck { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; } .ren-ck input { width: 20px; height: 20px; accent-color: #2c7437; }
+.ren-r { display: grid; grid-template-columns: 200px minmax(0, 1fr) 230px; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); } .ren-r small { display: block; color: var(--text2); font-size: 13.5px; } .ren-r b { font-size: 17px; } .ren-r > :last-child { text-align: right; }
+.ren-r i { display: block; height: 22px; border-radius: 0 4px 4px 0; background: var(--ren); } .ren-r i.x { background: var(--red); } .ren-r i.c { background: var(--ren2); }
+.ren-an p { max-width: 72ch; margin: 0 0 11px; } .ren-op { display: flex; height: 30px; border-radius: 5px; overflow: hidden; margin: 10px 0; } .ren-pt { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 7px; }
+.ren-et { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 44px; } .ren h3 { font-size: 16px; margin: 0 0 4px; } .ren dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; } .ren dt, .ren dd { margin: 0; padding: 7px 0; border-bottom: 1px solid var(--border); } .ren dd { text-align: right; padding-left: 14px; } .ren .t { border-top: 2px solid var(--text2); font-weight: 650; }
+.ren-fo { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 10px; } .ren-fo .fg { justify-content: flex-end; min-width: 0; }
+@media (max-width: 760px) { .ren-r { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; } .ren-r > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .ren-et { grid-template-columns: minmax(0, 1fr); } .ren-big { font-size: 26px; } .ren .fgrid .fg { flex: 1 1 100%; } }

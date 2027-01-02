@@ -39,7 +39,7 @@ async function apiCall(action, opts = {}) {
     if (!json.ok) throw new Error(json.error || 'Error desconocido');
     // v313 -- aviso: se tocó un dato de una campaña cerrada
     try {
-      if ((action === 'create' || action === 'update') && opts.body && opts.body.data && opts.body.entity !== 'cierres_campana') {
+      if ((action === 'create' || action === 'update') && opts.body && opts.body.data && opts.body.entity !== 'cierres_campana' && opts.body.entity !== 'rentabilidad') {
         const d = opts.body.data;
         const cc = campanaCerradaDeFecha_(d.fecha || d.fecha_salida || '', d.campana_id || '');
         if (cc) setTimeout(() => toast('⚠ Ese dato es de la campaña ' + cc.nombre + ', que está CERRADA: no cambia su cierre. Si es una corrección, reabrila en Campañas y volvé a cerrarla.', 'err'), 1200);
@@ -661,7 +661,7 @@ function campGlobal_() {
 function campAplicar_(siempre) {
   const id = campGlobal_(); if (!id || !siempre && S._campPuesta === id) return;
   const c = (S.cache.campanas || []).find(x => String(x.campana_id) === id);
-  S._camp = S._campPuesta = id;
+  S._camp = S._campPuesta = id; S._renT = null;
   S._dashCampana = S.rcDashCampana = S._evCamp = S._ipCamp = S._supCamp = S._mbCampana = S.ciCamp = S._paCamp = id;
   S._dashEngCampana = c.nombre;
   S._maCampana = id; S._maDesde = c.fecha_inicio || ''; S._maHasta = c.fecha_fin || today();

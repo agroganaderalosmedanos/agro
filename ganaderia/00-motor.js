@@ -565,6 +565,12 @@ const ENTITIES = {
     idCol: 'sup_id',
     autoCrear: true,
   },
+  // n29 -- alquiler y estructura de cada campaña, y la foto de su rentabilidad al cerrarla
+  rentabilidad: {
+    sheet: 'Rentabilidad',
+    cols: ['renta_id', 'campana_id', 'alquiler_qq', 'soja_usd', 'estructura_usd', 'datos', 'fijada_el'],
+    idCol: 'renta_id',
+  },
   // v34 -- Coeficientes de Equivalente Vaca (EV) por categoría, editables.
   ev_coeficientes: {
     sheet: 'Coeficientes EV',
