@@ -724,7 +724,7 @@ function calcMargenTerminacionCampana_(campanaId, corte) {
     rodeosEng.forEach(r => {
       const stock = Math.max(0, stockACorteEng[String(r.rodeo_id)]||0);
       if (!stock) return;
-      const pesoP = ultimaPesadaACorte_(r.rodeo_id, corteEng);
+      const pesoP = ultimaPesadaACorte_(r.rodeo_id, corteEng) || pesoIngresoRodeoAFecha_(r.rodeo_id, corteEng).peso;
       const val = valorizarRodeo_(r, stock, pesoP);
       stockValEngARS += val;
       stockDetalleRows.push({ rodeo: r, stock, val });

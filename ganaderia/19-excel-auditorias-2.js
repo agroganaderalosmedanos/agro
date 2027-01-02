@@ -232,7 +232,7 @@ async function exportarAuditoriaEngordeExcel_() {
     rodeosEng.forEach(r=>{
       const stk = Math.max(0, stockACorte[String(r.rodeo_id)]||0);
       const pes = egPesadas_(r.rodeo_id).filter(p=>(p.fecha||'')<=corte);
-      const pesoUltima = pes.length ? Number(pes[pes.length-1].peso_prom_kg)||0 : 0;
+      const pesoUltima = (pes.length && Number(pes[pes.length-1].peso_prom_kg)) || pesoIngresoRodeoAFecha_(r.rodeo_id, corte).peso || 0;
       resStockValARS += valorizarRodeo_(r, stk, pesoUltima);
     });
     const resStockValEng = convertirAMoneda_(resStockValARS, corte, monedaEngAudit);
@@ -277,7 +277,7 @@ async function exportarAuditoriaEngordeExcel_() {
       const stk = Math.max(0, stockACorte[String(rid)]||0);
       const pes = egPesadas_(rid).filter(p=>(p.fecha||'')<=corte);
       const ultima = pes.length ? pes[pes.length-1] : null;
-      const pesoUltima = ultima ? Number(ultima.peso_prom_kg)||0 : 0;
+      const pesoUltima = (ultima && Number(ultima.peso_prom_kg)) || pesoIngresoRodeoAFecha_(rid, corte).peso || 0;
       const ccDesg = egCostoCompraDesglose_(rid);
       // Mismo criterio campo-scoped que en el resumen de arriba — evita el
       // desbalance que había entre "Cesión enviada" (definida a nivel global)

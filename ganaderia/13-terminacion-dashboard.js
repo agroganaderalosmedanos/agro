@@ -120,7 +120,7 @@ function buildEngordeDashboard_(rodeosEng, fm) {
     rodeosEngFilt.forEach(r => {
       const stock = Math.max(0, stockACorteEng[String(r.rodeo_id)]||0);
       if (!stock) return;
-      const pesoP = ultimaPesadaACorte_(r.rodeo_id, corteEng);
+      const pesoP = ultimaPesadaACorte_(r.rodeo_id, corteEng) || pesoIngresoRodeoAFecha_(r.rodeo_id, corteEng).peso;
       const val = valorizarRodeo_(r, stock, pesoP);
       stockValEngARS += val;
       stockDetalleRows.push({ rodeo: r, stock, pesoP, metodo: metodoValorizacionAFecha_(r, corteEng), val });
@@ -820,7 +820,7 @@ function buildEngordeProductivoYCorreles_(rodeosEngFilt, fm, corte) {
     const costoVet = egCostoAlim_(rid, corte, 'Veterinaria');
     const costoAlim = costoTotalAlimVet - costoVet;
     const ingVentas = egIngVentas_(rid);
-    const pesoUltimaCard = egPesadas_(rid).filter(p=>(p.fecha||'')<=corte).slice(-1)[0]?.peso_prom_kg || 0;
+    const pesoUltimaCard = egPesadas_(rid).filter(p=>(p.fecha||'')<=corte).slice(-1)[0]?.peso_prom_kg || pesoIngresoRodeoAFecha_(rid, corte).peso || 0; // n25 -- sin pesada vale con el peso de entrada
     const ivStk     = convertirAMoneda_(valorizarRodeo_(r, stock, pesoUltimaCard), corte, moneda);
     // Antes faltaban acá los dos lados de una cesión interna entre corrales:
     // el costo de entrada (cc, lo que este corral pagó por lo que recibió —
@@ -971,7 +971,7 @@ function calcDetalleCorralEng_(r, corteComp, rodeosEngTodos) {
   const kgIng = egKgIngreso_(rid);
   const caXkg = kgG > 0 ? (egCostoAlim_(rid, ultima?.fecha, null, 'ARS') - egCostoAlim_(rid, ultima?.fecha, 'Veterinaria', 'ARS')) / kgG : null;
   const ccXkg = kgG > 0 ? cc / kgG : null;
-  const pesoUltimaC = ultima ? Number(ultima.peso_prom_kg)||0 : 0;
+  const pesoUltimaC = (ultima && Number(ultima.peso_prom_kg)) || pesoIngresoRodeoAFecha_(rid, corteComp).peso || 0; // n25 -- sin pesada vale con el peso de entrada, igual que el Dashboard
   const ivStock = valorizarRodeo_(r, stk, pesoUltimaC);
   // Cesión enviada a otro corral (ej: se cerró consolidando en otro) — sin
   // esto, un corral cerrado por traslado interno mostraba pérdida falsa.
