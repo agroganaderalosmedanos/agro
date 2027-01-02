@@ -318,7 +318,7 @@ html, body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
 @media (max-width: 700px) { .nv-b .btn, .nv-top .btn { min-height: 46px; padding: 0 18px; font-size: 15px; } .nv-seg button { min-height: 46px; } .nv-f select, .nv-f input { flex: 1 1 100%; } }
 
 /* gráfico de tactos */
-.tg p { margin: 4px 0 14px; } .tg-n { font-size: 34px; font-weight: 650; line-height: 1.1; color: var(--text); }
+.tg { margin-top: 28px; } .tg-f { display: flex; flex-wrap: wrap; gap: 12px; margin: 4px 0 16px; } .tg-f .fg { flex: 0 1 230px; } .tg-f select { width: 100%; min-height: 44px; font-size: 16px; } .tg p { margin: 4px 0 14px; } .tg-n { font-size: 34px; font-weight: 650; line-height: 1.1; color: var(--text); }
 .tg-l { display: flex; gap: 18px; font-size: 14px; color: var(--text2); margin-bottom: 6px; } .tg-l i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; background: #2c7437; margin-right: 7px; vertical-align: -2px; } .tg-l i.v { background: #d3e2d1; }
 .tg-r { display: grid; grid-template-columns: 190px minmax(0, 1fr) 110px; gap: 16px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
 .tg-r > :last-child { text-align: right; } .tg-r b { font-size: 16px; } .tg-r small { display: block; font-size: 14px; color: var(--text2); }

@@ -431,7 +431,6 @@ function buildTactos() {  let h = `<div class="page-header"><div class="page-tit
     <button class="btn btn-primary" id="tc-save" style="margin-top:6px">Registrar tacto</button>
   </div>`;
 
-  h += histCampanaBarHtml_('tactos', 'Filtra el gráfico y el historial (los tactos sin campaña se ubican por la del Servicio).');
   h += tactosGrafico_(items.filter(t => histEnCampana_('tactos', t)));
   // Historial con filtros de campo y rodeo — usa rodeosConServicioPorCampo,
   // igual que el formulario de arriba, para no listar Toros/Novillos/etc. en
@@ -454,24 +453,24 @@ function buildTactos() {  let h = `<div class="page-header"><div class="page-tit
 
   return h;
 }
-// Gráfico de tactadas y preñadas, total y por rodeo, de la campaña elegida arriba. Un rodeo con varios
+// Gráfico de tactadas y preñadas, total y por rodeo, con la campaña elegida en el mismo cuadro
+// (vale también para el historial de abajo). Un rodeo con varios
 // tactos del mismo tipo (uno por toro) se suma en una sola barra.
 function tactosGrafico_(items) {
-  if (!histCampanaSel_('tactos')) return '<p class="helper-text" style="margin-bottom:14px">Elegí una campaña para ver el gráfico de tactadas y preñadas.</p>';
+  const sel = String(histCampanaSel_('tactos')), marco = (otro, c) => `<div class="panel tg"><div class="panel-title">Vacas tactadas y preñadas</div><div class="tg-f">
+    <div class="fg"><label for="tg-camp">Campaña</label><select id="tg-camp" onchange="S._campHist=S._campHist||{};S._campHist['tactos']=this.value;render()"><option value="" ${sel === '' ? 'selected' : ''}>Todas</option>${histCampanasOrden_().map(x => `<option value="${x.campana_id}" ${String(x.campana_id) === sel ? 'selected' : ''}>${x.nombre}${campEsActivaNombre314_(x.nombre) ? ' (activa)' : ''}</option>`).join('')}</select></div>${otro}</div>${c}</div>`;
+  if (!sel) return marco('', '<p>El gráfico es de una sola campaña: elegí cuál. Abajo están los tactos de todas.</p>');
   const tipos = ['Tacto final', 'Tacto IATF'].filter(t => items.some(x => x.tipo_tacto === t && Number(x.total_tacteadas) > 0));
-  if (!tipos.length) return '';
+  if (!tipos.length) return marco('', '<p>Esta campaña no tiene tactos cargados.</p>');
   const tipo = tipos.includes(S._tgTipo) ? S._tgTipo : tipos[0], g = {};
   items.filter(x => x.tipo_tacto === tipo).forEach(x => { const r = g[x.rodeo_id] = g[x.rodeo_id] || { k: rodeoNombre(x.rodeo_id), t: 0, p: 0 }; r.t += Number(x.total_tacteadas) || 0; r.p += Number(x.prenadas) || 0; });
   const G = Object.values(g).filter(r => r.t > 0).sort((a, b) => b.p / b.t - a.p / a.t), mx = Math.max(...G.map(r => r.t)), t = G.reduce((s, r) => s + r.t, 0), p = G.reduce((s, r) => s + r.p, 0);
   const pc = (a, b) => (a / b * 100).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%';
-  return `<div class="panel tg">
-    <div class="panel-title">Vacas tactadas y preñadas</div>
-    ${tipos.length > 1 ? `<div class="fg" style="max-width:240px;margin-bottom:12px"><label>Tacto</label><select id="tg-tipo" onchange="S._tgTipo=this.value;render()">${tipos.map(x => `<option ${x === tipo ? 'selected' : ''}>${x}</option>`).join('')}</select></div>` : ''}
+  return marco(`<div class="fg"><label for="tg-tipo">Tacto</label><select id="tg-tipo" onchange="S._tgTipo=this.value;render()">${tipos.map(x => `<option ${x === tipo ? 'selected' : ''}>${x}</option>`).join('')}</select></div>`, `
     <div class="tg-n">${pc(p, t)}</div><p>${fn(p)} preñadas de ${fn(t)} tactadas, entre todos los rodeos. ${tipo}.</p>
     <div class="tg-l"><span><i></i>Preñadas</span><span><i class="v"></i>Tactadas sin preñez</span></div>
     ${G.map(r => `<div class="tg-r"><span>${r.k}</span><div><div class="tg-t" style="width:${r.t / mx * 100}%"><i style="width:${Math.min(100, r.p / r.t * 100)}%"></i></div></div><span><b>${pc(r.p, r.t)}</b><small>${fn(r.p)} de ${fn(r.t)}</small></span></div>`).join('')}
-    ${tipo === 'Tacto IATF' && tipos.length === 1 ? '<p class="helper-text" style="margin-top:12px">Falta el tacto final, que suma las que quedaron preñadas con el toro.</p>' : ''}
-  </div>`;
+    ${tipo === 'Tacto IATF' && tipos.length === 1 ? '<p class="helper-text" style="margin-top:12px">Falta el tacto final, que suma las que quedaron preñadas con el toro.</p>' : ''}`);
 }
 // Columnas + armado de la tabla de historial de Tactos — separado en función
 // propia para poder reusarlo tanto en el render inicial como en el refiltrado

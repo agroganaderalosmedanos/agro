@@ -1,5 +1,5 @@
 // El menú de Ganadería. Lo leen Sistema Agro (que lo muestra) y Ganadería (que abre las pantallas).
-const GAN_VERSION = 20;
+const GAN_VERSION = 21;
 // sm: también la ve quien tiene «Ganadería, sin márgenes»
 const NAV = [
   // n14 -- lo que llega del campo
